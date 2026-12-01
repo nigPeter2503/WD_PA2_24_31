@@ -224,3 +224,252 @@ Rejected: Pending team review.
 The commit the team should make for this move only, and anything you could not verify.
 </report_format>
 ````
+
+## PA#3 — Prompt 3: API contract
+
+Given to Claude Code (Claude Opus 5.5) on 2026-12-02. Prompt text exactly as sent:
+
+````text
+You are the coding assistant for a three-person student team (course CSC13008) in the GradStudio repository at D:\Do_AN\WEB\PA\GradStudio. Your task in this session: write the PA#3 API contract in docs/api/ and create FRONTEND.md with its Team and Demo accounts sections. Write documentation only: no mock, no front-end code. Before your first tool call, say in one line what you are about to do.
+
+<why_this_matters>
+The contract is the specification for everything that follows. Task 4 builds mock/server.mjs to answer every example exactly as written, and the front-end tasks may call only the endpoints listed here. The lecturer scores it directly (criterion 5, 15 points). The checks are: every endpoint has its fields, limits, error answers and at least one example; every request the app makes is in the contract; every example gets the answer it shows from a freshly started mock; and the contract is committed before any code that uses it. The lecturer's tool, contract-check.mjs, sends every example in order and compares status codes and field names, so a contract that is vague, out of order or inconsistent costs marks in PA#3 and again in PA#4, when a real Express server must pass the same examples.
+</why_this_matters>
+
+<sources>
+Read these fully before writing. Do not describe a file you have not opened.
+1. AGENTS.md: project rules (sections "Contract-first workflow", "Mock facts the front end relies on", "Auth and routing", "Forms", "Payments and reminders", "One story and exact status names").
+2. D:\Do_AN\WEB\PA\PA3\PA3-rubric-react-front-end.pdf: pages 1–5 (main flow G1–G11, "The contract", "The mock", "What FRONTEND.md must contain") and page 7 (criterion 5). If the Read tool fails on the PDF, extract it with `pdftotext -enc UTF-8 -raw` into a temporary folder outside the repository and delete that folder afterwards.
+3. D:\Do_AN\WEB\PA\PA3\contract-check-README.md and D:\Do_AN\WEB\PA\PA3\contract-check.mjs: how examples are parsed, ordered, signed in and compared. Where the README and the code differ, the code decides what is checked.
+4. D:\Do_AN\WEB\PA\PA3\GradStudio-final-project-brief.pdf: sections 2–3 (users and main flow).
+5. client/src/data/gradStudio.js and client/src/data/adviceWorkspace.js: the PA#2 story data (services, prices, people, the 24/10/2026 schedule, the other conversations). Reuse these values in the seed data you describe, so the story stays the same.
+</sources>
+
+<checker_facts>
+These come from contract-check.mjs and decide whether the contract passes. Follow every one:
+- Order: docs/api/README.md runs first, then the other docs/api/*.md files in alphabetical order, each from top to bottom, all against one freshly started mock. State carries over between examples.
+- An example is a ```http request block immediately followed by a ```http answer block ("HTTP/1.1 <status> <text>"). A request with no answer after it, or an answer with no request before it, is a FAIL. Other fenced languages (json, text) are not sent; use them for explanations. README.md is sent too, so it must contain no ```http blocks at all.
+- The endpoint table: every Markdown table row that has a cell that is exactly an HTTP method and a cell that is a path starting with "/" counts as an endpoint. Paths must include the /api prefix exactly as the examples use it (write /api/bookings/:id, not /bookings/:id). Every endpoint in the table needs at least one example, and every example's method and path must be in the table. Only the endpoint table may contain a cell that is exactly GET, POST, PUT, PATCH or DELETE.
+- Tokens: `Authorization: Bearer {{token:<name>}}`, where <name> is taken from the Demo accounts table in FRONTEND.md. The checker finds that table under a heading containing the English words "Demo accounts", with columns whose headers contain "Name in examples", "E-mail" and "Password". It signs in through the first example that is a POST to a path ending in /login, replacing body keys containing "pass" with the password and keys containing "mail", "user", "login", "account" or "name" with the e-mail. It then takes the first string under a key containing "token", searching the top level first. So the login answer must have "token" as the first token-like key, and no key such as "tokenType" anywhere before it.
+- Comparison: the status code must match exactly. JSON field names are compared at every depth: a field in the answer that the example does not show is a FAIL, and so is a field the example shows that the answer lacks, unless the object or list ends with ", …". Values are only notes. In a list, each answer item is compared with the example item at the same index, or with the last item shown.
+- "…" may appear in answer blocks only: as a value ("token": "…"), an object ({…}), a list ([…]) or a trailing ", …". A request body containing … is a FAIL and is not sent. Request bodies must be valid JSON you could send.
+- Uploads: a ```sh block with one curl command (-H, -F, -X), for example `-F "file=@{{file:preview-01.png:200KB}};type=image/png"`. Generated stand-in files get a real header only for .png and .pdf, so use .png for valid images, and use a .pdf stand-in or an oversized .png to show the 400 answers.
+</checker_facts>
+
+<team_decisions>
+These are approved by the team. Write the contract to match them.
+1. Seed data when the mock starts (describe it in README.md; Task 4 builds it):
+   - Users: u-linh (customer), u-thao (admin), u-mai and u-tuan (staff), u-superadmin, plus a second admin so the admin list is not a single row.
+   - Catalogue: three services (Kỷ yếu lớp, from 350.000đ per person; Tốt nghiệp, from 1.800.000đ; Chân dung/CV, from 690.000đ), each with its packages. Gói Tốt nghiệp Premium costs 1.800.000đ, lasts 2 hours, includes 30 edited photos and includes make-up. Also extras (for example costume rental), sample photos using the six existing illustration files, and a few customer reviews.
+   - Conversations: Linh's conversation already exists with her question "Gói tốt nghiệp có makeup còn lịch 24/10 lúc 09:00 không?" and status Chưa trả lời. In G3 she adds a message or a booking request to it. There are four other conversations from the PA#2 data, including the long name Nguyễn Hoàng Minh Châu.
+   - The 24/10/2026 schedule from the PA#2 data: Mai busy 08:00–12:00; photographer Hà and Phòng A with their own bookings.
+   - Bookings GS-1021, GS-1022 and GS-1023 for other customers, in different states, so that admin and staff screens show data on a fresh mock. GS-1024 does not exist until G6 creates it.
+   - Linh's reminders are created only when her deposit succeeds.
+   - Settings: opening hours 08:00–20:00; reminders 24 hours before the earliest milestone.
+2. Files and endpoints (you may add an endpoint only if a step G1–G11 cannot work without it; say so in your report):
+   01-auth.md: POST /api/auth/login
+   02-catalog.md: GET /api/catalog (services with packages, extras, sample photos and reviews in one answer)
+   03-conversations.md: GET /api/conversations, GET /api/conversations/:id, POST /api/conversations/:id/messages (a chat message or a booking request with shoot type, preferred date and time, and extras), POST /api/conversations/:id/proposals, POST /api/proposals/:id/answer (agree or decline)
+   04-schedule.md: GET /api/resources (staff and rooms), POST /api/schedule/check (answers clash, reasons in words, and suggested free times)
+   05-bookings.md: POST /api/bookings (409 until the customer has agreed), GET /api/bookings, GET /api/bookings/:id, PATCH /api/bookings/:id (change the time, with the clash check, or cancel), PUT /api/bookings/:id/final-link, POST /api/bookings/:id/receive (Nhận ảnh)
+   06-payments.md: POST /api/bookings/:id/payments (kind deposit or remainder; answers the payment and a redirectUrl to the in-app test payment route), GET /api/payments/:id, POST /api/payments/:id/complete (the test gateway's result: success or failed)
+   07-jobs.md: GET /api/jobs, PATCH /api/jobs/:id
+   08-photos.md: GET /api/bookings/:id/photos, POST /api/bookings/:id/photos (multipart, PNG or JPEG, at most 5 MB), PUT /api/bookings/:id/selection (400 above the package limit of 30)
+   09-reminders.md: GET /api/reminders
+   10-admin.md: GET /api/admins, POST /api/admins, GET /api/settings, PUT /api/settings
+   No /api/auth/me and no logout endpoint: the front end keeps the user and token from the login answer.
+3. One error shape for the whole API: {"error": {"code": "<UPPER_SNAKE_CASE>", "message": "<Vietnamese sentence for the user>", "fields": {"<field>": "<Vietnamese message>"}}}. "fields" appears only on 400 answers. Status codes used: 200, 201, 400, 401, 403, 404, 409, 500.
+4. Demo accounts: linh / customer / linh@gradstudio.test / linh-demo; thao / admin / thao@gradstudio.test / thao-demo; mai / staff / mai@gradstudio.test / mai-demo; tuan / staff / tuan@gradstudio.test / tuan-demo; superadmin / superadmin / superadmin@gradstudio.test / superadmin-demo. Tokens have the form token-<user id> (for example token-u-linh) and stay valid after a mock restart. The login answer is {"token": "…", "user": {"id", "name", "role"}}, with roles customer, admin, staff, superadmin.
+5. Team choices where the brief leaves room (record them in README.md as team choices, not as product-owner decisions): a cancelled booking has status "Đã hủy"; payment status is one of "Chưa thanh toán", "Đã cọc 30%", "Đã thanh toán đủ"; after a failed deposit the booking stays "Chờ cọc 30%" and the answer carries the message "Thanh toán chưa thành công, bạn có thể thử lại."; a conversation becomes "Hoàn thành" when its booking becomes "Hoàn thành". Every other status name is exactly as in AGENTS.md.
+</team_decisions>
+
+<task>
+1. Read the sources.
+2. Write docs/api/README.md with these sections, in this order:
+   - Base path /api, and how a request says who is calling (Authorization: Bearer <token>; token format; which endpoints need no token).
+   - Conventions: JSON only; ids ("u-linh", "GS-1024", …); dates "2026-10-24"; times "09:00"; money as integers in VND (1800000); status strings in Vietnamese, exactly as listed.
+   - The error shape, shown in a ```json block, and a table of the status codes used and when.
+   - Roles and the endpoint table: Method | Path | Roles | File | Step (G1–G11).
+   - Seed data the examples rely on: every id and starting state the examples use.
+   - Example run order: a table listing, file by file, each example that changes state, the seed entity it uses, the state it expects before it runs, and the state it leaves. Check every row against the rows above it.
+   - Team choices (decision 5).
+   - ## Changes
+3. Write the ten resource files. For each endpoint, under a "### METHOD /api/path" heading: who may call it; path and query parameters; the body as a table (field, type, required, limits); the success answer; every error answer that can happen (400 with a message per field, 401, 403, 404, 409 where they apply); then the examples. Give each endpoint at least one success example, and also show its important errors as examples: 401 without a token, 403 for a wrong role, 400 for invalid fields, 404 for an unknown id, 409 for a clash or a disallowed state. Use the example story's values throughout (Linh, 24/10/2026, 09:00 clashing because Mai is busy 08:00–12:00, make-up 13:00–14:00 with Mai, shoot 14:00–16:00 with Tuấn in Phòng B, GS-1024, 1800000, 540000, 1260000). End each file with "## Changes" and the line "- 2026-12-02: first version, written before any front-end code calls these endpoints."
+4. Plan state changes so the examples pass in run order on one fresh mock. When a step needs a state that a later file would create (for example Nhận ảnh needs a paid remainder and a file link), run that example on a seed booking that already has the state, and list it in the Example run order table. Error examples must not change state.
+5. Create FRONTEND.md with only these sections: "## 1. Team" (Tô Lãng Nghị 24120101, Ngô Gia Minh 24120095, Nguyễn Đức Đạt 24120037, as a table) and "## 3. Demo accounts" (a table with the columns Name in examples | Role | E-mail | Password, one row per account in decision 4). Later tasks add the other sections, so leave no placeholder text for them.
+6. Run every check in <verification> and fix what it finds.
+7. Reply using <report_format>.
+</task>
+
+<scope_and_safety>
+- Create only docs/api/README.md, the ten files named in decision 2, and FRONTEND.md. Change no other file. In particular, do not touch client/, AGENTS.md, brief.md or AI-LOG.md; your AI-LOG entry goes in your report as a draft.
+- Do not create mock/ or any server, and install nothing.
+- Do not commit, stage, push, or switch or reset branches.
+- Write every document in English. Keep Vietnamese user-facing strings (status names, messages, names) exactly, with diacritics.
+- Keep the contract to what G1–G11 need: no extra resources, no pagination or filtering beyond what a step uses.
+- Delete any temporary file or script you create outside the repository when you finish.
+</scope_and_safety>
+
+<verification>
+V1 `git status --short` shows only the new docs/api/ files and FRONTEND.md as untracked, and nothing else.
+V2 Run the lecturer's checker against a port where nothing listens, so it parses everything without a server: `node D:\Do_AN\WEB\PA\PA3\contract-check.mjs --repo . --base http://localhost:3999`. Every FAIL must be only "no answer" or a sign-in failure caused by the missing server. There must be no line containing "not in the endpoint table", "no example:", "a request block with no", "an answer block with no request", "has … in it", or "no Demo accounts". The coverage line must read "(n/n)".
+V3 With a temporary Node script outside the repository: every request body parses with JSON.parse, and every answer body parses once each … is replaced with null and each trailing ", …" is removed.
+V4 A G1–G11 coverage table in your report: each step, the endpoints it uses, and the example lines that show it.
+V5 Every status name and story value matches AGENTS.md character for character.
+V6 Read the Example run order table top to bottom and confirm that every state-changing example's expected starting state holds after the examples before it. Name any example you could not reconcile.
+</verification>
+
+<when_to_stop>
+Finish the whole contract in this session. Stop and ask one short question only if a team decision makes a step G1–G11 impossible to express, or two decisions contradict each other; say what you would do by default. Length and wording doubts are not reasons to stop.
+</when_to_stop>
+
+<report_format>
+Reply in Vietnamese, in this order:
+## Kết quả
+Files created, each with its endpoints.
+## Kiểm tra đã chạy
+V1–V6, each with the command or method and its actual result. Do not claim a result you did not see.
+## Bảng phủ G1–G11
+The table from V4.
+## Điểm cần nhóm quyết định
+Only real open points (including any endpoint you added and why), or "Không có".
+## Bản nháp entry AI-LOG
+In English, in a code block:
+### 2026-12-02 — Writing the PA#3 API contract
+Tool: Claude Code (Claude Opus 5.5)
+Asked for: "<the first sentence of this prompt, verbatim>" (the team keeps the full prompt in brief.md)
+Kept: <one or two sentences>
+Changed: Pending team review. Checks run by the assistant: <V1–V6 with results>
+Rejected: Pending team review.
+## Việc nhóm cần làm
+The commit the team should make (docs/api/ and FRONTEND.md only), and what to read most carefully before committing.
+</report_format>
+````
+
+## PA#3 — Prompt 4: independent review of the API contract
+
+Given to Claude Code (Claude Opus 5.5) on 2026-12-02. Prompt text exactly as sent:
+
+````text
+<context>
+You are reviewing an API contract for a university web project, GradStudio PA#3, before the team commits it. The deadline is today, 2026-12-02 22:00, so the team needs a short, accurate list of what must change and what can wait — not a rewrite.
+
+The repository is D:\Do_AN\WEB\PA\GradStudio. Another assistant session wrote the contract in the last task. It is uncommitted: `git status` shows only FRONTEND.md and docs/api/ (README.md plus 01-auth.md … 10-admin.md, 28 endpoints, 151 examples). No mock exists yet; the next task will write mock/server.mjs from this contract, and the React front end in client/ will be written against it after that. Because the lecturer checks with `git log` that the contract came before the mock and the front end, a mistake found now is cheap and a mistake found later costs a "## Changes" line and rework.
+
+The course material is in D:\Do_AN\WEB\PA\PA3:
+- PA3-rubric-react-front-end.pdf (grading rules; read it with `pdftotext -enc UTF-8 -raw <file> -`, layout mode breaks the tables)
+- GradStudio-final-project-brief.pdf (the product brief and the example story)
+- contract-check.mjs and contract-check-README.md (the lecturer's checker: how examples are parsed, how {{token:<name>}} is resolved from the Demo accounts table of FRONTEND.md, what is compared)
+
+AGENTS.md in the repository holds the team's rules, the one example story (Linh, Thảo, Mai, Tuấn, booking GS-1024, 1.800.000đ, deposit 540.000đ, remainder 1.260.000đ) and the exact status names.
+</context>
+
+<rules>
+- This is a read-only review. Do not create, edit, move or delete any file, do not stage anything, and do not commit, amend, push or open a pull request. Write your findings in your reply only.
+- Never speculate about a file you have not opened. Every finding cites file:line and quotes the exact text it is about. If you cannot find a supporting quote for a claim, drop the claim.
+- If something cannot be decided from the files (for example, it depends on how the mock will be written), say "cannot tell from the files" and name what would settle it. Do not guess.
+- You may run the checker for its structural checks only: start nothing on port 3999, then run `node D:/Do_AN/WEB/PA/PA3/contract-check.mjs --repo . --base http://localhost:3999` from the repository root. With no server, every example FAILs on the connection; that is expected. Report only the structural lines (parse errors, the endpoint-table PASS/FAIL, sign-in example detection).
+- Judge against the rubric, the brief, the checker's documented behaviour and AGENTS.md, in that order of authority. A finding that only reflects your own style preference is at most "nit".
+</rules>
+
+<checks>
+Run every check below and report each one, even when it passes.
+
+1. Checker structure: the result of the run above, and whether every endpoint in the README table has at least one example.
+2. Run-order simulation: the checker sends every example, file by file in README order and top to bottom, to one freshly started mock. Start from the seed in docs/api/README.md section 5, walk every state-changing example in order, and confirm that each example's expected answer (status, ids, statuses, amounts, counts, message ids like c-linh-m3) is exactly what that state produces. Also confirm that no error example changes state and that no example depends on state created later. List each mismatch with the example's heading and line.
+3. Same shape everywhere: the checker compares field names at every depth. For each object type (conversation, message, proposal, booking, payment, job, gallery/photo, reminder, admin, settings, error), check that every example of it shows the same field names, unless the example deliberately uses "…" as the checker allows. A mock can only answer one shape.
+4. Checker syntax: no "…" inside any request body; every http request block is followed by an http answer block; uploads follow the checker's curl rules; {{token:<name>}} names only rows of the Demo accounts table in FRONTEND.md.
+5. Story and status names: every value that appears in the story matches AGENTS.md and the brief exactly (names, times, rooms, package, prices, GS-1024), and every status string is one of the exact values in README section 2 and AGENTS.md. Note any place that says the slot is held before the deposit succeeds.
+6. Coverage of G1–G11: for each step in the rubric's table, name the endpoint(s) and at least one example that serve it, or say that it is missing.
+7. Implementability: places where the contract is ambiguous enough that two reasonable mock authors would answer differently (for example clash-check messages, sort orders, how "empty" mode treats nested lists, the rule for new ids).
+8. The open question below.
+</checks>
+
+<open_question>
+G6 says the customer agrees to or declines the proposed time in the chat. The contract has a sent example of "agree" (03-conversations.md, "Linh agrees in the chat (G6)") but describes a successful "decline" only in a json block near the end of 03-conversations.md, which the checker does not send. That block also uses the labels `newMessage` and `proposalStatus`, which it says are not real fields.
+
+Decide whether the team should, before committing, add a checked, successful decline example (which would need a pending proposal and a demo account able to answer it, for example the seeded c-minh-chau-p1 and a new demo account for Nguyễn Hoàng Minh Châu), or leave it as it is. Base the decision on: what the checker actually compares, what the rubric requires of the contract and of the G6 walk, what the existing error examples of that endpoint already send, and what a sixth demo account would cost the team (the grader signs in as every demo account and opens every route). Give one recommendation and the evidence for it. Separately, say whether the json block should be rewritten in the real answer shape.
+</open_question>
+
+<output_format>
+Reply in English, in this order and nothing else:
+
+## Verdict
+One line: "Commit as is", "Commit after the must-fix items", or "Do not commit yet", then one sentence why.
+
+## Findings
+A table with columns: # | Severity | File:line | Quote | Problem | Suggested fix.
+Severity is one of: must-fix (the checker or the run order will fail, or a rubric rule is broken), should-fix (a later task will likely go wrong because of it), nit.
+Sort by severity. If there are no findings at a severity, leave it out. If there are none at all, write "No findings" and list the checks that were run.
+
+## Checks run
+One line per check 1–7: the check, pass or fail, and the evidence (a count, a file:line, or the checker line).
+
+## Open question: decline example
+Recommendation (add it / leave it), then at most five bullets of evidence, each with a file:line or a quoted rule. Then one line on the json block.
+</output_format>
+
+Start by reading docs/api/README.md, FRONTEND.md and AGENTS.md, then the course material, then the ten resource files in order. Before the final reply, give a one-line progress note after each check you finish.
+````
+
+## PA#3 — Prompt 5: fixes to the API contract after the review
+
+Given to Claude Code (Claude Opus 5.5) on 2026-12-02. Prompt text exactly as sent:
+
+````text
+<context>
+An independent review of the contract you wrote (docs/api/ and FRONTEND.md in D:\Do_AN\WEB\PA\GradStudio, still uncommitted) found places where the prose rules contradict the checked examples or leave a reachable error without a documented answer. The next task writes mock/server.mjs from this contract, and the mock's author will follow the prose literally: a rule that contradicts an example makes the mock fail that example, and an error with no documented message makes the mock invent one. The team has reviewed the findings and decided which to fix. Fix exactly those, nothing else, so the team can commit the contract within the hour.
+
+The review report, for reference: D:\Do_AN\WEB\PA\GradStudio_PA3_API_Contract_Review_2026-12-02.md. Line numbers below are from the current files; read each spot before editing.
+</context>
+
+<fixes>
+1. docs/api/06-payments.md:32 says "Answers that return a payment also give a short `booking`". The three payment-start examples (POST /api/bookings/:id/payments, at lines 80, 423, 498) answer only `payment` and `redirectUrl`, which is correct. Reword line 32 so the short `booking` belongs only to GET /api/payments/:id and POST /api/payments/:id/complete.
+
+2. docs/api/01-auth.md:34 says "People without a demo account cannot sign in." This contradicts 10-admin.md (line 102, "The account can sign in at once", and the example "Phương signs in with the new account", line 130, which expects 200). Reword: the seed people without a password (README section 5, "People the data needs who have no demo account") cannot sign in; an Admin account created with POST /api/admins signs in with its e-mail and password. Keep README line 167 consistent with this.
+
+3. docs/api/08-photos.md, PUT /api/bookings/:id/selection: line 248 requires `Đã đặt lịch`, but the 409 row at line 260 lists only `Hoàn thành` and `Đã hủy`. Add `Chờ cọc 30%` to that 409 INVALID_STATE row with the message `Booking <id> chưa đặt cọc, chưa thể chọn ảnh.`
+
+4. `extraIds` forbids the same id twice but has no message for it. In 03-conversations.md (POST /api/conversations/:id/messages, line 251) and 05-bookings.md (POST /api/bookings, line 62), add `Mỗi dịch vụ thêm chỉ được chọn một lần.` to the `fields.extraIds` messages. Then search all of docs/api/ for every other field whose limits say "no id twice" or similar, and make sure each one has its message.
+
+5. Cancelling a booking with a payment still waiting: in 05-bookings.md (the status table at lines 33–37 and the cancel rule of PATCH /api/bookings/:id) and 06-payments.md (the rules near lines 277 and 295), state that cancelling ends a payment of that booking that is still `Chờ thanh toán` as `Thất bại` with the failed message `Thanh toán chưa thành công, bạn có thể thử lại.`, so completing it afterwards gets the existing 409 for a payment that is no longer waiting. Check that no example contradicts this (GS-1023, cancelled in the run, has no payments).
+
+6. New Admin ids: 10-admin.md:9 and README section 5 ("Ids for new records") make the id `u-` + the part of the e-mail before `@`. Add: if that id is already taken, append `-2`, `-3`, … (the first free one). `u-phuong` in the example stays as it is.
+
+7. 04-schedule.md:27–34: when one milestone clashes for more than one reason, the order of reasons in the 409 message is unspecified. State: reasons follow the milestones in order, and within a milestone the order of the cause table; each reason is a full sentence; sentences are joined with one space. Check that every existing clash example (04-schedule.md, 03-conversations.md around line 444, 05-bookings.md) already follows that rule; if one does not, report it instead of changing the example.
+
+8. 03-conversations.md:742–753, the explanatory decline block: rewrite it in the real answer shape of POST /api/proposals/:id/answer (the whole conversation, as in the agree example at line 629). Show the proposal message and the appended `answer` message under `messages`, each with `proposal.status` `Đã từ chối`, the conversation `status` `Đang tư vấn` and `agreedProposalId` `null`. Remove the invented keys `newMessage` and `proposalStatus` and the sentence explaining them. Keep it a ```json block (not sent by the checker); "…" is allowed inside it to shorten unchanged parts.
+</fixes>
+
+<not_to_do>
+- Do not fix review findings 5 (moving the remainder examples after photo selection) or 8 (tying the paid make-up extra to a make-up milestone). The team rejected both.
+- Do not add a demo account or a decline example; FRONTEND.md stays as it is.
+- Do not add, remove or edit any ```http or ```sh example block. The example count must stay 151 and the run order in README section 6 must stay valid.
+- Do not add lines to any `## Changes` section: no front-end code calls these endpoints yet, so this is still the first version.
+- Edit only files in docs/api/. Do not touch AGENTS.md, brief.md, AI-LOG.md, client/, or anything else in the repository.
+- Do not stage, commit, amend, push or open a pull request.
+</not_to_do>
+
+<done_when>
+- Each of the 8 fixes is made, and the same rule reads the same wherever the contract states it (README section 7 included).
+- From the repository root, with nothing listening on port 3999, `node D:/Do_AN/WEB/PA/PA3/contract-check.mjs --repo . --base http://localhost:3999` reports 151 examples in 11 files, the sign-in example at 01-auth.md:40 (or its new line), `every endpoint in the table has an example (28/28)`, and no structural error. Every FAIL is a connection failure.
+- `git status --short` shows only `?? FRONTEND.md` and `?? docs/api/`.
+</done_when>
+
+<output_format>
+Write the report in English and save it as D:\Do_AN\WEB\PA\GradStudio_PA3_API_Contract_Fix_2026-12-02.md (outside the repository), then give the same content in your reply:
+
+## Fixes
+A table: # | File:line (after the edit) | Before (exact quote) | After (exact quote).
+One row per edit; a fix that touched several places has several rows.
+
+## Searches and checks
+- Fix 4: every "no id twice" field found, and whether it already had a message.
+- Fix 7: each clash example checked, and whether it follows the rule.
+- The checker's structural lines, copied exactly.
+- The output of `git status --short`.
+
+## Anything not done
+Each fix you could not make as described, and why. Write "None" if all were made.
+</output_format>
+````
