@@ -180,3 +180,12 @@ Kept: Luồng Dịch vụ → Tư vấn → Lịch chụp của tôi và ca đã
 Changed: Nhóm hoàn thiện focus khi xem dịch vụ, chọn gói và thu nhỏ hoặc mở lại chat ở Screen 1. Nút gửi có ghi chú trạng thái, còn liên kết “Nhận tư vấn” giải thích cuộc tư vấn mẫu mà nhân viên studio sẽ mở. Ở Screen 3, nhóm bỏ hai thuộc tính role dư thừa trên danh sách và đồng bộ mô tả ba màn trong PROTOTYPE.md. Build và lint đều qua. Bộ minh chứng gồm chín ảnh chụp ở 360, 768 và 1280 px. Ba ảnh Nu HTML Checker khớp với tài nguyên của bản build và ghi nhận 0 lỗi, 0 cảnh báo.
 
 Rejected: Không ghi nhận phương án nào bị loại ở bước hoàn thiện cuối.
+
+## PA#3
+
+### 2026-12-02 — Rewriting AGENTS.md for PA#3
+Tool: Claude Code (Claude Opus 5.5)
+Asked for: "You are the coding assistant for a three-person student team (course CSC13008) working in the GradStudio repository at D:\Do_AN\WEB\PA#\GradStudio." (the team keeps the full prompt in brief.md)
+Kept: The PA#2 responsive, semantic HTML, spacing and radius token, no-`!important`, React code-style, AI-LOG template and Workflow rules, with paths updated to `client/`; the Fix these items on real-people photos, demo controls, the Booking mới form, calendar labels, status names and the slot-hold wording; and the PA#2 Forbidden items that still apply.
+Changed: None — a team member read the full diff and accepted AGENTS.md as written, including the assistant's two proposals (changes to mock/ are logged in the ## Changes section of the matching docs/api/ file; contract-check.mjs stays outside the repository). Checks run by the assistant: V1 — `git status --short` lists only AGENTS.md and AI-LOG.md, with no untracked files; V2 — `git diff --numstat -- AI-LOG.md` shows 0 deleted lines; V3 — none of the nine retired PA#2 phrases is left in AGENTS.md (0 matches each), and no rule lets an assistant commit on its own; V4 — each of R1–R20 maps to its own AGENTS.md heading; V5 — AGENTS.md is 295 lines, and the only TODO/TBD/placeholder grep hits are the anti-lorem-ipsum rule, the "placeholder is not a label" rule and the `handleXxx` naming rule; V6 — every status name and story value is present with exact characters (NFC, en dashes), and `Đã xác nhận` appears only in the rule that forbids it.
+Rejected: None.
