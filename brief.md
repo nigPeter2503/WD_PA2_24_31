@@ -147,3 +147,80 @@ Only real open points, or "Không có".
 Only if any, or "Không có".
 </report_format>
 ````
+
+## PA#3 — Prompt 2: move into client/
+
+Given to Claude Code (Claude Opus 5.5) on 2026-12-02. Prompt text exactly as sent:
+
+````text
+You are the coding assistant for a three-person student team (course CSC13008) in the GradStudio repository at D:\Do_AN\WEB\PA#\GradStudio. Your task in this session: move the existing React app from the repository root into client/ with git mv, without changing the content of any file, and prove the app still builds from its new place. Before your first tool call, say in one line what you are about to do.
+
+<why_this_matters>
+The PA#3 rubric says: "If PA#2 was React at the repository root, move it into client/ in one commit of its own." The lecturer reads the git history: if this commit also changes file content, or if other work lands in it, it no longer counts as a move of its own, and every later diff becomes harder to check. So the move must be pure renames that git detects at 100% similarity. Later tasks (the API contract in docs/api/, the mock in mock/, the front end) depend on the app living in client/.
+</why_this_matters>
+
+<sources>
+Read before acting:
+1. AGENTS.md: the project rules. Its "Repository layout" table describes the target layout. Its Permissions section lets an assistant move files when the task is exactly that move.
+2. The current repository root (`git ls-files`, `ls -A`) and `git status`. HEAD should be 4a63a88 with a clean working tree. If the tree is not clean, stop and report what is uncommitted.
+3. index.html, vite.config.js, eslint.config.js, package.json and .gitignore, to confirm that they use only paths relative to their own folder.
+</sources>
+
+<move_list>
+Move these into client/, keeping their names: index.html, package.json, package-lock.json, vite.config.js, eslint.config.js, public/, src/.
+Leave these at the root, untouched: AGENTS.md, AI-LOG.md, brief.md, PROTOTYPE.md, SELF_ASSESSMENT_REPORT.md, README.md, docs/, screenshots/, checks/, .gitignore.
+</move_list>
+
+<task>
+1. Read the sources and confirm the tree is clean.
+2. Create client/ and move each item in <move_list> with `git mv`, one command per item, so that git records renames.
+3. In client/, run `npm ci`, then `npm run lint`, then `npm run build`. `npm ci` may use the network to install exactly what package-lock.json lists; that is allowed for this task.
+4. Start `npx vite preview` in client/ in the background. If you have a browser tool, open /#/, /#/advice and /#/review and confirm that each renders its page with no console errors. If you have no browser tool, request the index page and every asset it references with curl, confirm that each returns 200, and say in your report that the in-browser check was not done. Stop the preview server afterwards.
+5. Run every check in <verification>.
+6. Reply using <report_format>.
+</task>
+
+<scope_and_safety>
+- Change no file's content. That includes AGENTS.md, PROTOTYPE.md, SELF_ASSESSMENT_REPORT.md and docs/, even where they mention old src/ paths: report those paths instead of fixing them.
+- Do not edit AI-LOG.md or brief.md. Your AI-LOG entry goes in your report as a draft, and the team adds it in a later commit, so that this commit holds only the move.
+- Do not edit .gitignore. Its patterns `node_modules` and `dist` already match client/node_modules and client/dist.
+- `git mv` stages the renames; that is expected. Do not run `git add`, `git commit`, `git stash`, `git reset`, `git checkout` or any branch or push command.
+- Install nothing beyond `npm ci` from the existing lockfile, and add no dependency.
+- Do not delete files. If the build or a step fails, do not change code to make it pass: stop and report the exact error and the command that produced it.
+- Delete any temporary file you create outside client/node_modules and client/dist.
+</scope_and_safety>
+
+<verification>
+V1 `git status --short` shows only staged renames (lines starting with R), and no modified, added, deleted or untracked entries.
+V2 `git diff --cached -M --summary` lists every moved file as "rename … (100%)".
+V3 `git diff --cached -M --numstat` shows 0 added and 0 deleted lines for every file.
+V4 The repository root no longer contains index.html, package.json, package-lock.json, vite.config.js, eslint.config.js, public/ or src/, and client/ contains all of them.
+V5 `git status --short --ignored` shows client/node_modules/ and client/dist/ as ignored (!!), not untracked.
+V6 `npm run lint` and `npm run build` in client/ both exit with code 0, and client/dist/index.html exists.
+V7 The preview check from task step 4 passed, with the method you used named.
+</verification>
+
+<when_to_stop>
+Do the whole task in one go. Stop early and report only if: the working tree is not clean at the start; a git mv fails; or lint, build or preview fails after the move. When you stop, leave the repository exactly as the failing step left it and say what you would do next. Do not stop to ask about wording or layout.
+</when_to_stop>
+
+<report_format>
+Reply in Vietnamese, in this order:
+## Kết quả
+The moved items, and the final `git status --short` output in a code block.
+## Kiểm tra đã chạy
+V1–V7, each with the command and its actual result. Do not claim a result you did not see.
+## Đường dẫn cũ còn nhắc tới src/
+File and line for each mention outside client/ (for example PROTOTYPE.md, SELF_ASSESSMENT_REPORT.md, docs/design.md, AGENTS.md). Report only; change nothing.
+## Bản nháp entry AI-LOG
+In English, in a code block, in this exact shape:
+### 2026-12-02 — Moving the React app into client/
+Tool: Claude Code (Claude Opus 5.5)
+Asked for: "<the first sentence of this prompt, verbatim>" (the team keeps the full prompt in brief.md)
+Kept: <what was moved unchanged>
+Changed: Pending team review. Checks run by the assistant: <V1–V7 with results>
+Rejected: Pending team review.
+## Việc nhóm cần làm
+The commit the team should make for this move only, and anything you could not verify.
+</report_format>
+````
