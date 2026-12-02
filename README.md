@@ -1,16 +1,41 @@
-# React + Vite
+# GradStudio (PA#3)
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+GradStudio PA#3 is the GradStudio React front end, built on the API contract in `docs/api/` and a Node mock that answers it.
 
-Currently, two official plugins are available:
+## Folders
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+| Folder | What it holds |
+|---|---|
+| `client/` | The React app (React 18, Vite, React Router with `HashRouter`, plain CSS) |
+| `docs/api/` | The API contract: base path, auth header, error shape, status codes and one file per resource |
+| `mock/` | The mock API, `mock/server.mjs`, Node built-in modules only, with its starting data in `mock/data/` |
 
-## React Compiler
+## How to run
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+1. Start the mock from the repository root (Node built-ins only, no `npm install`):
 
-## Expanding the ESLint configuration
+   ```sh
+   node mock/server.mjs
+   ```
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+   `MOCK_MODE` sets how it answers: `normal` (default), `slow`, `error` or `empty`. `PORT` sets the port, 3001 by default.
+
+2. In `client/`, install and start the dev server (it forwards `/api` to `http://localhost:3001`):
+
+   ```sh
+   npm ci
+   npm run dev
+   ```
+
+3. Preview the build (`vite preview` forwards `/api` the same way):
+
+   ```sh
+   npm run build
+   npx vite preview
+   ```
+
+## More
+
+- [FRONTEND.md](FRONTEND.md): team, how to run, demo accounts, routes, product owner decisions, libraries, what is not done.
+- [docs/api/README.md](docs/api/README.md): the API contract and the table of every endpoint.
+- [AGENTS.md](AGENTS.md): the rules for everyone working on the project.
