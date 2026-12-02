@@ -473,3 +473,213 @@ One row per edit; a fix that touched several places has several rows.
 Each fix you could not make as described, and why. Write "None" if all were made.
 </output_format>
 ````
+
+## PA#3 — Prompt 6: mock API
+
+Given to Claude Code (Claude Opus 5.5) on 2026-12-02. Prompt text exactly as sent:
+
+````text
+You are the coding assistant for a three-person student team (course CSC13008) in the GradStudio repository at D:\Do_AN\WEB\PA\GradStudio. Your task in this session: write the mock API, mock/server.mjs and its starting data in mock/data/, so that it answers every example in docs/api/ exactly as written. Write no front-end code. Before your first tool call, say in one line what you are about to do.
+
+<why_this_matters>
+The contract in docs/api/ is committed (3afb896) and is the specification. The lecturer scores the contract and the mock together (criterion 5, 15 points): they start the mock with `node mock/server.mjs`, send every example in docs/api/ to it with contract-check.mjs, and compare status codes and field names. They also run the React app against this mock for criteria 1–6: they sign in through the app, walk steps G1–G11, and restart the mock in slow, error and empty modes to check loading, error-with-Retry and empty states. After this task, the front-end tasks may only call this mock, so a mock that drifts from the contract breaks every later task. The order in git (contract, then mock, then front end) is also graded, so this task must not touch docs/api/ or client/.
+</why_this_matters>
+
+<read_first>
+Read these completely before writing any code, and use only what they say; do not rely on general knowledge of how such APIs usually behave:
+1. AGENTS.md (the team's rules; the "Mock facts the front end relies on" section applies directly).
+2. docs/api/README.md: base path, token, conventions, error shape and fixed messages, the order of checks (401, 403, 404, 400, 409), the endpoint table, the seed data (section 5), the example run order (section 6) and the team choices (section 7).
+3. Every file docs/api/01-auth.md to docs/api/10-admin.md, top to bottom: each endpoint's rules, limits, error tables and examples.
+4. FRONTEND.md, the Demo accounts table (the e-mails and passwords the mock must accept).
+5. D:\Do_AN\WEB\PA\PA3\contract-check-README.md and D:\Do_AN\WEB\PA\PA3\contract-check.mjs: how examples are sent (including how the sh/curl upload blocks are turned into multipart requests and how generated PNG files look), and what is compared.
+6. The mock section of the rubric: run `pdftotext -enc UTF-8 -raw D:\Do_AN\WEB\PA\PA3\PA3-rubric-react-front-end.pdf -` and read "The mock — mock/server.mjs" and criterion 5.
+</read_first>
+
+<requirements>
+- Files: mock/server.mjs, plus JSON files in mock/data/ holding exactly the seed of README section 5 and the catalogue answer of 02-catalog.md. You may split the server into a few more .mjs files inside mock/ if that keeps it readable. Do not add package.json, node_modules or any dependency: Node built-in modules only (node:http, node:fs, node:path, node:url, node:crypto …). Node on this machine is v24.
+- Start: `node mock/server.mjs` from the repository root listens on process.env.PORT or 3001. It must also work when started from inside mock/ (resolve mock/data/ from the server file's own location, not from the working directory).
+- State: load mock/data/ at start into memory; every change stays in memory; a restart starts over from mock/data/. Never write to mock/data/ or any other file at runtime.
+- Behaviour: implement the rules the contract states (status changes, ids for new records, the clash check from jobs, opening hours and the break, the deposit re-check, payments, reminders, the gallery limit, Nhận ảnh, Admin accounts and settings), not a table of canned answers per example. The front end will send requests the examples do not show (other times, a decline, a second proposal), and the mock must answer those by the same rules. Where the contract gives an exact message, use it character for character (Vietnamese diacritics, en dashes, NFC).
+- Auth: sign-in accepts the five demo accounts of FRONTEND.md and the Admin accounts created through POST /api/admins with their passwords. The token is `token-<user id>`, so it stays valid after a restart for every seed user. Every other endpoint, except GET /api/catalog, answers 401 with the contract's error when the header is missing or the token names no user, and applies the check order of README section 3.
+- Unknown paths and methods under /api answer 404 with the contract's error shape.
+- Upload: parse multipart/form-data yourself with built-ins; apply the limits of 08-photos.md (count, type by both the part's Content-Type and the first bytes, 5 MB per file). The file contents may be discarded after the checks.
+- MOCK_MODE, read once at start: `normal` (default; answer after about 150 ms), `slow` (after 2 s), `error` (500 with the contract's SERVER_ERROR shape and message for every request except POST /api/auth/login), `empty` (every list anywhere in an answer body is `[]`, including lists inside objects; single objects still answer; sign-in still works). An unknown MOCK_MODE value prints a warning and runs as normal.
+- Log: one line per request on stdout: method, path, status (for example `POST /api/bookings 201`). Print one line at start with the port and the mode.
+- No CORS handling is needed: the front end reaches the mock through the Vite proxy.
+</requirements>
+
+<boundaries>
+- Edit only files inside mock/. Do not edit docs/api/, FRONTEND.md, AGENTS.md, brief.md, AI-LOG.md, client/ or anything else.
+- If an example cannot pass without changing docs/api/ (the example contradicts itself, another example, or a rule), do not change the contract and do not special-case the mock to fake it. Stop working on that example, keep going with the rest, and report it under "Cần nhóm quyết định" with the file:line and the exact conflict. The team decides whether the contract changes, with a `## Changes` line.
+- Do not stage, commit, amend, push or open a pull request. The team commits.
+- Stop every server you started before you finish, and leave port 3001 free.
+</boundaries>
+
+<checks>
+Run these and report each result exactly as the tools printed it. Never report a check you did not run.
+V1. From the repository root, on a freshly started mock (normal mode, port 3001): `node D:/Do_AN/WEB/PA/PA3/contract-check.mjs --repo . --base http://localhost:3001`. Target: 151/151 examples answered as written, exit code 0. Restart the mock before every run.
+V2. The same on a fresh mock with `--strict-values` added. Target: 0 FAIL. If some values still differ, list each one with the reason; fix the mock where the mock is wrong, and report the rest under "Cần nhóm quyết định".
+V3. Run V1 a second time on a fresh restart and confirm the same result (no dependence on leftovers).
+V4. Modes, each on a fresh start, with requests you send yourself (Node fetch or curl):
+  - slow: GET /api/catalog takes at least 2 s;
+  - error: POST /api/auth/login as linh answers 200 with a token, and GET /api/bookings with that token answers 500 with the SERVER_ERROR shape;
+  - empty: GET /api/bookings as thao answers 200 with `[]`, GET /api/conversations/c-linh as linh answers the conversation with `messages: []`, and GET /api/catalog answers with every list empty;
+  - restart: a token from before a restart still works after it (GET /api/bookings as linh, 200).
+V5. Behaviour beyond the examples, each on a fresh normal-mode start, each a short request sequence you send yourself:
+  - Linh declines a proposal: after Linh's request and Thảo's proposal, POST /api/proposals/c-linh-p1/answer with decline answers 200, the proposal is `Đã từ chối`, the conversation `Đang tư vấn`, `agreedProposalId` null; then Thảo can propose again and Linh can agree.
+  - POST /api/schedule/check at a free time and at a clashing time on 24/10/2026 gives the answers the rules in 04-schedule.md describe.
+  - The mock's log printed one line per request with method, path and status.
+V6. `node --check` on every .mjs file in mock/, and `git status --short` shows only new files under mock/.
+</checks>
+
+<working_style>
+Work in this order: read everything in read_first; write mock/data/ from README section 5 and 02-catalog.md; write the server; run V1 and fix failures file by file in run order (the first failure often causes the later ones, so fix the earliest first); then V2–V6. Give a one-line progress note after each stage and after each checker run (the PASS count). Keep the code plain and readable: a small router, one handler per endpoint, shared helpers for errors, auth and validation. Do not add features the contract does not describe.
+</working_style>
+
+<report_format>
+Write the report in Vietnamese (code, paths, messages and quotes stay as they are). Save it as D:\Do_AN\WEB\PA\GradStudio_PA3_Mock_Report_2026-12-02.md (outside the repository) and give the same content in your reply, with exactly these sections:
+## Kết quả
+The files created under mock/, one line each with what it holds.
+## Kiểm tra đã chạy
+V1–V6, each with the command and the tool's actual result lines (for the checker: the summary line and every FAIL, if any).
+## Cần nhóm quyết định
+Each conflict in the contract or each remaining difference, with file:line and the exact text; or "Không có".
+## Bản nháp entry AI-LOG
+A draft in the course template, in English:
+### 2026-12-02 — Writing the mock API (mock/server.mjs and mock/data/)
+Tool: Claude Code (Claude Opus 5.5)
+Asked for: "<the first sentence of this prompt>" (the team keeps the full prompt in brief.md, Prompt 6)
+Kept: <what was built>
+Changed: Pending team review. Checks run by the assistant: <V1–V6 with results>
+Rejected: Pending team review.
+## Việc nhóm cần làm
+The commit the team should make (mock/ only, with a suggested message), and what to read most carefully before committing.
+</report_format>
+````
+
+## PA#3 — Prompt 7: independent review of the mock
+
+Given to Claude Code (Claude Opus 5.5) on 2026-12-02. Prompt text exactly as sent:
+
+````text
+<context>
+You are reviewing the mock API of a university web project, GradStudio PA#3, before the team commits it. The deadline is today, 2026-12-02 22:00, so the team needs a short, accurate list of what must change before the commit and what can wait.
+
+The repository is D:\Do_AN\WEB\PA\GradStudio. The API contract in docs/api/ is committed (3afb896) and is the specification. Another assistant session wrote the mock in the last task; it is uncommitted and lives entirely in mock/: server.mjs, handlers.mjs, schedule.mjs, store.mjs, util.mjs and eleven JSON files in mock/data/. That session reports 151/151 examples passing with contract-check.mjs, also with --strict-values, and the team re-ran both and got the same result. So passing the examples is settled; what is not yet checked is everything the examples do not cover.
+
+That matters because the lecturer grades in two ways (rubric, D:\Do_AN\WEB\PA\PA3\PA3-rubric-react-front-end.pdf): contract-check sends every example to a fresh mock (criterion 5), and a script plus a marker walk the React app through steps G1–G11 against this mock, restarting it in slow, error and empty modes (criteria 1–6). The React front end has not been written yet; it will be built against this mock in the next tasks and may only call endpoints in docs/api/. A mock that answers the examples but breaks a rule of the contract on other inputs will make the front end look broken in the walk, or push a front-end agent to "fix" the mismatch in the wrong place.
+
+Course material in D:\Do_AN\WEB\PA\PA3: the rubric PDF, GradStudio-final-project-brief.pdf (read PDFs with `pdftotext -enc UTF-8 -raw <file> -`), contract-check.mjs and contract-check-README.md. AGENTS.md in the repository holds the team's rules, including "Mock facts the front end relies on".
+</context>
+
+<rules>
+- Read-only review. Do not create, edit, move or delete any file inside the repository, do not stage anything, and do not commit, amend, push or open a pull request. Scratch scripts go in your scratchpad or another folder outside the repository.
+- You may start the mock as often as you need, always with PORT=3002 (for example `PORT=3002 MOCK_MODE=normal node mock/server.mjs` from the repository root), and send it requests. Stop every server you started before you finish.
+- Never speculate about code you have not opened. Every finding cites file:line in mock/ and the contract text it breaks (file:line and an exact quote), plus the request sequence that shows it and the answer you got. If you did not reproduce it with a request, say so and mark it "not reproduced".
+- If something cannot be decided from the contract (the contract is silent or ambiguous), say "contract is silent" and do not count it as a mock bug.
+- Judge against the rubric, the brief, the contract and AGENTS.md, in that order. A style preference is at most "nit".
+</rules>
+
+<checks>
+Run every check and report each one, even when it passes.
+
+1. Baseline: on a fresh mock at port 3002, `node D:/Do_AN/WEB/PA/PA3/contract-check.mjs --repo . --base http://localhost:3002`, then again on a fresh restart with `--strict-values`. Copy the summary lines.
+2. Seed: compare mock/data/*.json with docs/api/README.md section 5 and the catalogue answer in 02-catalog.md, field by field for users, conversations, messages, proposals, bookings, jobs, payments, photos, reminders, settings and rooms.
+3. Rules beyond the examples. For each rule below, read the contract text, read the mock code that implements it, and send at least one request sequence the examples do not contain:
+   a. check order 401, 403, 404, 400, 409 (README section 3) on endpoints with several possible errors;
+   b. conversation and proposal statuses through request, reply, propose, decline, propose again, agree, and a second proposal while one is waiting;
+   c. POST /api/schedule/check and proposals at several times on 24/10/2026 and another day: free times, each clash cause (person, room, break, opening hours), the reason sentences and their order, and the three suggestions;
+   d. bookings: create before agreement (409), change time with the clash check, cancel (including a cancel while a payment is waiting), final link only after full payment, Nhận ảnh;
+   e. payments: deposit fail then retry, deposit success creating jobs and a reminder, the deposit re-check when the agreed time was taken meanwhile, remainder, a new payment ending a waiting one;
+   f. staff jobs: only own jobs, allowed status changes;
+   g. photos: upload limits (count, type, 5 MB, first bytes), assigned staff only, selection limit 30, selection when the booking is Chờ cọc 30%;
+   h. Admin accounts: create, sign in with the new account, a second e-mail with the same part before "@", duplicate e-mail; settings: change hours and lead time, and whether the new hours affect later clash checks;
+   i. tokens: unknown token, a token of a seed user without a password, a token after a restart.
+4. Modes: on separate fresh starts, MOCK_MODE slow (about 2 s), error (500 with the contract's SERVER_ERROR shape on every request except POST /api/auth/login, including GET /api/catalog and unknown paths), empty (every list at every depth is [], single objects still answer, also in answers to POST/PUT/PATCH), and an unknown value. Note anything a front end would trip over (for example a nested list emptied in a write answer).
+5. Robustness: malformed JSON body, missing Content-Type, very large body, multipart with a quoted boundary or no file, a path with a trailing slash or a query string, OPTIONS or HEAD. The mock must answer with the contract's error shape or a sensible status and must not crash; check that the process is still alive after each.
+6. Log and start-up: one line per request with method, path and status; starting from inside mock/ works; no file is written at runtime; only node: modules are imported; no package.json.
+7. The open questions below.
+</checks>
+
+<open_questions>
+The mock's author raised two points for the team to decide. Give one recommendation for each, with the evidence.
+
+Q1. docs/api/04-schedule.md:61, in the answer table of GET /api/resources, has a row "`busy` | list | That day's busy times, earliest first: `from`, `to`, `label` (the job's title), `bookingId` …" that reads like a top-level field, while the example (lines 84–111) has busy lists only inside `staff[]` and `rooms[]`. The mock follows the example. Should the team reword the contract (with a `## Changes` line) before the front end is written, leave it, or change something else? Consider how a front-end agent that reads the table would build the resource calendar.
+
+Q2. Choices the mock made where its author says the contract is silent. For each one, say whether the contract really is silent (quote the relevant text if it is not), whether the choice is sensible for the G1–G11 walk, and whether the team should write it into the contract:
+  - only a person's touching busy periods are joined, not a room's (04-schedule.md:31–32);
+  - a preferred time is valid when opening time ≤ time < closing time (03-conversations.md:240);
+  - an upload is accepted when the declared type is image/png or image/jpeg and the first bytes are a PNG or JPEG signature, without requiring the two to match (08-photos.md:105);
+  - a new Admin id uses the part of the e-mail before "@" in lower case (10-admin.md:9);
+  - an unknown path answers 404 with the message `Không tìm thấy địa chỉ <METHOD> <path>.`;
+  - a message sent without text has `text: null`.
+</open_questions>
+
+<output_format>
+Write the report in Vietnamese (code, paths, messages and quotes stay as they are). Save it as D:\Do_AN\WEB\PA\GradStudio_PA3_Mock_Review_2026-12-02.md (outside the repository) and give the same content in your reply, with exactly these sections:
+
+## Kết luận
+One line: "Commit như hiện tại", "Commit sau khi sửa các mục must-fix" or "Chưa commit", then one sentence why.
+
+## Phát hiện
+A table: # | Mức độ | mock file:line | Contract file:line và trích dẫn | Request đã gửi và câu trả lời nhận được | Đề xuất sửa.
+Mức độ is one of: must-fix (breaks a contract rule the G1–G11 walk or a mode check will hit, or crashes the mock), should-fix (breaks a contract rule on an input the walk is unlikely to send), nit.
+Sort by severity. If there are no findings, write "Không có" and go on.
+
+## Các kiểm tra đã chạy
+One line per check 1–6: the check, đạt or không đạt, and the evidence (a count, a request and its status, or the checker's summary line).
+
+## Câu hỏi mở
+Q1: recommendation and at most four bullets of evidence.
+Q2: a table: choice | contract really silent? (quote if not) | sensible for the walk? | write into the contract? (yes/no).
+</output_format>
+
+Start by reading AGENTS.md, docs/api/README.md and the ten resource files, then the mock's code, then the rubric's mock section. Give a one-line progress note after each check you finish.
+````
+
+## PA#3 — Prompt 8: contract clarifications after the mock review
+
+Given to Claude Code (Claude Opus 5.5) on 2026-12-02. Prompt text exactly as sent:
+
+````text
+<context>
+An independent review of your mock agreed with the point you raised about docs/api/04-schedule.md:61, and the team has decided to clarify three places in the contract before any front-end code is written. The mock already behaves as these clarifications say, so the mock does not change. The front-end tasks start next and will read the contract tables literally: a front-end agent that reads `busy` as a top-level field of GET /api/resources would draw every person and room as free, and a G3 form that does not know whether 20:00 is a valid start would disagree with the mock.
+
+Repository: D:\Do_AN\WEB\PA\GradStudio. The contract (docs/api/) is committed; your mock in mock/ is still uncommitted and must stay exactly as it is.
+</context>
+
+<fixes>
+1. docs/api/04-schedule.md:61, in the answer table of GET /api/resources: the row named `busy` describes the items of the `busy` lists inside `staff[]` and `rooms[]` (lines 59–60), but reads like a top-level field. Rename that row's field to `staff[].busy`, `rooms[].busy` and say in its meaning that each person and each room has its own list; keep the rest of the description (earliest first, `from`, `to`, `label`, `bookingId`). Do not change the answer's structure or the example.
+
+2. docs/api/03-conversations.md:240, the `time` limit of a booking request: "inside the opening hours" does not say whether the closing time itself is allowed. State the rule the mock applies: the opening time or later, and earlier than the closing time (with the seed settings, 08:00 to 19:30; 20:00 is refused). Make the error message in the 400 row of that endpoint agree with it if it names the hours. Search the rest of docs/api/ for any other limit that says "inside the opening hours" for a start time, and make it equally precise only if it describes the same rule the mock applies; report any you leave.
+
+3. docs/api/10-admin.md:9 and docs/api/README.md section 5 ("Ids for new records"): the new Admin id is `u-` followed by the part of the e-mail before `@`. Add that this part is written in lower case, as the mock does.
+
+For each file you edit, add one line at the end of its `## Changes` section, below the existing line, in the same style:
+- 2026-12-02: <what changed>, <why> (no behaviour change; the mock already worked this way).
+</fixes>
+
+<boundaries>
+- Edit only these files in docs/api/: 04-schedule.md, 03-conversations.md, 10-admin.md, README.md, and any other docs/api/ file only if fix 2's search finds the same rule there.
+- Do not add, remove or edit any ```http or ```sh example block; the example count must stay 151.
+- Do not touch mock/, client/, FRONTEND.md, AGENTS.md, brief.md or AI-LOG.md.
+- Do not stage, commit, amend, push or open a pull request.
+- If a fix cannot be made as described (for example the mock does not in fact behave as stated), stop that fix and report it; do not change the mock to match.
+</boundaries>
+
+<done_when>
+- The three fixes and their `## Changes` lines are in place.
+- From the repository root, on a freshly started mock (`node mock/server.mjs`, port 3001), `node D:/Do_AN/WEB/PA/PA3/contract-check.mjs --repo . --base http://localhost:3001` reports 151/151 examples answered as written and exit code 0. Stop the mock afterwards and leave port 3001 free.
+- `git diff --stat` lists only the docs/api/ files you edited, and `git status --short` otherwise shows only `?? mock/`.
+</done_when>
+
+<output_format>
+Write the report in Vietnamese (code, paths and quotes stay as they are). Save it as D:\Do_AN\WEB\PA\GradStudio_PA3_Contract_Clarify_2026-12-02.md (outside the repository) and give the same content in your reply:
+## Thay đổi
+A table: # | File:line (after the edit) | Trước (exact quote) | Sau (exact quote). Include the `## Changes` lines.
+## Kiểm tra
+The checker's summary line and exit code, the output of `git diff --stat` and `git status --short`, and the result of the search in fix 2.
+## Chưa làm
+Each fix not made as described, and why; or "Không có".
+</output_format>
+````
