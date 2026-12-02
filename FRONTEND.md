@@ -4,9 +4,9 @@
 
 | Name | Student ID |
 |---|---|
-| Tô Lãng Nghị | 24120101 |
-| Ngô Gia Minh | 24120095 |
 | Nguyễn Đức Đạt | 24120037 |
+| Ngô Gia Minh | 24120095 |
+| Tô Lãng Nghị | 24120101 |
 
 ## 2. How to run
 
@@ -70,7 +70,7 @@ A protected route opened signed out goes to `/#/sign-in` and, after sign-in, bac
 
 ## 5. Product owner decisions
 
-No product-owner decision is relied on yet (team to confirm).
+No product-owner decision is relied on yet.
 
 ## 6. Libraries
 
