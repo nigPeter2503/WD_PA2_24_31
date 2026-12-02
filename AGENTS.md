@@ -244,15 +244,20 @@ Stack: **React 18 + Vite in `client/`, React Router (HashRouter), plain CSS, Nod
 
 ```md
 ### <YYYY-MM-DD> — <what was being worked on>
-Tool: <tool name, or none>
-Asked for: <the prompt actually given>
+
+Tool: <tool name and model, or none>
+
+Asked for: <the purpose of the prompt> (full prompt in brief.md, Prompt <n>)
+
 Kept: <what was taken as it came>
+
 Changed: <what was rewritten, and why>
+
 Rejected: <what was thrown away, and why>
 ```
 
 - One entry per task given to an assistant, written right after the task, never in bulk afterwards.
-- `Asked for` is the prompt actually given, not a rewritten summary.
+- `Asked for` states what the prompt asked the assistant to do, in one or two sentences, and names the brief.md prompt that holds the full text as given. Each field is its own paragraph, with a blank line between fields.
 - `Changed` and `Rejected` are read first: name what the assistant got wrong, which check caught it (a mock mode, the mock's request log, a route opened directly, `git diff -- docs/api mock`, a width) and what the team told it.
 - When nothing went wrong, name the checks that were run. Never invent problems.
 - The assistant may draft an entry; a team member reads, corrects and confirms it. The team owns the code and the log.
