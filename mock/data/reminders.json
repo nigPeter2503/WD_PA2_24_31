@@ -1,0 +1,4 @@
+[
+  {"id": "GS-1021-R1", "bookingId": "GS-1021", "sendAt": "2026-10-09T09:00:00+07:00", "channels": ["Email", "Trong tài khoản"], "emailStatus": "Đã gửi", "text": "Nhắc lịch GS-1021: chụp 09:00–10:30 với Tuấn tại Phòng B, ngày 10/10/2026."},
+  {"id": "GS-1022-R1", "bookingId": "GS-1022", "sendAt": "2026-10-23T16:30:00+07:00", "channels": ["Email", "Trong tài khoản"], "emailStatus": "Chờ gửi", "text": "Nhắc lịch GS-1022: chụp 16:30–17:30 với Tuấn tại Phòng A, ngày 24/10/2026."}
+]

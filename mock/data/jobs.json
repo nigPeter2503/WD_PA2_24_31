@@ -1,0 +1,9 @@
+[
+  {"id": "GS-1021-shoot", "staffId": "u-tuan", "bookingId": "GS-1021", "kind": "shoot", "title": "Chân dung đôi · Trần Gia Hân", "date": "2026-10-10", "from": "09:00", "to": "10:30", "place": "Phòng B", "status": "Đã xong"},
+  {"id": "j-12a3-makeup", "staffId": "u-mai", "bookingId": null, "kind": "makeup", "title": "Lớp 12A3 · Kỷ yếu lớp", "date": "2026-10-24", "from": "08:00", "to": "09:00", "place": "Khu makeup", "status": "Chưa bắt đầu"},
+  {"id": "j-bao-makeup", "staffId": "u-mai", "bookingId": null, "kind": "makeup", "title": "Bảo 12A", "date": "2026-10-24", "from": "09:00", "to": "10:00", "place": "Khu makeup", "status": "Chưa bắt đầu"},
+  {"id": "j-totnghiep-makeup", "staffId": "u-mai", "bookingId": null, "kind": "makeup", "title": "Tốt nghiệp", "date": "2026-10-24", "from": "10:00", "to": "12:00", "place": "Khu makeup", "status": "Chưa bắt đầu"},
+  {"id": "j-ngoc-shoot", "staffId": "u-ha", "bookingId": null, "kind": "shoot", "title": "Gia đình · Ngọc", "date": "2026-10-24", "from": "09:00", "to": "11:30", "place": "Phòng A", "status": "Chưa bắt đầu"},
+  {"id": "j-minh-an-shoot", "staffId": "u-ha", "bookingId": null, "kind": "shoot", "title": "Cặp đôi · Minh và An", "date": "2026-10-24", "from": "14:00", "to": "16:00", "place": "Phòng A", "status": "Chưa bắt đầu"},
+  {"id": "GS-1022-shoot", "staffId": "u-tuan", "bookingId": "GS-1022", "kind": "shoot", "title": "Chân dung/CV · Khánh", "date": "2026-10-24", "from": "16:30", "to": "17:30", "place": "Phòng A", "status": "Chưa bắt đầu"}
+]

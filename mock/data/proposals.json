@@ -1,0 +1,14 @@
+[
+  {
+    "id": "c-minh-chau-p1", "conversationId": "c-minh-chau", "status": "Chờ trả lời", "date": "2026-10-31", "packageId": "pk-portrait-cv-basic",
+    "milestones": [
+      {"kind": "shoot", "from": "15:00", "to": "16:00", "staffId": "u-tuan", "staffName": "Tuấn", "roomId": "room-b", "place": "Phòng B"}
+    ]
+  },
+  {
+    "id": "c-gia-han-p1", "conversationId": "c-gia-han", "status": "Đã đồng ý", "date": "2026-10-10", "packageId": "pk-portrait-couple",
+    "milestones": [
+      {"kind": "shoot", "from": "09:00", "to": "10:30", "staffId": "u-tuan", "staffName": "Tuấn", "roomId": "room-b", "place": "Phòng B"}
+    ]
+  }
+]

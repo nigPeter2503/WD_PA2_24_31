@@ -1,0 +1,5 @@
+[
+  {"id": "pay-1021-1", "bookingId": "GS-1021", "kind": "deposit", "amount": 447000, "status": "Thành công", "message": "Thanh toán cọc thành công. Studio đã giữ lịch cho bạn."},
+  {"id": "pay-1021-2", "bookingId": "GS-1021", "kind": "remainder", "amount": 1043000, "status": "Thành công", "message": "Thanh toán phần còn lại thành công."},
+  {"id": "pay-1022-1", "bookingId": "GS-1022", "kind": "deposit", "amount": 207000, "status": "Thành công", "message": "Thanh toán cọc thành công. Studio đã giữ lịch cho bạn."}
+]

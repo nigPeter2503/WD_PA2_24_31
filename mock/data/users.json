@@ -1,0 +1,15 @@
+[
+  {"id": "u-linh", "name": "Linh", "role": "customer", "email": "linh@gradstudio.test", "password": "linh-demo"},
+  {"id": "u-thao", "name": "Thảo", "role": "admin", "email": "thao@gradstudio.test", "password": "thao-demo"},
+  {"id": "u-quynh", "name": "Quỳnh", "role": "admin", "email": "quynh@gradstudio.test", "password": null},
+  {"id": "u-mai", "name": "Mai", "role": "staff", "skill": "makeup", "email": "mai@gradstudio.test", "password": "mai-demo"},
+  {"id": "u-tuan", "name": "Tuấn", "role": "staff", "skill": "photographer", "email": "tuan@gradstudio.test", "password": "tuan-demo"},
+  {"id": "u-superadmin", "name": "Quản trị hệ thống", "role": "superadmin", "email": "superadmin@gradstudio.test", "password": "superadmin-demo"},
+  {"id": "u-ha", "name": "Hà", "role": "staff", "skill": "photographer", "email": null, "password": null},
+  {"id": "u-minh-chau", "name": "Nguyễn Hoàng Minh Châu", "role": "customer", "email": null, "password": null},
+  {"id": "u-quoc-bao", "name": "Phạm Quốc Bảo", "role": "customer", "email": null, "password": null},
+  {"id": "u-gia-han", "name": "Trần Gia Hân", "role": "customer", "email": null, "password": null},
+  {"id": "u-duc-anh", "name": "Võ Đức Anh", "role": "customer", "email": null, "password": null},
+  {"id": "u-khanh", "name": "Khánh", "role": "customer", "email": null, "password": null},
+  {"id": "u-gia-huy", "name": "Hoàng Gia Huy", "role": "customer", "email": null, "password": null}
+]

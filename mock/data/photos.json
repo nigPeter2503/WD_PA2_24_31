@@ -1,0 +1,8 @@
+[
+  {"id": "GS-1021-P01", "bookingId": "GS-1021", "fileName": "gia-han-01.png", "url": "/samples/sample-warm-paper.svg", "selected": true},
+  {"id": "GS-1021-P02", "bookingId": "GS-1021", "fileName": "gia-han-02.png", "url": "/samples/sample-blue-frame.svg", "selected": true},
+  {"id": "GS-1021-P03", "bookingId": "GS-1021", "fileName": "gia-han-03.png", "url": "/samples/sample-flower-study.svg", "selected": true},
+  {"id": "GS-1021-P04", "bookingId": "GS-1021", "fileName": "gia-han-04.png", "url": "/samples/sample-paper-rosette.svg", "selected": true},
+  {"id": "GS-1021-P05", "bookingId": "GS-1021", "fileName": "gia-han-05.png", "url": "/samples/sample-terracotta-arch.svg", "selected": false},
+  {"id": "GS-1021-P06", "bookingId": "GS-1021", "fileName": "gia-han-06.png", "url": "/samples/sample-ink-notes.svg", "selected": false}
+]

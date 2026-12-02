@@ -1,0 +1,37 @@
+[
+  {
+    "id": "c-linh", "customerId": "u-linh", "topic": "Tốt nghiệp cá nhân", "status": "Chưa trả lời", "bookingId": null, "agreedProposalId": null,
+    "messages": [
+      {"id": "c-linh-m1", "kind": "text", "senderId": "u-linh", "text": "Gói tốt nghiệp có makeup còn lịch 24/10 lúc 09:00 không?", "sentAt": "2026-10-20T17:20:00+07:00", "request": null, "proposalId": null}
+    ]
+  },
+  {
+    "id": "c-minh-chau", "customerId": "u-minh-chau", "topic": "Chân dung cá nhân", "status": "Đang tư vấn", "bookingId": null, "agreedProposalId": null,
+    "messages": [
+      {"id": "c-minh-chau-m1", "kind": "text", "senderId": "u-minh-chau", "text": "Studio có chụp chân dung cá nhân phong cách tối giản không ạ?", "sentAt": "2026-10-20T15:40:00+07:00", "request": null, "proposalId": null},
+      {"id": "c-minh-chau-m2", "kind": "proposal", "senderId": "u-thao", "text": "Chào Minh Châu, studio đề xuất chụp 15:00–16:00 ngày 31/10/2026 với Tuấn tại Phòng B, gói Chân dung/CV Cơ bản.", "sentAt": "2026-10-20T16:10:00+07:00", "request": null, "proposalId": "c-minh-chau-p1"}
+    ]
+  },
+  {
+    "id": "c-quoc-bao", "customerId": "u-quoc-bao", "topic": "Ảnh hồ sơ", "status": "Chưa trả lời", "bookingId": null, "agreedProposalId": null,
+    "messages": [
+      {"id": "c-quoc-bao-m1", "kind": "text", "senderId": "u-quoc-bao", "text": "Mình cần ảnh hồ sơ xin việc trong tuần này, studio còn lịch buổi tối không?", "sentAt": "2026-10-20T08:45:00+07:00", "request": null, "proposalId": null}
+    ]
+  },
+  {
+    "id": "c-gia-han", "customerId": "u-gia-han", "topic": "Chân dung đôi", "status": "Hoàn thành", "bookingId": "GS-1021", "agreedProposalId": "c-gia-han-p1",
+    "messages": [
+      {"id": "c-gia-han-m1", "kind": "text", "senderId": "u-gia-han", "text": "Mình muốn chụp ảnh đôi với bạn thân, mặc áo dài được không ạ?", "sentAt": "2026-10-02T19:00:00+07:00", "request": null, "proposalId": null},
+      {"id": "c-gia-han-m2", "kind": "proposal", "senderId": "u-thao", "text": "Studio đề xuất chụp 09:00–10:30 ngày 10/10/2026 với Tuấn tại Phòng B, có thuê áo dài.", "sentAt": "2026-10-02T19:20:00+07:00", "request": null, "proposalId": "c-gia-han-p1"},
+      {"id": "c-gia-han-m3", "kind": "answer", "senderId": "u-gia-han", "text": "Dạ được ạ, hẹn studio ngày 10/10.", "sentAt": "2026-10-02T19:25:00+07:00", "request": null, "proposalId": "c-gia-han-p1"},
+      {"id": "c-gia-han-m4", "kind": "text", "senderId": "u-gia-han", "text": "Ảnh đẹp lắm, cảm ơn studio!", "sentAt": "2026-10-19T21:00:00+07:00", "request": null, "proposalId": null}
+    ]
+  },
+  {
+    "id": "c-duc-anh", "customerId": "u-duc-anh", "topic": "Gia đình", "status": "Đang tư vấn", "bookingId": null, "agreedProposalId": null,
+    "messages": [
+      {"id": "c-duc-anh-m1", "kind": "text", "senderId": "u-duc-anh", "text": "Studio có nhận chụp ảnh gia đình 6 người vào cuối tuần không?", "sentAt": "2026-10-18T19:10:00+07:00", "request": null, "proposalId": null},
+      {"id": "c-duc-anh-m2", "kind": "text", "senderId": "u-thao", "text": "Chào anh Đức Anh, phòng chụp của studio phù hợp nhóm tối đa 5 người. Anh cho studio biết thêm ngày mong muốn nhé.", "sentAt": "2026-10-18T19:30:00+07:00", "request": null, "proposalId": null}
+    ]
+  }
+]

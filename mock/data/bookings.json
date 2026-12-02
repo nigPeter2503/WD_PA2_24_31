@@ -1,0 +1,29 @@
+[
+  {
+    "id": "GS-1021", "status": "Hoàn thành", "paymentStatus": "Đã thanh toán đủ", "customerId": "u-gia-han", "conversationId": "c-gia-han",
+    "packageId": "pk-portrait-couple", "groupSize": null, "extraIds": ["ex-ao-dai"], "date": "2026-10-10",
+    "milestones": [
+      {"kind": "shoot", "from": "09:00", "to": "10:30", "staffId": "u-tuan", "staffName": "Tuấn", "roomId": "room-b", "place": "Phòng B"}
+    ],
+    "price": 1490000, "deposit": 447000, "remainder": 1043000,
+    "note": "Hai bạn mặc áo dài đôi màu xanh.", "finalLink": "https://files.gradstudio.test/GS-1021"
+  },
+  {
+    "id": "GS-1022", "status": "Đã đặt lịch", "paymentStatus": "Đã cọc 30%", "customerId": "u-khanh", "conversationId": null,
+    "packageId": "pk-portrait-cv-basic", "groupSize": null, "extraIds": [], "date": "2026-10-24",
+    "milestones": [
+      {"kind": "shoot", "from": "16:30", "to": "17:30", "staffId": "u-tuan", "staffName": "Tuấn", "roomId": "room-a", "place": "Phòng A"}
+    ],
+    "price": 690000, "deposit": 207000, "remainder": 483000,
+    "note": "Ảnh CV nền trắng, áo sơ mi.", "finalLink": null
+  },
+  {
+    "id": "GS-1023", "status": "Chờ cọc 30%", "paymentStatus": "Chưa thanh toán", "customerId": "u-gia-huy", "conversationId": null,
+    "packageId": "pk-graduation-group", "groupSize": null, "extraIds": ["ex-gown"], "date": "2026-10-31",
+    "milestones": [
+      {"kind": "shoot", "from": "08:00", "to": "11:00", "staffId": "u-ha", "staffName": "Hà", "roomId": "room-a", "place": "Phòng A"}
+    ],
+    "price": 3350000, "deposit": 1005000, "remainder": 2345000,
+    "note": "Nhóm 5 bạn, cần thêm 1 áo cử nhân.", "finalLink": null
+  }
+]
