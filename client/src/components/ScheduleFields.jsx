@@ -1,17 +1,19 @@
 import { formatMoney } from '../utils/format.js';
-import { buildTimeOptions } from '../utils/schedule.js';
+import { buildTimeOptions, splitResources } from '../utils/schedule.js';
 import EmptyState from './EmptyState.jsx';
 
 // The fields the clash check and the proposal share (G5): date, start time, package,
 // make-up artist, photographer and room. Packages come from GET /api/catalog; people, rooms
 // and opening hours from GET /api/resources. Every field has a visible label and its own message.
 // resourcesNote: why people and rooms are not there yet (no day chosen, loading, error), or null.
-function ScheduleFields({ idPrefix, values, errors, onChange, packages, resources, resourcesNote, fieldRefs }) {
+// onDateBlur: optional, called when the date field loses focus.
+function ScheduleFields({ idPrefix, values, errors, onChange, onDateBlur, packages, resources, resourcesNote, fieldRefs }) {
   const chosenPackage = packages.find((item) => item.id === values.packageId);
-  const staff = resources?.staff ?? [];
-  const makeupArtists = staff.filter((person) => person.skill === 'makeup');
-  const photographers = staff.filter((person) => person.skill === 'photographer');
-  const rooms = resources?.rooms ?? [];
+  const {
+    makeupArtistId: makeupArtists,
+    photographerId: photographers,
+    roomId: rooms,
+  } = splitResources(resources);
   const timeOptions = buildTimeOptions(resources?.openTime, resources?.closeTime, values.time);
 
   const id = (field) => `${idPrefix}-${field}`;
@@ -37,7 +39,7 @@ function ScheduleFields({ idPrefix, values, errors, onChange, packages, resource
     <div className='schedule-fields'>
       <div className='form-field'>
         <label htmlFor={id('date')}>Ngày chụp</label>
-        <input type='date' {...fieldProps('date')} />
+        <input type='date' {...fieldProps('date')} onBlur={onDateBlur} />
         {fieldError('date')}
       </div>
 

@@ -81,6 +81,34 @@ export function validateSchedule(values, packages) {
   return errors;
 }
 
+/** The people and rooms of GET /api/resources the schedule selects offer; empty lists until a day is loaded. */
+export function splitResources(resources) {
+  const staff = resources?.staff ?? [];
+  return {
+    makeupArtistId: staff.filter((person) => person.skill === 'makeup'),
+    photographerId: staff.filter((person) => person.skill === 'photographer'),
+    roomId: resources?.rooms ?? [],
+  };
+}
+
+/**
+ * A field whose list is empty shows a message instead of its select, so an error on it would be
+ * tied to no control. Those errors are dropped and the date field gets one message instead
+ * (dateNote: how to load the lists), so every message is tied to a control on the page.
+ */
+export function tieResourceErrors(errors, resources, dateNote) {
+  const lists = splitResources(resources);
+  const untied = Object.keys(lists).filter((field) => errors[field] && lists[field].length === 0);
+  if (untied.length === 0) {
+    return errors;
+  }
+  const tied = { ...errors, date: dateNote ?? 'Ngày này chưa có đủ nhân viên và phòng; hãy chọn ngày khác.' };
+  untied.forEach((field) => {
+    delete tied[field];
+  });
+  return tied;
+}
+
 export function validateProposalText(text) {
   return countCharacters(text.trim()) > TEXT_MAX ? 'Tin nhắn tối đa 1000 ký tự.' : null;
 }

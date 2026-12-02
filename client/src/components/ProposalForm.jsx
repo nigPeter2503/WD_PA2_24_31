@@ -1,7 +1,7 @@
 import { useRef, useState } from 'react';
 import { apiRequest } from '../api/client.js';
 import useAuth from '../auth/useAuth.js';
-import { SCHEDULE_FIELDS, toScheduleBody, validateProposalText, validateSchedule } from '../utils/schedule.js';
+import { SCHEDULE_FIELDS, tieResourceErrors, toScheduleBody, validateProposalText, validateSchedule } from '../utils/schedule.js';
 import ScheduleFields from './ScheduleFields.jsx';
 
 const FIELD_ORDER = [...SCHEDULE_FIELDS, 'text'];
@@ -26,13 +26,14 @@ function ProposalForm({ conversationId, values, onValuesChange, packages, resour
   };
 
   const clientErrors = hasTriedSubmit ? validate() : {};
-  const errors = {};
+  const fieldErrors = {};
   FIELD_ORDER.forEach((field) => {
     const message = clientErrors[field] ?? apiFieldErrors[field];
     if (message) {
-      errors[field] = message;
+      fieldErrors[field] = message;
     }
   });
+  const errors = tieResourceErrors(fieldErrors, resources, resourcesNote);
 
   const handleChange = (event) => {
     const { name, value } = event.target;
@@ -55,7 +56,7 @@ function ProposalForm({ conversationId, values, onValuesChange, packages, resour
     setApiFieldErrors({});
     const nextErrors = validate();
     if (Object.keys(nextErrors).length > 0) {
-      focusFirstError(nextErrors);
+      focusFirstError(tieResourceErrors(nextErrors, resources, resourcesNote));
       return;
     }
 

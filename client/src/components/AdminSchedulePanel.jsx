@@ -122,8 +122,10 @@ function AdminSchedulePanel({ conversation, catalog, onConversationChange }) {
       />
       <ScheduleCheckForm
         canPropose={canPropose}
+        date={calendarDate}
         initialValues={initialSchedule}
         onChecked={handleChecked}
+        onDateChange={setCalendarDate}
         onUseTime={handleUseTime}
         packages={packages}
         resources={resources.data}
