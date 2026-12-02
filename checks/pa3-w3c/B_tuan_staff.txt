@@ -1,0 +1,2 @@
+Checked by pasting html/B_tuan_staff.html into https://validator.w3.org/nu/#textarea (checker vnu 26.11.28), 2026-12-02.
+Result shown by the checker: "Document checking completed. No errors or warnings to show."
