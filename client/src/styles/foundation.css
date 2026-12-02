@@ -1,0 +1,124 @@
+/* Shared screens of the front-end foundation: page frame, sign-in form,
+   header account area, and the loading / error / empty states.
+   Values come only from tokens.css. Mobile first: 360 px, then 768 and 1280 px. */
+
+.page {
+  display: grid;
+  max-width: 48rem;
+  gap: var(--space-5);
+  align-content: start;
+}
+
+.page > * {
+  min-width: 0;
+}
+
+.page-lead {
+  color: var(--color-text-muted);
+  font-size: var(--text-body-lg);
+}
+
+.page-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+}
+
+.path-text {
+  font-family: var(--font-body);
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+/* Forms */
+
+.sign-in-form {
+  display: grid;
+  max-width: 28rem;
+  gap: var(--space-5);
+}
+
+.form-field {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.form-field input {
+  width: 100%;
+}
+
+.field-error {
+  color: var(--color-accent);
+  font-size: var(--text-body);
+  font-weight: 500;
+}
+
+.form-alert {
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--color-accent);
+  border-radius: var(--radius-md);
+  background: var(--color-error-bg);
+  color: var(--color-accent);
+  font-weight: 500;
+}
+
+.form-alert:empty {
+  display: none;
+}
+
+.sign-in-form .button {
+  justify-self: stretch;
+}
+
+/* Header account area */
+
+.site-account {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-3);
+}
+
+.site-user {
+  font-weight: 600;
+}
+
+/* Loading, error and empty states */
+
+.data-state {
+  padding: var(--space-4);
+  border: 1px solid var(--color-divider);
+  border-radius: var(--radius-md);
+  background: var(--color-surface-raised);
+}
+
+.data-state-loading,
+.data-state-empty {
+  color: var(--color-text-muted);
+}
+
+.data-state-error {
+  display: grid;
+  justify-items: start;
+  gap: var(--space-3);
+  border-color: var(--color-accent);
+  background: var(--color-error-bg);
+  color: var(--color-accent);
+}
+
+@media (min-width: 768px) {
+  .sign-in-form .button {
+    justify-self: start;
+  }
+}
+
+@media (min-width: 1280px) {
+  .home-shell .site-user {
+    color: var(--color-surface);
+  }
+
+  .home-shell .sign-out-button {
+    border-color: var(--color-surface);
+    color: var(--color-surface);
+  }
+}

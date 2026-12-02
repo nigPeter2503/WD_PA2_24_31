@@ -1,0 +1,57 @@
+import { useEffect, useState } from 'react';
+import { apiRequest } from '../api/client.js';
+import useAuth from '../auth/useAuth.js';
+
+/**
+ * Loads one GET path from the API: one request per path, cancelled in the effect's cleanup.
+ * Returns { data, isLoading, error, retry, setData }.
+ * - retry() loads the path again without reloading the page.
+ * - setData(next) replaces the data with an API answer after a mutation.
+ * Pass null as the path to load nothing yet.
+ */
+function useApiData(path) {
+  const { token } = useAuth();
+  const [reloadCount, setReloadCount] = useState(0);
+  const [result, setResult] = useState({ key: null, data: null, error: null });
+  const requestKey = path ? `${path}|${token ?? ''}|${reloadCount}` : null;
+
+  useEffect(() => {
+    if (!requestKey) {
+      return undefined;
+    }
+    const controller = new AbortController();
+    apiRequest(path, { signal: controller.signal, token })
+      .then((data) => {
+        setResult({ key: requestKey, data, error: null });
+      })
+      .catch((error) => {
+        if (error.name === 'AbortError') {
+          return;
+        }
+        setResult({ key: requestKey, data: null, error });
+      });
+    return () => {
+      controller.abort();
+    };
+  }, [path, token, requestKey]);
+
+  const isCurrent = requestKey !== null && result.key === requestKey;
+
+  const retry = () => {
+    setReloadCount((count) => count + 1);
+  };
+
+  const setData = (data) => {
+    setResult({ key: requestKey, data, error: null });
+  };
+
+  return {
+    data: isCurrent ? result.data : null,
+    isLoading: requestKey !== null && !isCurrent,
+    error: isCurrent ? result.error : null,
+    retry,
+    setData,
+  };
+}
+
+export default useApiData;
