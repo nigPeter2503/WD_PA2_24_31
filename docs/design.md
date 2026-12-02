@@ -49,7 +49,7 @@ Rules:
 Two typefaces only: **EB Garamond** (headlines) and **Manrope** (body and UI). No mono font.
 
 Fonts are bundled, never loaded from a CDN (the grader blocks the network):
-- Place `.woff2` files in `src/assets/fonts/` (subsets `latin` and `vietnamese`; EB Garamond 400, 500, 400 italic; Manrope 400, 500, 600).
+- Place `.woff2` files in `client/src/assets/fonts/` (subsets `latin` and `vietnamese`; EB Garamond 400, 500, 400 italic; Manrope 400, 500, 600).
 - Declare them with `@font-face` and `font-display: swap`.
 - Fallback stacks: `'EB Garamond', Georgia, serif` and `'Manrope', system-ui, sans-serif`. Pages must stay readable if a font fails.
 - Adding a font package (e.g. `@fontsource`) is a new dependency: ask first.
@@ -171,7 +171,7 @@ No photographs of real people. Use initials in a rounded block, inline SVG illus
 
 ---
 
-## CSS tokens (starting point for `src/styles/tokens.css`)
+## CSS tokens (starting point for `client/src/styles/tokens.css`)
 
 ```css
 :root {

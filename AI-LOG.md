@@ -302,3 +302,15 @@ Kept: /#/staff with each job's date, time, place and booking and a status form (
 Changed: The assistant removed the fixed 08:00–20:00 hours from the customer request form, so after G11 changes the closing time the form still sends any :00 or :30 time and shows the API's field message when it is outside the current hours; the team accepted this because the contract gives customers no way to read the hours. Checks run by the assistant: npm run lint and npm run build exit 0; two app-only walks of G1–G11 on vite preview, each on a fresh mock (177 requests, all in the contract); the nine stage 4 route and account pairs opened directly, after a reload and through sign-in and back; slow, error and empty modes on the six new data screens; 69 account, route and width combinations at 360, 768 and 1280 px with no horizontal scroll and one h1; the course checker 151/151; git diff -- docs/api mock empty. Not run by the assistant: the W3C checker. Checks run by the team: npm run lint and npm run build exit 0 again; no remaining import of a deleted file; on a fresh mock in the in-app browser, tuan saved a job as Đang thực hiện and an upload to the completed GS-1021 showed the API's 409 message; thao saw three bookings, GS-1022 at 10:00 was refused with "Không đổi được giờ: Phòng A bận 09:00–11:30, trùng giờ chụp 10:00–11:00.", 18:15 was refused before sending, 18:00 was saved, and GS-1023 was cancelled after the on-page confirmation; superadmin saw the field messages on an empty form, the duplicate e-mail message for thao, created Phương, and saved a closing time of 21:00 with a 36-hour reminder; at 360 px on the six new screens no horizontal scroll, one h1, no skipped heading, labelled inputs, 44 px controls; the mock's log had only contract requests and none repeated.
 
 Rejected: None. Section 5 of FRONTEND.md still says no product-owner decision is relied on; the team has to confirm that line before submitting. The empty client/src/data/ folder left by the deletions is not tracked by git and is to be removed before packing the zip.
+
+### 2026-12-02 — Fixing stale src/ paths in the PA#2 notes and AGENTS.md
+
+Tool: Claude Code (Claude Opus 5.5)
+
+Asked for: Update the paths left from before the move into client/ in PROTOTYPE.md, docs/design.md and AGENTS.md, as a separate change before the final review (asked in chat; not a prompt in brief.md).
+
+Kept: PROTOTYPE.md now names client/src/assets/Background_final.jpg, client/public/samples/ for the six sample illustrations (the copies in src/assets/ were deleted in stage 4) and client/src/styles/tokens.css; docs/design.md names client/src/assets/fonts/ and client/src/styles/tokens.css; the AGENTS.md line telling readers to treat client/ paths as root paths until the move landed was removed, because the move is committed (4dc14b4).
+
+Changed: None. Checks run by the team: git diff shows only these five path changes and the removed line; ls client/public/samples lists the six SVG files named in PROTOTYPE.md.
+
+Rejected: None.

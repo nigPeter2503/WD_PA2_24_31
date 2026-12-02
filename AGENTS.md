@@ -43,8 +43,6 @@ Stack: **React 18 + Vite in `client/`, React Router (HashRouter), plain CSS, Nod
 | `docs/` (other files) | PA#2 reference files: `PROPOSAL.md`, `design.md`, the PA#2 rubric and brief PDFs |
 | `screenshots/`, `checks/` | Real captures and checker results made by team members |
 
-- Moving the app into `client/` is one commit of its own. Until it lands, the app files are at the repository root; read every `client/` path in this file as the root path.
-
 ## Scope: G1–G11 and roles
 
 | Step | Role | What must work |

@@ -40,8 +40,8 @@ Mở địa chỉ local mà Vite thông báo, thêm các đường dẫn ở b�
 
 Nguồn hình ảnh:
 
-- src/assets/Background_final.jpg: [“Twitch banner template class 2023 graduation” — Magnific](https://www.magnific.com/free-vector/twitch-banner-template-class-2023-graduation_40444019.htm). Dùng theo giấy phép free content của nguồn; chứng nhận giấy phép tải xuống là tài liệu đối chiếu. Footer ghi “Designed by Magnific”.
-- Sáu minh họa SVG trong src/assets/ (sample-warm-paper.svg, sample-blue-frame.svg, sample-flower-study.svg, sample-paper-rosette.svg, sample-terracotta-arch.svg, sample-ink-notes.svg) là minh họa gốc của prototype, không có người thật; giấy phép CC BY 4.0 như ghi nhận của project.
+- client/src/assets/Background_final.jpg: [“Twitch banner template class 2023 graduation” — Magnific](https://www.magnific.com/free-vector/twitch-banner-template-class-2023-graduation_40444019.htm). Dùng theo giấy phép free content của nguồn; chứng nhận giấy phép tải xuống là tài liệu đối chiếu. Footer ghi “Designed by Magnific”.
+- Sáu minh họa SVG trong client/public/samples/ (sample-warm-paper.svg, sample-blue-frame.svg, sample-flower-study.svg, sample-paper-rosette.svg, sample-terracotta-arch.svg, sample-ink-notes.svg) là minh họa gốc của prototype, không có người thật; giấy phép CC BY 4.0 như ghi nhận của project.
 
 ## 5. Not wired yet
 
@@ -54,6 +54,6 @@ Nguồn hình ảnh:
 
 Dùng CSS thuần, không framework CSS, không CDN. Font EB Garamond và Manrope được đóng gói trong build.
 
-Thang spacing trong src/styles/tokens.css: --space-1 đến --space-8 tương ứng 4, 8, 12, 16, 24, 36, 48, 72px. Margin, padding và gap dùng các token này.
+Thang spacing trong client/src/styles/tokens.css: --space-1 đến --space-8 tương ứng 4, 8, 12, 16, 24, 36, 48, 72px. Margin, padding và gap dùng các token này.
 
 Mobile first: kiểu cơ sở cho 360px; breakpoint min-width: 768px cho tablet và min-width: 1280px cho desktop. Bảng timeline có wrapper overflow-x: auto; không dùng overflow-x: hidden để che tràn trang.
