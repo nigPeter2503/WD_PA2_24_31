@@ -894,3 +894,109 @@ The commit for this stage (paths and a suggested message) and what to check by h
 
 Give a one-line progress note after each screen you finish and after each check.
 ````
+
+## PA#3 — Prompt 11: stage 2 screens (G4, G5 and G6)
+
+Given to Claude Code (Claude Opus 5.5) on 2026-12-02. Prompt text exactly as sent:
+
+````text
+You are the coding assistant for a three-person student team (course CSC13008) in the GradStudio repository at D:\Do_AN\WEB\PA\GradStudio. Your task in this session: stage 2 of 4 of the React screens for the main flow, G4 (the Admin conversation list and reply), G5 (resource calendar, clash check and proposal) and G6 (the customer agrees or declines, then Tạo booking), built in client/ on top of the existing foundation and the earlier stages, then stop so the team can review and commit it. Before your first tool call, say in one line what you are about to do.
+
+<why_this_matters>
+This is the graded core of PA#3. The lecturer builds nothing: they serve client/dist/ with /api forwarded to the mock (mock/server.mjs, started fresh), and a script signs in as each demo account, opens every route listed in FRONTEND.md directly and after a reload at 360, 768 and 1280 px, restarts the mock in slow, error and empty modes, then walks G1–G11 pressing the buttons the brief names (Tạo booking, Nhận ảnh …), and compares the mock's request log with the contract. Criterion 1 (the whole flow, 25 points) needs every step to work through the app's own links and buttons with the brief's example data; criteria 2–4 and 6 (30 points) are lost screen by screen. The work is split into four stages, each in its own session, and the team commits after each one because the history is graded (one commit per step or group of steps, each assistant change reviewable on its own). So this session does this stage only, and stops.
+</why_this_matters>
+
+<read_first>
+Before writing code, read these completely and rely on them, not on habits:
+1. AGENTS.md (all of it; "One story and exact status names", "Data and state", "Auth and routing", "Forms", "Payments and reminders", "Fix these", "Responsive, semantic and design system" and "React code rules" apply to every screen).
+2. docs/api/README.md and every file docs/api/01-auth.md … 10-admin.md: the endpoints, fields, limits, Vietnamese messages, status values and the seed (README section 5). This is the specification for every request you send.
+3. The foundation, committed as ac475c0: client/src/api/client.js (apiRequest, ApiError), client/src/auth/ (AuthProvider, useAuth, roles.js), client/src/hooks/useApiData.js, client/src/components/LoadingState.jsx, ErrorState.jsx, EmptyState.jsx, RequireRole.jsx, Layout.jsx, client/src/App.jsx, client/src/styles/tokens.css and foundation.css, FRONTEND.md.
+4. The PA#2 screens you may reuse for their look: client/src/pages/ServicesPage.jsx, AdvicePage.jsx, ReviewPage.jsx and the components they use (ServiceChat, AdviceConversation, AdviceBookingForm, ResourceSchedule, ConversationInbox, ReviewBookingCard, AppointmentTimeline, SuggestedSlots, WeekCalendar) and their CSS. They read data from client/src/data/ and contain demo controls; reuse markup and CSS, never their data or their demo logic.
+5. The rubric's flow table, "Fix these in PA#3" and criteria 1–4 and 6: `pdftotext -enc UTF-8 -raw D:\Do_AN\WEB\PA\PA3\PA3-rubric-react-front-end.pdf -`.
+6. The report of stage 1: D:\Do_AN\WEB\PA\GradStudio_PA3_Stage1_Report_2026-12-02.md, and the code it lists (committed). Read what that stage built before changing anything near it.
+</read_first>
+
+<rules>
+- docs/api/ is the specification. Call only the endpoints it lists, with relative /api paths, through apiRequest and useApiData. If a screen needs an endpoint or a field the contract does not have, stop that part, name it in the report and continue with the rest. Never edit docs/api/ or mock/, and never work around a mismatch in the mock; report it.
+- No main-flow data in components: packages, prices, conversations, bookings, staff, rooms, photos, statuses, reminders and settings come from the API. UI labels, headings and button names may stay in the code. No new code imports client/src/data/.
+- Every screen that loads data shows LoadingState while loading, ErrorState with Thử lại on an error (Retry reloads without a page reload), and EmptyState for every empty list, including lists inside an object (in empty mode the mock empties those too, also in the answers to POST/PUT/PATCH). Never a blank area.
+- One request per thing loaded; no polling; after an action (send, propose, agree, create, pay, upload, choose, save), update the screen from the API's answer (setData or a retry of that screen's data), never with a page reload.
+- Show the dates the API returns; never filter or hide by today's real date (24/10/2026 is in the past).
+- Forms (all main-flow forms): a visible <label> for every input; validate before sending with the contract's limits and its Vietnamese messages; after the first submit attempt, one message per field next to it, tied with aria-describedby and aria-invalid; a 400 shows the API's `fields` on the matching fields and its `message` in a role="alert" area; a 409 shows its message (it names the reason); typed values stay after an error; the submit button is disabled while its request is out. The preview upload refuses a wrong type or a file over 5 MB before sending.
+- Navigation is a <Link> (an <a href>) or a form's submit button; never a <button onClick> that navigates, never href="#", never a link to a route that does not exist yet. The one exception the contract describes: after starting a payment, the app goes to the redirectUrl the API returns, and the test gateway goes to the returnUrl; use the router's navigate for those two hash routes.
+- Exact names: conversation statuses Chưa trả lời, Đang tư vấn, Đã chốt lịch, Hoàn thành; booking statuses Chờ cọc 30% (the review screen may show Đã thống nhất lịch · Chờ cọc 30%), Đã đặt lịch, Hoàn thành, Đã hủy; payment statuses Chưa thanh toán, Đã cọc 30%, Đã thanh toán đủ; never Đã xác nhận. Buttons the grader's script looks for keep these words: Tạo booking, Nhận ảnh, Thử lại; the test gateway page is titled Thanh toán thử nghiệm. Never say the studio holds the slot (giữ lịch) before the deposit succeeds.
+- Fix these: no photos of real people; no demo controls (no Màn 1/2/3, Đặt lại demo, Mô phỏng …; changing role is signing out); every main-flow action works, and the only disabled main-flow button is Tạo booking before the customer agrees, with the reason on screen; the chat never covers the page at 360 px and stays in normal page flow; the chat and the whole booking form are readable by scrolling the page, with no inner scroll column; every resource-calendar label is fully readable at every width and a clash is shown with text, not colour or hatching alone; nothing leads nowhere.
+- Stack and style: React 18 function components; HashRouter routes added inside the existing RequireRole groups in App.jsx; plain CSS with the tokens only (no raw px for margin/padding/gap, no !important, no overflow-x: hidden, no fixed width); mobile first 360 → 768 → 1280; no horizontal scroll; wide tables and calendars scroll inside their own overflow-x: auto wrapper; standalone buttons and links at least 44 px tall at 360 px; landmarks, one h1 per screen, no skipped heading levels; each screen sets document.title. One component per file; complete useEffect dependency arrays with cleanup; no useMemo, useCallback, React.memo, extra contexts, console.log or dangerouslySetInnerHTML. No new dependency.
+- Keep what earlier stages built working; change their files only where this stage needs it, and say so in the report.
+- Do not delete, rename or move any file; ask first.
+- Do not stage, commit, amend, push or open a pull request. The team commits after this stage.
+</rules>
+
+<route_map>
+The whole app uses these paths (as the browser shows them). Ids in FRONTEND.md rows must be ones a freshly started mock has; a route that needs data created by a step says so in its row (for example "after G6") and, opened early, shows a message from the API's 404, not a blank screen.
+| Path | Role | Steps | Stage |
+|---|---|---|---|
+| /#/ | everyone | G1 | 1 |
+| /#/customer | customer | G2 home, links to the customer's screens | 1, extended in 3 |
+| /#/customer/chat | customer | G3, G6 (agree or decline) | 1, extended in 2 |
+| /#/admin | admin | G2 home, links to the admin's screens | 2, extended in 4 |
+| /#/admin/conversations | admin | G4 | 2 |
+| /#/admin/conversations/:id (seed: c-linh) | admin | G4, G5, G6 (Tạo booking) | 2 |
+| /#/customer/bookings | customer | G7 (Lịch chụp của tôi, reminders) | 3 |
+| /#/customer/bookings/:id (GS-1024, after G6) | customer | G7, G9 | 3 |
+| /#/test-payment/:paymentId (after G7) | customer | G7, G9 | 3 |
+| /#/payments/:paymentId (after G7) | customer | G7, G9 | 3 |
+| /#/staff | staff | G8 (assigned jobs) | 4 |
+| /#/staff/bookings/:id/photos (seed: GS-1021 for tuan) | staff | G8 (preview upload) | 4 |
+| /#/admin/bookings | admin | G10 | 4 |
+| /#/admin/bookings/:id (seed: GS-1022) | admin | G10 | 4 |
+| /#/superadmin/admins | superadmin | G11 | 4 |
+| /#/superadmin/settings | superadmin | G11 | 4 |
+If the contract makes one of this stage's paths awkward, choose a better path, keep it under the role's prefix, and say why in the report. Do not create the paths of later stages.
+</route_map>
+
+<stage>
+Stage 2 — G4, G5 and G6. Earlier work: the foundation, then stage 1 (home on GET /api/catalog, /#/customer, /#/customer/chat with messages and booking requests).
+- Admin home (/#/admin): a link to the conversation list.
+- Conversation list (/#/admin/conversations): every conversation with its customer, topic, last message and status in words (Chưa trả lời, Đang tư vấn, Đã chốt lịch, Hoàn thành), each opening its conversation.
+- Admin conversation (/#/admin/conversations/:id): the messages (requests and proposals in words) and a reply form.
+- On the same screen, for the requested day: the resource calendar (GET /api/resources?date=…, each person's and each room's own busy list, staff[].busy and rooms[].busy), every label fully readable at every width, busy times written as text; the clash check (POST /api/schedule/check) for a date, a start time, a package, the people and the room, showing whether it clashes, every reason sentence and the suggested free times, in words; and a proposal form (POST /api/conversations/:id/proposals) that shows the 409 clash message when the time clashes. A suggested time may fill the proposal form.
+- Customer chat (/#/customer/chat): Đồng ý and Từ chối on a waiting proposal (POST /api/proposals/:id/answer, with an optional text); the new state shows from the API's answer.
+- Booking form on the admin conversation: package from the agreed proposal, extras, the other fields the contract asks for; Tạo booking stays disabled, with the reason written next to it, until the conversation has an agreed proposal; then POST /api/bookings creates the booking (Chờ cọc 30%) and the screen shows it linked to the conversation (its id and status). The booking detail screens come in stages 3 and 4; do not link to them yet.
+</stage>
+
+<checks>
+- Add each new route to FRONTEND.md section 4 (Path, Role, Steps, Endpoints), with the "after G…" note where it applies.
+- Run and report, with actual results only (write "not run" and why when you could not):
+  S1. `npm run lint` and `npm run build` in client/ exit 0.
+  S2. On `npx vite preview` with a freshly started mock (normal): walk this stage's steps in a browser through the app's own links and buttons, as the right demo accounts, with the brief's example data. From a fresh mock, first replay the earlier steps the way the grader would: Linh sends a booking request for 24/10/2026 09:00 with make-up; Thảo checks 09:00 and sees that Mai is busy 08:00–12:00; Thảo proposes make-up 13:00–14:00 with Mai and the shoot 14:00–16:00 with Tuấn in Phòng B; Linh agrees; Thảo presses Tạo booking and GS-1024 appears with Chờ cọc 30%. Also try a decline on a fresh mock: Linh declines, Thảo proposes again, Linh agrees.
+  S3. Each new route opened directly and after a reload; signed out → sign-in → back.
+  S4. The mock restarted in slow, error and empty modes: each new data screen shows loading, the error with Thử lại (and Retry works after restarting in normal), and empty messages.
+  S5. At 360, 768 and 1280 px on each new screen: `document.documentElement.scrollWidth > document.documentElement.clientWidth` is false; one h1; labels on every input.
+  S6. The mock's log for S2: every request is in the contract; no repeated requests while waiting.
+  S7. `git status --short` shows changes only in client/ (and FRONTEND.md); `git diff -- docs/api mock` is empty.
+- Stop every server you started, then write the report and stop. Do not start work that belongs to another stage.
+</checks>
+
+<report_format>
+Write the report in Vietnamese (code, paths, messages and quotes stay as they are). Save it as D:\Do_AN\WEB\PA\GradStudio_PA3_Stage2_Report_2026-12-02.md (outside the repository) and give the same content in your reply, with exactly these sections:
+## Kết quả chặng 2
+Each file created, changed or deleted, one line each.
+## Kiểm tra đã chạy
+S1–S7, each with the steps and the actual result.
+## Cần nhóm quyết định
+Missing endpoints or fields, contract mismatches, rules you could not follow and why; or "Không có".
+## Bản nháp entry AI-LOG
+In English, in the course template:
+### 2026-12-02 — Stage 2: G4, G5 and G6 screens
+Tool: Claude Code (Claude Opus 5.5)
+Asked for: "<the first sentence of this prompt>" (the team keeps the full prompt in brief.md, Prompt 11)
+Kept: <what was built>
+Changed: Pending team review. Checks run by the assistant: <S1–S7 with results>
+Rejected: Pending team review.
+## Việc nhóm cần làm
+The commit for this stage (paths and a suggested message) and what to check by hand before committing.
+</report_format>
+
+Give a one-line progress note after each screen you finish and after each check.
+````
