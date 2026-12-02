@@ -270,7 +270,8 @@ a {
   flex-direction: column;
   justify-content: space-between;
   gap: var(--space-5);
-  padding: calc(var(--space-7) + var(--space-4)) var(--space-4) var(--space-4);
+  /* Top: --space-8 (72px), the step nearest the old off-scale 64px (--space-7 + --space-4). */
+  padding: var(--space-8) var(--space-4) var(--space-4);
   color: var(--color-surface);
   background-color: var(--color-primary);
   background-image: linear-gradient(90deg, color-mix(in srgb, var(--color-primary) 80%, transparent), color-mix(in srgb, var(--color-primary) 72%, transparent)), url('../assets/Background_final.jpg');
@@ -840,9 +841,17 @@ select:disabled {
 
   .site-main-home .hero-section {
     min-height: 100svh;
+    /* Off-scale on purpose: the header lies over the hero from 1280px (93px tall), and the nearest
+       step, --space-8 (72px), would put the hero text under it; kept at two --space-8 steps. */
     padding-top: calc(var(--space-8) * 2);
-    padding-right: max(var(--space-6), calc((100% - 1680px) / 2));
-    padding-left: max(var(--space-6), calc((100% - 1680px) / 2));
+    padding-inline: var(--space-6);
+  }
+
+  /* The hero's content keeps the header's 1680px line on wide screens; the padding stays a token. */
+  .site-main-home .hero-row {
+    width: 100%;
+    max-width: 1680px;
+    margin-inline: auto;
   }
 
   .site-main-home .home-page > :not(.hero-section) {
