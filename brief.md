@@ -683,3 +683,112 @@ The checker's summary line and exit code, the output of `git diff --stat` and `g
 Each fix not made as described, and why; or "Không có".
 </output_format>
 ````
+
+## PA#3 — Prompt 9: front-end foundation
+
+Given to Claude Code (Claude Opus 5.5) on 2026-12-02. Prompt text exactly as sent:
+
+````text
+You are the coding assistant for a three-person student team (course CSC13008) in the GradStudio repository at D:\Do_AN\WEB\PA\GradStudio. Your task in this session: build the front-end foundation in client/ (the /api proxy, one API client, the auth context and hook, sign-in, role-based routing, a not-found screen, and shared loading, error and empty states), so that every later task only adds screens on top of it. Do not build the G1–G11 screens yet. Before your first tool call, say in one line what you are about to do.
+
+<why_this_matters>
+The lecturer runs the built app (client/dist/, served with /api forwarded to the mock) with a script: it signs in as each demo account through the sign-in screen (it fills the one e-mail or text input and the password input, then presses submit), opens every route directly and after a reload, restarts the mock in slow, error and empty modes, and compares the mock's request log with the contract. Criterion 2 (routing, sign-in and shared state, 10 points) and criterion 3 (loading, errors, empty lists, 10 points) are earned almost entirely by this foundation, and every later screen inherits its mistakes. The contract (docs/api/) and the mock (mock/) are committed before any front-end code, and the lecturer checks that order in git, so this task must not touch them.
+</why_this_matters>
+
+<read_first>
+Read these before changing anything, and rely on them rather than on general habits:
+1. AGENTS.md: especially Stack, Contract-first workflow, Mock facts, Data and state, Auth and routing, Forms, Responsive/semantic/design system, React code rules, Permissions.
+2. docs/api/README.md (sections 1–4: base path, token, error shape, status codes, roles) and docs/api/01-auth.md (the sign-in endpoint, its limits and messages).
+3. The rubric's criteria 2, 3 and 4: `pdftotext -enc UTF-8 -raw D:\Do_AN\WEB\PA\PA3\PA3-rubric-react-front-end.pdf -`.
+4. The current app: client/vite.config.js, client/src/main.jsx, client/src/App.jsx, client/src/components/Layout.jsx, client/src/styles/tokens.css, client/src/index.css, and FRONTEND.md.
+</read_first>
+
+<rules>
+- docs/api/ is the specification. Call only endpoints it lists, with relative paths (`/api/...`, never `http://localhost:3001`). If you need an endpoint that is not there, stop and name it; do not invent one. Do not edit docs/api/ or mock/.
+- No main-flow data written into components. The PA#2 files in client/src/data/ are not a data source for any new code.
+- Stack: React 18 function components and hooks, react-router-dom in library mode with HashRouter (never framework mode), native forms with your own validation, plain CSS using only the tokens in client/src/styles/tokens.css (spacing var(--space-1)…var(--space-8), the four radius tokens; no raw px for margin/padding/gap, no !important, no overflow-x: hidden). No new dependency; do not edit package.json or package-lock.json.
+- Semantic and responsive rules from PA#2 still apply: landmarks (header, nav, main, footer), one h1 per screen with no skipped levels, a visible <label> for every input, <button> for actions and <Link> (an <a href>) for moving between screens, never a <button onClick> that navigates; mobile first at 360 px, then 768 and 1280; no horizontal scroll; standalone buttons and links at least 44 px tall at 360 px; text at least 16 px.
+- Code rules: one component per file, PascalCase filename; complete useEffect dependency arrays with cleanup; no useMemo, useCallback or React.memo; one context for auth and no other global state; handlers handleXxx, booleans isXxx/hasXxx; 2 spaces, single quotes, semicolons; no console.log left in code, no dangerouslySetInnerHTML.
+- Do not stage, commit, amend, push or open a pull request. The team commits.
+</rules>
+
+<build>
+1. client/vite.config.js: keep `base: './'` and the React plugin; add `/api` → `http://localhost:3001` in both `server.proxy` and `preview.proxy`. No other change.
+
+2. API client, one module (for example client/src/api/client.js): a function that takes a path under /api, a method, an optional JSON body or FormData, an optional AbortSignal and the token, and
+   - sends `Authorization: Bearer <token>` when there is a token, and `Content-Type: application/json` only for JSON bodies;
+   - returns the parsed JSON on 2xx;
+   - on any other status throws one error type carrying `status`, `code`, `message` and `fields` from the contract's error shape (README section 3); a network failure becomes the same error type with a Vietnamese message;
+   - lets the auth layer clear the session on a 401 from any request except sign-in.
+
+3. Auth: one context and one hook (for example AuthProvider and useAuth in client/src/auth/).
+   - State: the signed-in `user` (id, name, role, from the sign-in answer) and the `token`. Persist both in localStorage so a reload keeps the session; on start, read them back.
+   - signIn(email, password) calls POST /api/auth/login; signOut forgets both. There is no /api/auth/me and no logout endpoint.
+   - Only a 401 (outside sign-in) or signing out clears the session. A 500 in error mode must show the error and Retry, never the sign-in screen.
+   - The role comes only from the user in the sign-in answer, never from the URL or any control.
+   - Mount the provider in client/src/main.jsx (the only edit allowed there besides the router).
+
+4. Data loading hook (for example useApiData(path)) used by every later screen: one request per path, an AbortController aborted in the effect's cleanup, state { data, isLoading, error }, and a retry function that reloads without reloading the page. Requests must not repeat while waiting (no polling). In development, React StrictMode runs effects twice; the abort in cleanup is what keeps the built app at one request.
+
+5. Shared state components: LoadingState (visible text such as `Đang tải…`, with role="status"), ErrorState (the API's message and a `Thử lại` button that calls retry), EmptyState (a short message passed in by the screen). Style them with tokens.
+
+6. Routes. Use this route map for the whole app; later tasks add the remaining screens at these paths, so do not create links to paths that do not exist yet:
+   | Path (as the browser shows it) | Who | Built in this task |
+   |---|---|---|
+   | /#/ | everyone | keep the current home page as it is for now (a later task rebuilds it on GET /api/catalog) |
+   | /#/sign-in | signed-out users | yes |
+   | /#/customer | customer | yes, as the role home |
+   | /#/admin | admin | yes, as the role home |
+   | /#/staff | staff | yes, as the role home |
+   | /#/superadmin | superadmin | yes, as the role home |
+   | any unknown path | everyone | yes, the not-found screen |
+   Later tasks will add, for example, /#/customer/chat, /#/customer/bookings/:id, /#/admin/conversations/:id, /#/admin/bookings/:id, /#/staff/jobs, /#/superadmin/admins, /#/test-payment/:paymentId and /#/payments/:paymentId.
+   - A protected route, opened signed out, goes to /#/sign-in and, after a successful sign-in, back to the route that was asked for (keep it in the router's location state, not in the URL).
+   - A signed-in user opening another role's route stays on that path and sees a screen with an h1, a message that the account has no access to this page, and a link to their own role home.
+   - Signing in with no route asked for lands on the user's role home.
+   - A signed-in user opening /#/sign-in is sent to their role home.
+   - Each role home for now: an h1 with the role's screen name, the signed-in user's name, and nothing that leads to a screen not yet built. No data written into it.
+   - Remove the PA#2 routes /advice and /review from App.jsx and their links from Layout.jsx; keep the files themselves (later tasks reuse parts of them). Do not delete any file.
+
+7. Sign-in screen (/#/sign-in): exactly one e-mail input and one password input, each with a visible label, and one submit button. Validate before sending with the limits and Vietnamese messages of 01-auth.md (`Vui lòng nhập e-mail.`, `E-mail không hợp lệ.`, `Vui lòng nhập mật khẩu.`, `Mật khẩu tối đa 64 ký tự.`). After the first submit attempt, show one message per field next to it, tied with aria-describedby and aria-invalid. A 400 shows the API's `fields` messages on the matching fields; a 401 shows the API's message (`E-mail hoặc mật khẩu không đúng.`) in a role="alert" area. The typed values stay after an error. The button is disabled while the request is out, so it cannot send twice.
+
+8. Header (Layout.jsx): signed out, links to the home page and to sign-in; signed in, a link to the user's role home, the user's name, and a `Đăng xuất` button. The button only signs out; the route guard then does the rest (a protected page shows sign-in, a public page stays). Keep the existing footer and the image credit.
+
+9. FRONTEND.md: add only these sections, keeping sections 1 and 3 unchanged and the numbering of the rubric:
+   - `## 2. How to run`: `node mock/server.mjs` from the repository root (MOCK_MODE normal, slow, error, empty; PORT default 3001); then in client/: `npm ci`, `npm run dev`; and the build preview: `npm run build`, `npx vite preview`.
+   - `## 4. Routes`: a table with columns Path, Role, Steps, Endpoints, with one row per route built in this task (/#/sign-in calls POST /api/auth/login; the role homes and the not-found screen call nothing yet; /#/ is "G1, rebuilt in a later task").
+   - `## 6. Libraries`: one line each for react-router-dom (HashRouter, library mode, why HashRouter), no form library (native forms with our own validation), no CSS framework (plain CSS with tokens).
+</build>
+
+<checks>
+Run each and report the actual result. Never report a check you did not run; if a check needs a browser and you have no browser tool, write "not run (no browser)" and list it for the team.
+C1. In client/: `npm run lint` and `npm run build` both exit 0.
+C2. Start the mock (`node mock/server.mjs` from the repository root) and `npx vite preview` in client/. Through the preview's port (not 3001), POST /api/auth/login as linh returns 200: this proves preview.proxy works. Do the same through `npm run dev`'s port for server.proxy.
+C3. With a browser, against the preview and a fresh mock: sign in as each of linh, thao, mai, tuan and superadmin and land on the right role home; sign out; open /#/admin signed out → sign-in → after signing in as thao, back on /#/admin; signed in as linh open /#/admin → the no-access screen; open /#/no-such-page → not-found; reload /#/customer while signed in → still signed in; wrong password → the API's message, typed e-mail kept; empty fields → field messages next to the fields.
+C4. The mock's log during C3: every request is POST /api/auth/login (no other endpoint is called yet), none repeated.
+C5. `git status --short` shows changes only under client/ (not client/dist/, which is ignored) and in FRONTEND.md; `git diff -- docs/api mock` is empty.
+Stop every server you started before you finish.
+</checks>
+
+<report_format>
+Write the report in Vietnamese (code, paths and messages stay as they are). Save it as D:\Do_AN\WEB\PA\GradStudio_PA3_T5_Report_2026-12-02.md (outside the repository) and give the same content in your reply, with exactly these sections:
+## Kết quả
+Each file created or changed, one line each with what it holds or what changed.
+## Kiểm tra đã chạy
+C1–C5, each with the command or steps and the actual result.
+## Cần nhóm quyết định
+Real open points only (for example a missing endpoint, or a rule you could not follow and why); or "Không có".
+## Bản nháp entry AI-LOG
+In English, in the course template:
+### 2026-12-02 — Front-end foundation: proxy, API client, auth, routing and shared states
+Tool: Claude Code (Claude Opus 5.5)
+Asked for: "<the first sentence of this prompt>" (the team keeps the full prompt in brief.md, Prompt 9)
+Kept: <what was built>
+Changed: Pending team review. Checks run by the assistant: <C1–C5 with results>
+Rejected: Pending team review.
+## Việc nhóm cần làm
+The commit the team should make (client/ and FRONTEND.md, with a suggested message), and what to check by hand before committing.
+</report_format>
+
+Give a one-line progress note after each numbered build step and after each check.
+````
