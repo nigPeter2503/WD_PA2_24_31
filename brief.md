@@ -1217,3 +1217,269 @@ The commit for this stage (paths and a suggested message) and what to check by h
 
 Give a one-line progress note after each screen you finish and after each check.
 ````
+
+## PA#3 — Prompt 14: independent final review of G1–G11
+
+Given to Claude Code (Claude Opus 5.5) on 2026-12-02. Prompt text exactly as sent:
+
+````text
+<context>
+You are reviewing the finished React front end of a university web project, GradStudio PA#3, before the team packs and submits it. The deadline is today, 2026-12-02 22:00. The team needs a short, accurate list of what must change before submitting, and of what can wait. A separate session will make the fixes later, so this session only reviews.
+
+The repository is D:\Do_AN\WEB\PA\GradStudio, branch main, HEAD 24b1f30. Work so far:
+- The API contract in docs/api/ (28 endpoints, 151 examples) is the specification.
+- The mock in mock/ (Node built-ins only) passes the course checker 151/151.
+- The front end in client/ was built in five sessions, each reviewed by the team and committed:
+  - foundation ac475c0;
+  - stage 1 0617181 (G1, G3);
+  - stage 2 ad19164 (G4, G5, G6);
+  - stage 3 3fd13e9 (G7, G9);
+  - stage 4 4c92a61 (G8, G10, G11, deleting PA#2 files, FRONTEND.md sections 4, 5, 7).
+- Stages 1, 2 and the foundation were written by Claude Code, and stages 3 and 4 by Codex. So the code may solve the same problem in different ways in different places.
+- Each stage was checked on its own. No one has yet checked the whole app at once, across stages, as the lecturer will.
+
+How the lecturer grades (rubric: D:\Do_AN\WEB\PA\PA3\PA3-rubric-react-front-end.pdf; brief: GradStudio-final-project-brief.pdf in the same folder; read both with `pdftotext -enc UTF-8 -raw <file> -`, or another local PDF reader if pdftotext is missing):
+- They build nothing. They serve client/dist/ with /api forwarded to a freshly started mock.
+- A script signs in as each demo account (FRONTEND.md section 3). It opens every route in FRONTEND.md section 4 directly and after a reload, at 360, 768 and 1280 px.
+- It restarts the mock in slow, error and empty modes.
+- It walks G1–G11 by pressing the buttons the brief names, and compares the mock's request log with the contract.
+- A marker reads the code, the git history, FRONTEND.md, brief.md and AI-LOG.md.
+- Criterion 1 (the whole flow, 25 points) needs every step to work through the app's own links and buttons with the brief's example data. Criteria 2–4 and 6 are lost screen by screen.
+
+The team has already accepted these choices. Do not report them as defects unless they break a rubric or AGENTS.md rule, and then quote the rule:
+- the customer request form offers every :00 and :30 time and leaves the opening-hours check to the API (customers cannot read GET /api/settings);
+- there is no way to start a new conversation (the contract has no endpoint for it);
+- the remainder payment appears after at least one photo choice is saved;
+- the booking form does not pre-tick the extras the customer asked for;
+- the proposal form is replaced by a sentence while an answer is awaited;
+- FRONTEND.md section 5 says no product-owner decision is relied on.
+</context>
+
+<rules>
+- Read-only review.
+  - Do not create, edit, move or delete any file inside the repository. The only exception is client/dist/, which `npm run build` regenerates.
+  - Do not stage, commit, amend, push or open a pull request.
+  - Put scratch scripts and saved pages outside the repository.
+- Servers:
+  - The preview forwards /api to http://localhost:3001 (client/vite.config.js), so run the mock on port 3001 and `npx vite preview` (port 4173) in client/.
+  - Check first that both ports are free. Restart the mock fresh, `MOCK_MODE=<mode> node mock/server.mjs` from the repository root, whenever a check needs a clean state.
+  - Stop every server you started before you finish.
+- Allowed tools: a local browser for the app (Playwright, the in-app browser or similar) and local commands.
+  - No network requests to outside services (AGENTS.md forbids them). So do not run the W3C validator online. Instead, save the rendered HTML of each main screen to D:\Do_AN\WEB\PA\GradStudio_PA3_Rendered_HTML\ (one file per route and account) so that the team can check it by hand.
+  - Do not install any package or skill.
+- Never speculate about code you have not opened.
+  - Every finding cites file:line and the rule it breaks: rubric, brief or AGENTS.md, with the file and a short exact quote.
+  - Every finding also gives the steps that show it (account, route, width, mock mode, what you pressed) and what you saw.
+  - If you found it by reading code but did not see it happen, mark it "not reproduced".
+  - If a rule is unclear or you are unsure whether something costs points, say so; do not guess.
+- Judge against the rubric, the brief, the contract and AGENTS.md, in that order. A style preference is at most "nit".
+</rules>
+
+<checks>
+Run every check and report each one, even when it passes.
+
+R1. Build and static checks.
+- In client/, run `npm run lint` and `npm run build`; both must exit 0.
+- Search client/src for:
+  - `console.log`, `dangerouslySetInnerHTML`, `useMemo`, `useCallback`, `React.memo`, `!important`, `overflow-x: hidden`, `href="#"`;
+  - `window.confirm`, `alert(`, `location.href`, `location.reload`;
+  - raw px in margin, padding or gap;
+  - imports of client/src/data/ or of deleted files;
+  - unused files and exports.
+- On a fresh mock, `node D:/Do_AN/WEB/PA/PA3/contract-check.mjs --repo . --base http://localhost:3001`; copy the summary line.
+
+R2. The whole flow, G1–G11, once, on a fresh normal mock.
+- Use only the app's own links, buttons and forms, as the right demo accounts, with the brief's example data.
+- The order is:
+  1. Linh's request: Tốt nghiệp cá nhân, 24/10/2026, 09:00, make-up.
+  2. Thảo's reply, the 09:00 clash check, and the 14:00 proposal (make-up 13:00–14:00 Mai, shoot 14:00–16:00 Tuấn, Phòng B).
+  3. Linh agrees; Thảo presses Tạo booking (GS-1024, Chờ cọc 30%, 1.800.000đ / 540.000đ / 1.260.000đ).
+  4. Linh: one failed deposit, then a successful one (Đã đặt lịch), and the reminder.
+  5. Tuấn: the new job, a status change, and an upload of three previews to GS-1024.
+  6. Linh: chooses and saves photos, then pays the remainder.
+  7. Thảo: the final file link.
+  8. Linh: Nhận ảnh (Hoàn thành).
+  9. Thảo on GS-1022: a 409 reschedule and a successful one, then cancels GS-1023.
+  10. Superadmin: creates an Admin who can then sign in, and changes the closing time to 21:00 and the lead time.
+  11. Linh: a request at 20:30 is then accepted.
+- At each step, check:
+  - every navigation is a link or a form submit (the one exception is following redirectUrl and returnUrl after a payment);
+  - the screen updates from the API's answer without a page reload;
+  - exact status names (never Đã xác nhận);
+  - "giữ lịch" is never said before the deposit succeeds;
+  - the only disabled main-flow button is Tạo booking before agreement, with its reason on screen.
+- Keep the mock's log of this walk. Every request must be in docs/api/, and none may repeat while waiting.
+
+R3. Routes and auth.
+- For every row of FRONTEND.md section 4, as its role, open the route directly and after a reload. Use the ids the row names, which a fresh mock must have; rows marked "after G…" must show the API's 404 message when opened early.
+- Also check:
+  - signed out → sign-in → back to the same route;
+  - another role's route → the no-access screen;
+  - an unknown path → not-found;
+  - document.title changes per screen.
+- Restart the mock: a session of a seed account still works. A session of the Admin created in R2, whose account no longer exists, must end cleanly on the 401.
+
+R4. Mock modes.
+- For every screen that loads data, restart the mock in slow, error and empty modes, each on a fresh start.
+- Slow: a loading state. Error: the API's message and Thử lại; Thử lại must work after restarting in normal, without a page reload.
+- Empty: an empty message for every list, including lists inside an object and lists in the answers to POST/PUT/PATCH. Never a blank area and never a crash; check the browser console for errors.
+
+R5. Layout and accessibility, on every route at 360, 768 and 1280 px.
+- No horizontal scroll (`document.documentElement.scrollWidth > document.documentElement.clientWidth` is false).
+- Wide tables and calendars scroll inside their own wrapper.
+- One h1, no skipped heading level, and landmarks (header, nav, main, footer).
+- Every input has a visible label. After a failed submit, messages are tied with aria-describedby and aria-invalid.
+- Every image has alt.
+- Standalone buttons and links are at least 44 px tall at 360 px.
+- The resource calendar's labels are fully readable at 360 px, and a clash is shown with text, not colour alone.
+- The chat stays in normal page flow and never covers the page; there is no inner scroll column.
+- Keyboard: Tab through each form and press its buttons with Enter or Space; focus is visible and lands somewhere sensible after an error.
+- Save the rendered HTML as stated in the rules.
+
+R6. Code quality across stages.
+- Read the code of every page, component, hook and util. Report:
+  - places where the same job is done in two different ways and one of them is weaker (API calls, form state and errors, formatting, payment routing, CSS files);
+  - duplicated helpers;
+  - useEffect without full dependencies or cleanup;
+  - more than one component per file;
+  - main-flow data written into components;
+  - extra contexts or global state.
+- For each, say whether it costs points under a rubric criterion (quote it) or is a nit.
+
+R7. Documents and history.
+- FRONTEND.md:
+  - sections 1–7 present;
+  - section 4 complete, matching App.jsx, with the endpoints each screen really calls;
+  - section 7 true.
+- `git log --oneline --reverse`: the contract commits come before the mock commits, and the mock before the front-end commits; each assistant change is reviewable on its own.
+- brief.md: holds Prompts 1–13 in order.
+- AI-LOG.md under ## PA#3: one entry per task; its claims (commit hashes, check results, the Tool line) match the history and this review.
+- PROTOTYPE.md: the image credits point to files that exist.
+</checks>
+
+<output_format>
+Write the report in Vietnamese (code, paths, messages and quotes stay as they are). Save it as D:\Do_AN\WEB\PA\GradStudio_PA3_Final_Review_2026-12-02.md (outside the repository) and give the same content in your reply, with exactly these sections:
+
+## Kết luận
+One line: "Nộp như hiện tại", "Nộp sau khi sửa các mục must-fix" or "Chưa nộp được", then one sentence why.
+
+## Phát hiện
+A table with these columns: # | Mức độ | Tiêu chí rubric | file:line | Quy tắc bị vi phạm (nguồn và trích dẫn) | Cách tái hiện và kết quả thấy được | Đề xuất sửa.
+
+Mức độ is one of:
+- must-fix: the grader's script or the marker will see it and it costs points, or a G1–G11 step fails;
+- should-fix: it costs points only on a path the walk is unlikely to take, or it is a clear code-quality loss;
+- nit.
+
+Sort by severity, then by step. Group findings that share one cause into one row. If there are no findings, write "Không có" and go on.
+
+## Kiểm tra đã chạy
+One line per check R1–R7: what you ran, đạt or không đạt, and the evidence (a count, a log excerpt, the checker's summary line). Write "not run" and why for anything you could not run.
+
+## Việc nhóm cần tự làm
+What only a person can do before submitting, for example: the W3C check of the files in GradStudio_PA3_Rendered_HTML\, confirming FRONTEND.md section 5, the self-assessment.
+</output_format>
+
+Start by reading AGENTS.md, FRONTEND.md, docs/api/README.md and the rubric. Then follow R1–R7 in order. Give a one-line progress note after each check you finish.
+````
+
+## PA#3 — Prompt 15: fixing the final review's findings
+
+Given to Claude Code (Claude Opus 5.5) on 2026-12-02. Prompt text exactly as sent:
+
+````text
+You are the coding assistant for a three-person student team (course CSC13008) in the GradStudio repository at D:\Do_AN\WEB\PA\GradStudio. Your task in this session: fix the six findings below from the team's final review of the React front end, then stop so the team can review and commit them. Before your first tool call, say in one line what you are about to do.
+
+<why_this_matters>
+The project, GradStudio PA#3, is due today, 2026-12-02 22:00.
+- An independent review of the whole app found no blocking problem. G1–G11 works through the app's own links and buttons, the course checker passes 151/151, and every route, mock mode and width passed.
+- What is left are small defects a marker can still see: a form whose error messages are tied to nothing, CSS that breaks the team's rules, forms that lose focus after an error, a favicon 404 in the console, and the Vite template README.
+- The app is otherwise finished and graded screen by screen. So each fix must be small and must not change anything else. If a fix turns out to need more than the finding describes, stop that fix, say why in the report, and go on with the others.
+</why_this_matters>
+
+<read_first>
+1. AGENTS.md, all of it. Its rules on forms, CSS (tokens only, no raw px for margin, padding or gap, no fixed width), React code and files apply to every change.
+2. The review report: D:\Do_AN\WEB\PA\GradStudio_PA3_Final_Review_2026-12-02.md. Findings 2, 3, 5, 7 and 10 below quote it; read its rows for the steps that show each one.
+3. The files named in each fix, completely, before changing them.
+</read_first>
+
+<fixes>
+F1 (review finding 2). The clash-check form on the Admin conversation screen.
+- Where: client/src/components/ScheduleFields.jsx, about lines 32–34 and 78–120; client/src/components/AdminSchedulePanel.jsx, about lines 25 and 116–131.
+- Steps that show it: as thao, open /#/admin/conversations/c-quoc-bao, a conversation without a booking request.
+- Problem (a): pressing Kiểm tra trùng lịch on the empty form shows "Vui lòng chọn nhiếp ảnh gia." and "Vui lòng chọn phòng chụp.". No control points to these messages, because the people and room selects are replaced by a message while their lists are not loaded.
+- Problem (b): choosing a day at the calendar (Xem lịch) loads the people and rooms, but the clash-check form's date stays empty. The calendar's date and the form's date are separate states.
+- Fix (a): every message after a submit attempt is tied with aria-describedby to a control that is on the page. While the lists are not loaded, show one message on the date field, for example "Chọn ngày để tải nhân viên và phòng.", instead of messages on fields that have no control.
+- Fix (b): keep the calendar's date and the clash-check form's date in step in both directions, from one source of truth, without a second request for the same day.
+- Do the same for the proposal form if it shares the code.
+- What must not change: the G5 path on c-linh (the request's date loads the lists at once), the clash results, the "Dùng <giờ> cho đề xuất" button, and the requests sent.
+
+F2 (review finding 3). CSS against the team's rules.
+- Delete client/src/index.css: the Vite template file, imported nowhere. Check with a search first; deleting is allowed for this file only.
+- In client/src/styles/tokens.css, around lines 840–846 (.site-main-home .hero-section), replace `max(var(--space-6), calc((100% - 1680px) / 2))` with a token padding and a max-width on the hero's inner block, so the hero looks the same.
+- Replace `calc(var(--space-8) * 2)` (line 843) and `calc(var(--space-7) + var(--space-4))` (line 273) with the nearest step of the spacing scale, and add a CSS comment saying which step and why.
+- Compare the home page before and after at 360, 768, 1280 and 1920 px: screenshots or measured positions of the hero heading, buttons and home chat. If the look changes more than one spacing step, keep the old rule for that line and say so in the report.
+- Do not change tokens or add spacing variables.
+
+F3 (review finding 5). Focus after an error, as in SignInPage.jsx and BookingRequestForm.jsx.
+- Files: CreateAdminForm.jsx, StudioSettingsForm.jsx, PreviewUploadForm.jsx and the forms in AdminBookingActions.jsx.
+- After a failed client check or a 400, move focus to the first field with an error.
+- After a 409 or another error without fields, move focus to the form's role="alert" area (tabIndex={-1}).
+- Focus must not land on <body> when the submit button turns disabled.
+- Reuse the stage 1 pattern; do not add a new hook or context unless the existing useManagementFields hook is the natural place.
+
+F4 (review finding 7). Favicon.
+- Add `<link rel="icon" href="./favicon.svg" type="image/svg+xml">` to client/index.html, inside <head>. The team allows this one edit to index.html. client/public/favicon.svg exists.
+- After the build, check that the 404 for /favicon.ico is gone on `npx vite preview` and that the icon loads on a nested route after a reload.
+
+F5 (review finding 10). README.md at the repository root is still the Vite template.
+- Replace it with a short English README: what GradStudio PA#3 is (one sentence); the folders client/, docs/api/, mock/; how to run (the commands from FRONTEND.md section 2); links to FRONTEND.md, docs/api/README.md and AGENTS.md.
+- No claims beyond what those files say. The team allows this edit to README.md.
+
+F6 (review finding 10). Remove the empty, untracked folder client/src/data/, after checking that it is empty.
+</fixes>
+
+<rules>
+- Change only what F1–F6 name.
+- Never edit docs/api/, mock/, FRONTEND.md, AGENTS.md, AI-LOG.md, brief.md, SELF_ASSESSMENT_REPORT.md, package.json or the lock file.
+- No new dependency.
+- The rules of AGENTS.md still hold:
+  - no useMemo, useCallback, React.memo, console.log or dangerouslySetInnerHTML;
+  - one component per file;
+  - complete useEffect dependencies with cleanup;
+  - tokens only in CSS.
+- Do not stage, commit, amend, push or open a pull request. The team commits after this session.
+- Never claim a check you did not run. Write "not run" and why.
+</rules>
+
+<checks>
+- C1: `npm run lint` and `npm run build` in client/ exit 0.
+- C2: On `npx vite preview` with a freshly started mock (normal, port 3001), check the fixed screens:
+  - F1: c-quoc-bao (steps (a) and (b) above, with Tab reaching each message with its field), then the G5 path on c-linh unchanged (the 09:00 check shows "Mai bận 08:00–12:00, trùng giờ makeup 08:00–09:00." and the 14:00 proposal is sent);
+  - F3: each form's errors, with document.activeElement after each;
+  - F4: the favicon request;
+  - F2: the home page at the four widths.
+- C3: At 360, 768 and 1280 px on the home page, /#/admin/conversations/c-linh, /#/admin/conversations/c-quoc-bao, /#/superadmin/admins, /#/superadmin/settings, /#/admin/bookings/GS-1022 and /#/staff/bookings/GS-1021/photos:
+  - `document.documentElement.scrollWidth > document.documentElement.clientWidth` is false;
+  - one h1;
+  - every input has a label.
+- C4: The admin conversation screen in slow, error and empty modes, each on a fresh mock: loading, error with Thử lại, empty messages, no console error.
+- C5: The mock's log for C2: only requests listed in docs/api/, none repeated.
+- C6: `git status --short` shows only the files F1–F6 name; `git diff -- docs/api mock` is empty.
+- C7: Stop every server you started.
+</checks>
+
+<report_format>
+Write the report in Vietnamese (code, paths, messages and quotes stay as they are). Save it as D:\Do_AN\WEB\PA\GradStudio_PA3_Final_Fix_Report_2026-12-02.md (outside the repository) and give the same content in your reply, with exactly these sections:
+## Kết quả
+F1–F6, one line each: done or not done, the files changed, and what changed.
+## Kiểm tra đã chạy
+C1–C7, each with what you ran and the actual result.
+## Cần nhóm quyết định
+Anything you stopped on, or "Không có".
+## Việc nhóm cần làm
+The commit for these fixes (paths and a suggested message) and what to check by hand before committing.
+</report_format>
+
+Give a one-line progress note after each fix and after each check.
+````
