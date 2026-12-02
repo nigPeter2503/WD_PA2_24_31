@@ -58,7 +58,7 @@ Success: `200 OK`.
 | `breaks` | list | `from`, `to`, `label`: the daily break. |
 | `staff` | list | Staff who can be booked, in this order: Mai, Tuấn, Hà. Each: `id`, `name`, `skill` (`makeup` or `photographer`), `busy`. |
 | `rooms` | list | `room-a`, `room-b`. Each: `id`, `name`, `busy`. |
-| `busy` | list | That day's busy times, earliest first: `from`, `to`, `label` (the job's title), `bookingId` (`null` for seed jobs without a booking). |
+| `staff[].busy`, `rooms[].busy` | list | Each person and each room has its own list of that day's busy times, earliest first: `from`, `to`, `label` (the job's title), `bookingId` (`null` for seed jobs without a booking). |
 
 Errors:
 
@@ -299,3 +299,4 @@ Content-Type: application/json
 ## Changes
 
 - 2026-12-02: first version, written before any front-end code calls these endpoints.
+- 2026-12-02: clarified where busy lists appear, so the resource calendar reads each person's and room's own list (no behaviour change; the mock already worked this way).

@@ -282,7 +282,7 @@ Linh has no reminder on a fresh mock: hers is created when her deposit succeeds.
 | Job | `<booking id>-makeup`, `<booking id>-shoot` | `GS-1024-makeup` |
 | Reminder | `<booking id>-R<n>` | `GS-1024-R1` |
 | Photo | `<booking id>-P<nn>`, two digits, in upload order | `GS-1024-P01` |
-| Admin account | `u-` followed by the part of the e-mail before `@`. If that id is taken, append the first available suffix in the sequence `-2`, `-3`, and so on. | `u-phuong` |
+| Admin account | `u-` followed by the part of the e-mail before `@` in lower case. If that id is taken, append the first available suffix in the sequence `-2`, `-3`, and so on. | `u-phuong` |
 
 ## 6. Example run order
 
@@ -338,3 +338,4 @@ The contract also uses these choices:
 ## Changes
 
 - 2026-12-02: first version, written before any front-end code calls these endpoints.
+- 2026-12-02: specified lower case in the new Admin id rule, so the shared id table agrees with the Admin endpoint documentation (no behaviour change; the mock already worked this way).

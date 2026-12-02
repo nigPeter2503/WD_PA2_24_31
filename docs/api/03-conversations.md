@@ -237,7 +237,7 @@ Body:
 | `text` | string | yes for `text`; no for `request` | For `text`: 1–1000 characters after trimming spaces. For `request`: 0–1000 characters, a note with the request. |
 | `shootType` | string | yes for `request` | One of the `shootType` values of the catalogue's packages (`02-catalog.md`). |
 | `date` | string | yes for `request` | `YYYY-MM-DD`, a real calendar date. The preferred day. |
-| `time` | string | yes for `request` | `HH:MM`, minutes `00` or `30`, inside the opening hours (08:00–20:00 with the seed settings). The preferred start of the shoot. |
+| `time` | string | yes for `request` | `HH:MM`, minutes `00` or `30`. The preferred start of the shoot must be at or after the opening time and earlier than the closing time (08:00 to 19:30 with the seed settings, so 20:00 is refused). |
 | `extraIds` | list of strings | no (default `[]`) | At most 3 ids, each an extra of the catalogue, no id twice. |
 
 For `kind` `text`, the fields `shootType`, `date`, `time` and `extraIds` are ignored. A request does not change the price of anything: the Admin chooses the package and the extras when creating the booking.
@@ -248,7 +248,7 @@ Errors:
 
 | Status | `code` | When | `message` and `fields` |
 |---|---|---|---|
-| 400 | `VALIDATION_ERROR` | A field breaks a limit. | `fields.kind`: `Loại tin nhắn không hợp lệ.` or `Chỉ khách hàng mới gửi được yêu cầu đặt lịch.`; `fields.text`: `Vui lòng nhập nội dung tin nhắn.` or `Tin nhắn tối đa 1000 ký tự.`; `fields.shootType`: `Vui lòng chọn loại buổi chụp.` or `Loại buổi chụp không có trong danh mục.`; `fields.date`: `Ngày không hợp lệ (dạng YYYY-MM-DD).`; `fields.time`: `Giờ không hợp lệ (dạng HH:MM, phút là 00 hoặc 30).` or `Giờ mong muốn phải trong giờ mở cửa 08:00–20:00.`; `fields.extraIds`: `Dịch vụ thêm không có trong danh mục.`, `Chọn tối đa 3 dịch vụ thêm.` or `Mỗi dịch vụ thêm chỉ được chọn một lần.` |
+| 400 | `VALIDATION_ERROR` | A field breaks a limit. | `fields.kind`: `Loại tin nhắn không hợp lệ.` or `Chỉ khách hàng mới gửi được yêu cầu đặt lịch.`; `fields.text`: `Vui lòng nhập nội dung tin nhắn.` or `Tin nhắn tối đa 1000 ký tự.`; `fields.shootType`: `Vui lòng chọn loại buổi chụp.` or `Loại buổi chụp không có trong danh mục.`; `fields.date`: `Ngày không hợp lệ (dạng YYYY-MM-DD).`; `fields.time`: `Giờ không hợp lệ (dạng HH:MM, phút là 00 hoặc 30).` or, for a time before opening or at or after closing, `Giờ mong muốn phải trong giờ mở cửa 08:00–20:00.` (seed settings); `fields.extraIds`: `Dịch vụ thêm không có trong danh mục.`, `Chọn tối đa 3 dịch vụ thêm.` or `Mỗi dịch vụ thêm chỉ được chọn một lần.` |
 | 401 | `UNAUTHORIZED` | No token, or an unknown token. | `Bạn cần đăng nhập để tiếp tục.` |
 | 403 | `FORBIDDEN` | Staff or Superadmin. | `Tài khoản của bạn không có quyền thực hiện thao tác này.` |
 | 404 | `NOT_FOUND` | No conversation with this id, or a customer writes to another customer's conversation. | `Không tìm thấy cuộc trò chuyện <id>.` |
@@ -765,3 +765,4 @@ For a waiting proposal, sending `{"answer": "decline", "text": "Dạ giờ này 
 ## Changes
 
 - 2026-12-02: first version, written before any front-end code calls these endpoints.
+- 2026-12-02: clarified the opening and closing limits and when the time error applies, so the booking-request form validates the same start times as the API (no behaviour change; the mock already worked this way).

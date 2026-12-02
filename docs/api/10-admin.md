@@ -6,7 +6,7 @@ Step G11: the Superadmin lists and creates Admin accounts and changes the system
 
 | Field | Type | Meaning |
 |---|---|---|
-| `id` | string | `u-` followed by the part of the e-mail before `@`, for example `u-phuong`. If that id is taken, append the first available suffix in the sequence `-2`, `-3`, and so on. |
+| `id` | string | `u-` followed by the part of the e-mail before `@` in lower case, for example `u-phuong`. If that id is taken, append the first available suffix in the sequence `-2`, `-3`, and so on. |
 | `name` | string | The name the app shows. |
 | `email` | string | The sign-in e-mail. |
 
@@ -366,3 +366,4 @@ Content-Type: application/json
 ## Changes
 
 - 2026-12-02: first version, written before any front-end code calls these endpoints.
+- 2026-12-02: specified lower case for the e-mail part of new Admin ids, so the id format is clear for mixed-case e-mail addresses (no behaviour change; the mock already worked this way).
