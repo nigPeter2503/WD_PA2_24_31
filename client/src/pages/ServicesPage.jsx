@@ -1,4 +1,5 @@
 import { useLayoutEffect, useRef, useState } from 'react';
+import useAuth from '../auth/useAuth.js';
 import EmptyState from '../components/EmptyState.jsx';
 import ErrorState from '../components/ErrorState.jsx';
 import LoadingState from '../components/LoadingState.jsx';
@@ -19,6 +20,7 @@ const PROCESS_STEPS = [
 
 function ServicesPage() {
   usePageTitle('Dịch vụ chụp ảnh');
+  const { user } = useAuth();
   const catalog = useApiData('/api/catalog');
   const servicesTitleRef = useRef(null);
   const chatActionRef = useRef(null);
@@ -87,7 +89,7 @@ function ServicesPage() {
               <button className='button button-primary' onClick={handleScrollToServices} type='button'>Xem gói chụp</button>
               <button className='button button-secondary' onClick={handleOpenChat} type='button'>Chat với studio</button>
             </div>
-            <p className='role-note'>Khách hàng đăng nhập để nhắn tin và gửi yêu cầu đặt lịch.</p>
+            {!user && <p className='role-note'>Khách hàng đăng nhập để nhắn tin và gửi yêu cầu đặt lịch.</p>}
             <ul aria-label='Thông tin dịch vụ' className='value-strip'>
               <li>Tư vấn trực tiếp trên web</li>
               <li>Chọn gói rõ ràng</li>

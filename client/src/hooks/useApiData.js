@@ -6,7 +6,7 @@ import useAuth from '../auth/useAuth.js';
  * Loads one GET path from the API: one request per path, cancelled in the effect's cleanup.
  * Returns { data, isLoading, error, retry, setData }.
  * - retry() loads the path again without reloading the page.
- * - setData(next) replaces the data with an API answer after a mutation.
+ * - setData(next) replaces the data after a mutation, or accepts an updater for list changes.
  * Pass null as the path to load nothing yet.
  */
 function useApiData(path) {
@@ -42,7 +42,11 @@ function useApiData(path) {
   };
 
   const setData = (data) => {
-    setResult({ key: requestKey, data, error: null });
+    setResult((current) => ({
+      key: requestKey,
+      data: typeof data === 'function' ? data(current.data) : data,
+      error: null,
+    }));
   };
 
   return {

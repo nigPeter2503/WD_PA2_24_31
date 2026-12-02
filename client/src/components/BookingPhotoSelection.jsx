@@ -1,5 +1,6 @@
 import { useId, useRef, useState } from 'react';
 import useApiAction from '../hooks/useApiAction.js';
+import { previewUrl } from '../utils/photos.js';
 import EmptyState from './EmptyState.jsx';
 import StartPaymentForm from './StartPaymentForm.jsx';
 
@@ -15,10 +16,6 @@ function validateSelection(photoIds, { photos, limit }) {
     return 'Mỗi ảnh chỉ được chọn một lần.';
   }
   return '';
-}
-
-function previewUrl(url) {
-  return url.startsWith('/samples/') ? `${import.meta.env.BASE_URL}${url.slice(1)}` : url;
 }
 
 function BookingPhotoSelection({ booking, gallery, onSaved, onRefresh }) {

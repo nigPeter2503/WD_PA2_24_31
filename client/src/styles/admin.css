@@ -446,7 +446,7 @@
   margin: 0;
 }
 
-.booking-summary-details div {
+.booking-summary-details > div {
   display: flex;
   flex-wrap: wrap;
   min-width: 0;

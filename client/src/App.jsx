@@ -1,6 +1,8 @@
 import { HashRouter, Route, Routes } from 'react-router-dom';
 import Layout from './components/Layout.jsx';
 import RequireRole from './components/RequireRole.jsx';
+import AdminBookingPage from './pages/AdminBookingPage.jsx';
+import AdminBookingsPage from './pages/AdminBookingsPage.jsx';
 import AdminConversationPage from './pages/AdminConversationPage.jsx';
 import AdminConversationsPage from './pages/AdminConversationsPage.jsx';
 import AdminHomePage from './pages/AdminHomePage.jsx';
@@ -12,8 +14,11 @@ import NotFoundPage from './pages/NotFoundPage.jsx';
 import PaymentResultPage from './pages/PaymentResultPage.jsx';
 import ServicesPage from './pages/ServicesPage.jsx';
 import SignInPage from './pages/SignInPage.jsx';
+import StaffBookingPhotosPage from './pages/StaffBookingPhotosPage.jsx';
 import StaffHomePage from './pages/StaffHomePage.jsx';
+import SuperadminAdminsPage from './pages/SuperadminAdminsPage.jsx';
 import SuperadminHomePage from './pages/SuperadminHomePage.jsx';
+import SuperadminSettingsPage from './pages/SuperadminSettingsPage.jsx';
 import TestPaymentPage from './pages/TestPaymentPage.jsx';
 import './styles/foundation.css';
 
@@ -37,12 +42,17 @@ function App() {
             <Route path='/admin' element={<AdminHomePage />} />
             <Route path='/admin/conversations' element={<AdminConversationsPage />} />
             <Route path='/admin/conversations/:id' element={<AdminConversationPage />} />
+            <Route path='/admin/bookings' element={<AdminBookingsPage />} />
+            <Route path='/admin/bookings/:id' element={<AdminBookingPage />} />
           </Route>
           <Route element={<RequireRole role='staff' />}>
             <Route path='/staff' element={<StaffHomePage />} />
+            <Route path='/staff/bookings/:id/photos' element={<StaffBookingPhotosPage />} />
           </Route>
           <Route element={<RequireRole role='superadmin' />}>
             <Route path='/superadmin' element={<SuperadminHomePage />} />
+            <Route path='/superadmin/admins' element={<SuperadminAdminsPage />} />
+            <Route path='/superadmin/settings' element={<SuperadminSettingsPage />} />
           </Route>
           <Route path='*' element={<NotFoundPage />} />
         </Routes>

@@ -2,41 +2,15 @@ import { useRef, useState } from 'react';
 import { apiRequest } from '../api/client.js';
 import useAuth from '../auth/useAuth.js';
 import { countCharacters, formatMoney } from '../utils/format.js';
+import { isRealDate, TIME_PATTERN, toTime } from '../utils/schedule.js';
 import EmptyState from './EmptyState.jsx';
 
-// Limits and messages from POST /api/conversations/:id/messages, kind 'request'
-// (docs/api/03-conversations.md). The preferred start must be at or after the opening time and
-// before the closing time. A customer cannot read GET /api/settings (Superadmin only), so the
-// form uses the seed opening hours the contract states (08:00–20:00); the API checks them again.
-const OPEN_TIME = '08:00';
-const CLOSE_TIME = '20:00';
+// POST /api/conversations/:id/messages checks the current opening hours.
+// The contract does not expose those hours to customers.
 const EXTRAS_MAX = 3;
 const NOTE_MAX = 1000;
-const TIME_PATTERN = /^([01]\d|2[0-3]):(00|30)$/;
 const EMPTY_VALUES = { shootType: '', date: '', time: '', extraIds: [], note: '' };
-
-const toMinutes = (time) => Number(time.slice(0, 2)) * 60 + Number(time.slice(3, 5));
-const toTime = (minutes) => `${String(Math.floor(minutes / 60)).padStart(2, '0')}:${String(minutes % 60).padStart(2, '0')}`;
-
-function buildTimeOptions() {
-  const options = [];
-  for (let minutes = toMinutes(OPEN_TIME); minutes < toMinutes(CLOSE_TIME); minutes += 30) {
-    options.push(toTime(minutes));
-  }
-  return options;
-}
-
-const TIME_OPTIONS = buildTimeOptions();
-
-function isRealDate(date) {
-  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(date);
-  if (!match) {
-    return false;
-  }
-  const [year, month, day] = [Number(match[1]), Number(match[2]), Number(match[3])];
-  const value = new Date(Date.UTC(year, month - 1, day));
-  return value.getUTCFullYear() === year && value.getUTCMonth() === month - 1 && value.getUTCDate() === day;
-}
+const TIME_OPTIONS = Array.from({ length: 48 }, (_, index) => toTime(index * 30));
 
 function validate(values, shootTypes, extraIds) {
   const errors = {};
@@ -50,8 +24,6 @@ function validate(values, shootTypes, extraIds) {
   }
   if (!TIME_PATTERN.test(values.time)) {
     errors.time = 'Giờ không hợp lệ (dạng HH:MM, phút là 00 hoặc 30).';
-  } else if (toMinutes(values.time) < toMinutes(OPEN_TIME) || toMinutes(values.time) >= toMinutes(CLOSE_TIME)) {
-    errors.time = `Giờ mong muốn phải trong giờ mở cửa ${OPEN_TIME}–${CLOSE_TIME}.`;
   }
   if (values.extraIds.some((id) => !extraIds.includes(id))) {
     errors.extraIds = 'Dịch vụ thêm không có trong danh mục.';
@@ -229,7 +201,7 @@ function BookingRequestForm({ catalog, conversationId, onSent }) {
               <option key={time} value={time}>{time}</option>
             ))}
           </select>
-          <p className='form-note' id='request-time-hint'>Giờ chẵn hoặc rưỡi, trong giờ mở cửa {OPEN_TIME}–{CLOSE_TIME}.</p>
+          <p className='form-note' id='request-time-hint'>Chọn giờ chẵn hoặc rưỡi. Studio kiểm tra giờ mở cửa hiện tại khi bạn gửi yêu cầu.</p>
           {fieldError('time')}
         </div>
       </div>

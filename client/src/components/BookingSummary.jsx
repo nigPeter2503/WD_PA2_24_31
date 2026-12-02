@@ -16,6 +16,7 @@ function BookingSummary({ booking }) {
       <dl className='booking-summary-details'>
         <div><dt>Khách hàng</dt><dd>{booking.customerName}</dd></div>
         <div><dt>Cuộc trò chuyện</dt><dd>{booking.conversationId ?? 'Đặt tại studio'}</dd></div>
+        <div><dt>Loại buổi chụp</dt><dd>{booking.shootType}</dd></div>
         <div><dt>Gói</dt><dd>{booking.packageName} · {booking.durationMinutes} phút · {booking.editedPhotos} ảnh chỉnh sửa</dd></div>
         <div><dt>Ngày chụp</dt><dd><time dateTime={booking.date}>{formatDate(booking.date)}</time></dd></div>
         {booking.groupSize !== null && <div><dt>Số người</dt><dd>{booking.groupSize}</dd></div>}
@@ -23,7 +24,7 @@ function BookingSummary({ booking }) {
           <dt>Dịch vụ thêm</dt>
           <dd>
             {booking.extras.length === 0
-              ? 'Không có dịch vụ thêm'
+              ? <EmptyState message='Booking này không có dịch vụ thêm.' />
               : booking.extras.map((extra) => `${extra.name} (${formatMoney(extra.price)})`).join(', ')}
           </dd>
         </div>

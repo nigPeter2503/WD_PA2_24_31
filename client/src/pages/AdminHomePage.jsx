@@ -3,7 +3,6 @@ import { roleHomes } from '../auth/roles.js';
 import useAuth from '../auth/useAuth.js';
 import usePageTitle from '../hooks/usePageTitle.js';
 
-// The admin role home: links to the admin's screens. Later stages add more links here.
 function AdminHomePage() {
   const { user } = useAuth();
   usePageTitle(roleHomes.admin.title);
@@ -18,6 +17,10 @@ function AdminHomePage() {
           <li className='home-link-item'>
             <Link className='button button-primary' to='/admin/conversations'>Cuộc trò chuyện với khách hàng</Link>
             <p>Trả lời khách, xem lịch nhân viên và phòng, kiểm tra trùng lịch, đề xuất giờ và tạo booking.</p>
+          </li>
+          <li className='home-link-item'>
+            <Link className='button button-secondary' to='/admin/bookings'>Quản lý booking</Link>
+            <p>Xem lịch chụp và thanh toán, đổi lịch, hủy booking và gửi link file ảnh.</p>
           </li>
         </ul>
       </nav>

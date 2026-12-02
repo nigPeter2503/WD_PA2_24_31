@@ -1,4 +1,5 @@
 import { useRef, useState } from 'react';
+import { Link } from 'react-router-dom';
 import { apiRequest } from '../api/client.js';
 import useAuth from '../auth/useAuth.js';
 import useApiData from '../hooks/useApiData.js';
@@ -153,6 +154,11 @@ function BookingCreatePanel({ conversation, catalog, onCreated }) {
             Lịch chỉ được giữ sau khi khách đặt cọc 30% thành công.
           </p>
           <BookingSummary booking={booking} />
+          <div>
+            <Link className='button button-secondary' to={`/admin/bookings/${encodeURIComponent(booking.id)}`}>
+              Xem booking {booking.id}
+            </Link>
+          </div>
         </>
       );
     } else if (savedBooking.error) {

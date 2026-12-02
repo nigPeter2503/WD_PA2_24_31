@@ -45,7 +45,7 @@ function AdminConversationsPage() {
                     <time dateTime={conversation.lastMessageAt}>{formatMoment(conversation.lastMessageAt)}</time>
                   )}
                 </p>
-                <p className='conversation-card-text'>{conversation.lastMessage ?? 'Chưa có tin nhắn.'}</p>
+                <p className='conversation-card-text'>{conversation.lastMessage ?? 'Tin nhắn mới nhất không có nội dung chữ.'}</p>
                 {conversation.bookingId && <p className='conversation-card-booking'>Booking: {conversation.bookingId}</p>}
                 <Link className='button button-secondary conversation-card-open' to={`/admin/conversations/${encodeURIComponent(conversation.id)}`}>
                   Mở cuộc trò chuyện với {conversation.customerName}

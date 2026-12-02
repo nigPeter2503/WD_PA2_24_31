@@ -54,17 +54,31 @@
 | `/#/customer/bookings/:id` (`GS-1024` after G6; before G6, shows the API's 404) | customer | G7 (booking detail and deposit), G9 (choose photos, pay the remainder, Nhận ảnh) | `GET /api/bookings/:id`, `POST /api/bookings/:id/payments`, `GET /api/bookings/:id/photos`, `PUT /api/bookings/:id/selection`, `POST /api/bookings/:id/receive` |
 | `/#/test-payment/:paymentId` (`pay-1024-1` after starting payment in G7; before that, shows the API's 404) | customer | G7, G9 (Thanh toán thử nghiệm) | `GET /api/payments/:id`, `POST /api/payments/:id/complete` |
 | `/#/payments/:paymentId` (`pay-1024-1` after starting payment in G7; before that, shows the API's 404) | customer | G7, G9 (payment result and link back to the booking) | `GET /api/payments/:id` |
-| `/#/admin` | admin | G2 (admin home, links to `/#/admin/conversations`) | none |
+| `/#/admin` | admin | G2 (admin home, links to conversations and bookings) | none |
 | `/#/admin/conversations` | admin | G4 (conversation list with customer, topic, last message and status) | `GET /api/conversations` |
-| `/#/admin/conversations/:id` (seed: `c-linh`; an unknown id shows the API's 404 message) | admin | G4 (messages and reply), G5 (resource calendar for the requested day, clash check, proposal), G6 (Tạo booking, enabled once the customer agreed; the booking GS-1024 shows here after G6) | `GET /api/conversations/:id`, `GET /api/catalog`, `POST /api/conversations/:id/messages`, `GET /api/resources?date=`, `POST /api/schedule/check`, `POST /api/conversations/:id/proposals`, `POST /api/bookings`, `GET /api/bookings/:id` (when the conversation already has a booking) |
-| `/#/staff` | staff | G2 (staff home) | none yet |
-| `/#/superadmin` | superadmin | G2 (superadmin home) | none yet |
+| `/#/admin/conversations/:id` (seed: `c-linh`; an unknown id shows the API's 404 message) | admin | G4 (messages and reply), G5 (resource calendar for the requested day, clash check, proposal), G6 (Tạo booking, enabled once the customer agreed; links to GS-1024 after G6) | `GET /api/conversations/:id`, `GET /api/catalog`, `POST /api/conversations/:id/messages`, `GET /api/resources?date=`, `POST /api/schedule/check`, `POST /api/conversations/:id/proposals`, `POST /api/bookings`, `GET /api/bookings/:id` (when the conversation already has a booking) |
+| `/#/admin/bookings` | admin | G10 (all bookings and their payment statuses) | `GET /api/bookings` |
+| `/#/admin/bookings/:id` (seed: `GS-1022`; `GS-1024` after G6) | admin | G10 (details and milestones, change or cancel, add or replace the final file link) | `GET /api/bookings/:id`, `PATCH /api/bookings/:id`, `PUT /api/bookings/:id/final-link` |
+| `/#/staff` | staff | G2 (staff home), G8 (assigned jobs, update a job's status and open its gallery) | `GET /api/jobs`, `PATCH /api/jobs/:id` |
+| `/#/staff/bookings/:id/photos` (seed: `GS-1021` for `tuan`; `GS-1024` after the deposit succeeds in G7, before that the API returns 404) | staff | G8 (view previews and upload photos for a booked shoot) | `GET /api/bookings/:id/photos`, `POST /api/bookings/:id/photos` |
+| `/#/superadmin` | superadmin | G2 (superadmin home, links to Admin accounts and system settings) | none |
+| `/#/superadmin/admins` | superadmin | G11 (list and create Admin accounts) | `GET /api/admins`, `POST /api/admins` |
+| `/#/superadmin/settings` | superadmin | G11 (opening hours and reminder lead time) | `GET /api/settings`, `PUT /api/settings` |
 | any unknown path, for example `/#/no-such-page` | everyone | none (not-found screen) | none |
 
 A protected route opened signed out goes to `/#/sign-in` and, after sign-in, back to that route. A signed-in user opening another role's route stays on that path and sees a no-access screen with a link to their own home.
+
+## 5. Product owner decisions
+
+No product-owner decision is relied on yet (team to confirm).
 
 ## 6. Libraries
 
 - `react-router-dom`: the router, in library mode with `HashRouter` (never framework mode). With HashRouter every route lives after `#` in `index.html`, so a route opened directly or reloaded works on any static server and with Vite's `base: './'`, where BrowserRouter would break asset paths on nested routes.
 - No form library: native forms with our own validation, using the limits and messages in `docs/api/`.
 - No CSS framework: plain CSS with the design tokens in `client/src/styles/tokens.css`.
+
+## 7. Not done
+
+- A customer without an existing conversation cannot start one. The API has no endpoint to create a conversation.
+- The customer booking request cannot show current opening hours or validate against them before sending. The API checks these hours and returns the field message.
