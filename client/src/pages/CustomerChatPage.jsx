@@ -77,6 +77,13 @@ function CustomerChatPage() {
               Trạng thái: <span className={`status-chip ${statusClass(data.status)}`}>{data.status}</span>
             </p>
           </header>
+          {data.bookingId && (
+            <p>
+              <Link className='nav-link' to={`/customer/bookings/${encodeURIComponent(data.bookingId)}`}>
+                Xem booking {data.bookingId}
+              </Link>
+            </p>
+          )}
           {data.messages.length === 0 ? (
             <EmptyState message='Chưa có tin nhắn nào trong cuộc trò chuyện.' />
           ) : (

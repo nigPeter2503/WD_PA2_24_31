@@ -3,7 +3,6 @@ import { roleHomes } from '../auth/roles.js';
 import useAuth from '../auth/useAuth.js';
 import usePageTitle from '../hooks/usePageTitle.js';
 
-// The customer role home: links to the customer's screens. Later stages add more links here.
 function CustomerHomePage() {
   const { user } = useAuth();
   usePageTitle(roleHomes.customer.title);
@@ -18,6 +17,10 @@ function CustomerHomePage() {
           <li className='home-link-item'>
             <Link className='button button-primary' to='/customer/chat'>Chat với studio</Link>
             <p>Nhắn tin với studio hoặc gửi yêu cầu đặt lịch: loại buổi chụp, ngày, giờ mong muốn và dịch vụ thêm.</p>
+          </li>
+          <li className='home-link-item'>
+            <Link className='button button-secondary' to='/customer/bookings'>Lịch chụp của tôi</Link>
+            <p>Xem booking, thanh toán, chọn ảnh và theo dõi nhắc lịch.</p>
           </li>
         </ul>
       </nav>

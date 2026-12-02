@@ -1,5 +1,5 @@
 // Each role's home path and the screen name its home shows.
-// A route belongs to a role when its path is the home path or starts with it.
+// The payment routes also belong to the customer, at the paths specified by the API.
 
 export const roleHomes = {
   customer: { path: '/customer', title: 'Tài khoản khách hàng', label: 'Khách hàng' },
@@ -19,6 +19,8 @@ export function getSignInTarget(role, from) {
     return home;
   }
   const pathname = from.split('?')[0];
-  const owner = Object.keys(roleHomes).find((key) => isUnder(pathname, roleHomes[key].path));
+  const owner = ['/test-payment', '/payments'].some((base) => isUnder(pathname, base))
+    ? 'customer'
+    : Object.keys(roleHomes).find((key) => isUnder(pathname, roleHomes[key].path));
   return owner && owner !== role ? home : from;
 }

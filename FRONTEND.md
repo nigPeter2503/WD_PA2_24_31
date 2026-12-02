@@ -48,8 +48,12 @@
 |---|---|---|---|
 | `/#/` | everyone (the home chat box links signed-out visitors to sign-in and customers to `/#/customer/chat`) | G1 | `GET /api/catalog` |
 | `/#/sign-in` | signed-out users (a signed-in user is sent to their role home) | G2 | `POST /api/auth/login` |
-| `/#/customer` | customer | G2 (customer home, links to `/#/customer/chat`) | none |
-| `/#/customer/chat` | customer | G3 (chat message and booking request), G6 (Đồng ý or Từ chối on a waiting proposal; on a fresh mock Linh has none until Thảo proposes in G5) | `GET /api/conversations`, `GET /api/conversations/:id` (the customer's own, `c-linh` for `linh`), `POST /api/conversations/:id/messages`, `GET /api/catalog`, `POST /api/proposals/:id/answer` |
+| `/#/customer` | customer | G2 (customer home, links to chat and Lịch chụp của tôi) | none |
+| `/#/customer/chat` | customer | G3 (chat message and booking request), G6 (Đồng ý or Từ chối on a waiting proposal; on a fresh mock Linh has none until Thảo proposes in G5), G7 (link to the booking after G6) | `GET /api/conversations`, `GET /api/conversations/:id` (the customer's own, `c-linh` for `linh`), `POST /api/conversations/:id/messages`, `GET /api/catalog`, `POST /api/proposals/:id/answer` |
+| `/#/customer/bookings` | customer | G7 (Lịch chụp của tôi, booking and payment statuses, reminders) | `GET /api/bookings`, `GET /api/reminders` |
+| `/#/customer/bookings/:id` (`GS-1024` after G6; before G6, shows the API's 404) | customer | G7 (booking detail and deposit), G9 (choose photos, pay the remainder, Nhận ảnh) | `GET /api/bookings/:id`, `POST /api/bookings/:id/payments`, `GET /api/bookings/:id/photos`, `PUT /api/bookings/:id/selection`, `POST /api/bookings/:id/receive` |
+| `/#/test-payment/:paymentId` (`pay-1024-1` after starting payment in G7; before that, shows the API's 404) | customer | G7, G9 (Thanh toán thử nghiệm) | `GET /api/payments/:id`, `POST /api/payments/:id/complete` |
+| `/#/payments/:paymentId` (`pay-1024-1` after starting payment in G7; before that, shows the API's 404) | customer | G7, G9 (payment result and link back to the booking) | `GET /api/payments/:id` |
 | `/#/admin` | admin | G2 (admin home, links to `/#/admin/conversations`) | none |
 | `/#/admin/conversations` | admin | G4 (conversation list with customer, topic, last message and status) | `GET /api/conversations` |
 | `/#/admin/conversations/:id` (seed: `c-linh`; an unknown id shows the API's 404 message) | admin | G4 (messages and reply), G5 (resource calendar for the requested day, clash check, proposal), G6 (Tạo booking, enabled once the customer agreed; the booking GS-1024 shows here after G6) | `GET /api/conversations/:id`, `GET /api/catalog`, `POST /api/conversations/:id/messages`, `GET /api/resources?date=`, `POST /api/schedule/check`, `POST /api/conversations/:id/proposals`, `POST /api/bookings`, `GET /api/bookings/:id` (when the conversation already has a booking) |
