@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import useApiAction from '../hooks/useApiAction.js';
 import useManagementFields from '../hooks/useManagementFields.js';
 import { TIME_PATTERN } from '../utils/schedule.js';
@@ -25,6 +25,7 @@ function validate({ openTime, closeTime, reminderHoursBefore }) {
 
 function StudioSettingsForm({ settings, onSaved }) {
   const { send, isSending, error, clearError } = useApiAction();
+  const alertRef = useRef(null);
   const [notice, setNotice] = useState('');
   const clearFeedback = () => {
     clearError();
@@ -44,7 +45,7 @@ function StudioSettingsForm({ settings, onSaved }) {
       onSaved(savedSettings);
       form.reset();
       setNotice('Đã lưu cài đặt hệ thống.');
-    });
+    }, (failure) => form.focusAfterError(failure, alertRef));
   };
 
   return (
@@ -62,7 +63,7 @@ function StudioSettingsForm({ settings, onSaved }) {
         type='number'
         {...form.field('reminderHoursBefore')}
       />
-      <p className='form-alert' role='alert'>{error?.message}</p>
+      <p className='form-alert' ref={alertRef} role='alert' tabIndex={-1}>{error?.message}</p>
       <div>
         <button className='button button-primary' disabled={isSending} type='submit'>
           {isSending ? 'Đang lưu…' : 'Lưu cài đặt'}

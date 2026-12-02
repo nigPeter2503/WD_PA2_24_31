@@ -1,12 +1,13 @@
 import { useId } from 'react';
 
-function ManagementField({ label, error, hint, children, ...inputProps }) {
+function ManagementField({ label, error, hint, children, inputRef, ...inputProps }) {
   const id = useId();
   const errorId = error ? `${id}-error` : undefined;
   const hintId = hint ? `${id}-hint` : undefined;
   const props = {
     ...inputProps,
     id,
+    ref: inputRef,
     'aria-describedby': [hintId, errorId].filter(Boolean).join(' ') || undefined,
     'aria-invalid': error ? true : undefined,
     className: error ? 'input-error' : undefined,

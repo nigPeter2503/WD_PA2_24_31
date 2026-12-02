@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import useApiAction from '../hooks/useApiAction.js';
 import useManagementFields from '../hooks/useManagementFields.js';
 import { countCharacters } from '../utils/format.js';
@@ -29,6 +29,7 @@ function validate({ name, email, password }) {
 
 function CreateAdminForm({ onCreated }) {
   const { send, isSending, error, clearError } = useApiAction();
+  const alertRef = useRef(null);
   const [notice, setNotice] = useState('');
   const clearFeedback = () => {
     clearError();
@@ -47,7 +48,7 @@ function CreateAdminForm({ onCreated }) {
       onCreated(admin);
       form.reset();
       setNotice(`Đã tạo tài khoản Admin cho ${admin.name}.`);
-    });
+    }, (failure) => form.focusAfterError(failure, alertRef));
   };
 
   return (
@@ -63,7 +64,7 @@ function CreateAdminForm({ onCreated }) {
           type='password'
           {...form.field('password')}
         />
-        <p className='form-alert' role='alert'>{error?.message}</p>
+        <p className='form-alert' ref={alertRef} role='alert' tabIndex={-1}>{error?.message}</p>
         <div>
           <button className='button button-primary' disabled={isSending} type='submit'>
             {isSending ? 'Đang tạo tài khoản…' : 'Tạo Admin'}

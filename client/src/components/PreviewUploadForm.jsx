@@ -40,12 +40,23 @@ function PreviewUploadForm({ endpoint, onSaved }) {
   const [inputKey, setInputKey] = useState(0);
   const [clientError, setClientError] = useState('');
   const [savedMessage, setSavedMessage] = useState('');
+  // Where focus goes after a failed attempt: { target: 'photos' | 'alert' }, a new object each time.
+  const [focusRequest, setFocusRequest] = useState(null);
+  const inputRef = useRef(null);
+  const alertRef = useRef(null);
   const isBusy = isChecking || isSending;
   const fieldError = clientError || (error?.status === 400 ? error.fields.photos : undefined);
 
   useEffect(() => () => {
     validation.current = null;
   }, []);
+
+  // The file input is disabled while busy, so focus moves only after the render that enables it again.
+  useEffect(() => {
+    if (focusRequest) {
+      (focusRequest.target === 'photos' ? inputRef : alertRef).current?.focus();
+    }
+  }, [focusRequest]);
 
   const handleChange = () => {
     clearError();
@@ -76,6 +87,7 @@ function PreviewUploadForm({ endpoint, onSaved }) {
     setIsChecking(false);
     if (message) {
       setClientError(message);
+      setFocusRequest({ target: 'photos' });
       return;
     }
     const body = new FormData();
@@ -84,6 +96,8 @@ function PreviewUploadForm({ endpoint, onSaved }) {
       onSaved(gallery);
       setInputKey((key) => key + 1);
       setSavedMessage('Đã tải ảnh xem trước.');
+    }, (failure) => {
+      setFocusRequest({ target: failure.status === 400 && failure.fields?.photos ? 'photos' : 'alert' });
     });
   };
 
@@ -96,6 +110,7 @@ function PreviewUploadForm({ endpoint, onSaved }) {
           disabled={isBusy}
           error={fieldError}
           hint='Mỗi lần tải từ 1 đến 10 ảnh PNG hoặc JPEG, tối đa 5 MB mỗi ảnh.'
+          inputRef={inputRef}
           key={inputKey}
           label='Ảnh xem trước'
           multiple
@@ -104,7 +119,7 @@ function PreviewUploadForm({ endpoint, onSaved }) {
           onChange={handleChange}
           type='file'
         />
-        <p className='form-alert' role='alert'>{error?.message}</p>
+        <p className='form-alert' ref={alertRef} role='alert' tabIndex={-1}>{error?.message}</p>
         <div>
           <button className='button button-primary' disabled={isBusy} type='submit'>
             {isBusy ? 'Đang xử lý ảnh…' : 'Tải ảnh lên'}

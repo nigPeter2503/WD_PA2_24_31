@@ -10,7 +10,8 @@ function useApiAction() {
 
   useEffect(() => () => pending.current?.abort(), []);
 
-  const send = async (path, options, onSuccess) => {
+  // onError(error), optional: called when the request fails, for example to move focus to the message.
+  const send = async (path, options, onSuccess, onError) => {
     if (pending.current) {
       return;
     }
@@ -26,6 +27,7 @@ function useApiAction() {
     } catch (requestError) {
       if (!controller.signal.aborted) {
         setError(requestError);
+        onError?.(requestError);
       }
     } finally {
       pending.current = null;

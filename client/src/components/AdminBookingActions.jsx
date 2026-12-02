@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import useApiAction from '../hooks/useApiAction.js';
 import useManagementFields from '../hooks/useManagementFields.js';
 import { countCharacters } from '../utils/format.js';
@@ -32,6 +32,9 @@ function AdminBookingActions({ booking, endpoint, onSaved }) {
   const [action, setAction] = useState('');
   const [notice, setNotice] = useState('');
   const [isConfirming, setIsConfirming] = useState(false);
+  const scheduleAlertRef = useRef(null);
+  const linkAlertRef = useRef(null);
+  const cancelAlertRef = useRef(null);
   const shoot = booking.milestones.find(({ kind }) => kind === 'shoot');
   const canChange = booking.status === 'Chờ cọc 30%' || booking.status === 'Đã đặt lịch';
   const isCancelled = booking.status === 'Đã hủy';
@@ -58,6 +61,14 @@ function AdminBookingActions({ booking, endpoint, onSaved }) {
     () => clearFeedback('link'),
   );
 
+  // A failed cancel has no field to focus, so focus goes to its message once it is shown
+  // (the alert area is hidden while empty).
+  useEffect(() => {
+    if (action === 'cancel' && error) {
+      cancelAlertRef.current?.focus();
+    }
+  }, [action, error]);
+
   const handleChangeSchedule = (event) => {
     event.preventDefault();
     if (isSending) return;
@@ -69,7 +80,7 @@ function AdminBookingActions({ booking, endpoint, onSaved }) {
       onSaved(savedBooking);
       schedule.reset();
       setNotice('Đã lưu lịch chụp mới.');
-    });
+    }, (failure) => schedule.focusAfterError(failure, scheduleAlertRef));
   };
 
   const handleCancel = (event) => {
@@ -105,7 +116,7 @@ function AdminBookingActions({ booking, endpoint, onSaved }) {
       onSaved(savedBooking);
       link.reset();
       setNotice('Đã lưu link file ảnh.');
-    });
+    }, (failure) => link.focusAfterError(failure, linkAlertRef));
   };
 
   return (
@@ -117,7 +128,7 @@ function AdminBookingActions({ booking, endpoint, onSaved }) {
           <form className='management-stack' noValidate onSubmit={handleChangeSchedule}>
             <ManagementField label='Ngày chụp' type='date' readOnly={isSending} {...schedule.field('date')} />
             <ManagementField label='Giờ bắt đầu chụp' type='time' step='1800' readOnly={isSending} {...schedule.field('time')} />
-            <p className='form-alert' role='alert'>{messageFor('schedule')}</p>
+            <p className='form-alert' ref={scheduleAlertRef} role='alert' tabIndex={-1}>{messageFor('schedule')}</p>
             <div>
               <button className='button button-primary' disabled={isSending} type='submit'>
                 {isSending && action === 'schedule' ? 'Đang kiểm tra lịch…' : 'Lưu lịch mới'}
@@ -143,7 +154,7 @@ function AdminBookingActions({ booking, endpoint, onSaved }) {
               type='url'
               {...link.field('finalLink')}
             />
-            <p className='form-alert' role='alert'>{messageFor('link')}</p>
+            <p className='form-alert' ref={linkAlertRef} role='alert' tabIndex={-1}>{messageFor('link')}</p>
             <div>
               <button className='button button-secondary' disabled={isSending} type='submit'>
                 {isSending && action === 'link' ? 'Đang lưu…' : 'Lưu link file ảnh'}
@@ -160,7 +171,7 @@ function AdminBookingActions({ booking, endpoint, onSaved }) {
             {isConfirming ? (
               <div className='management-confirmation management-stack'>
                 <p>Xác nhận hủy booking {booking.id} của {booking.customerName}?</p>
-                <p className='form-alert' role='alert'>{messageFor('cancel')}</p>
+                <p className='form-alert' ref={cancelAlertRef} role='alert' tabIndex={-1}>{messageFor('cancel')}</p>
                 {cancelFieldError && <p className='field-error' id='booking-cancel-error'>{cancelFieldError}</p>}
                 <div className='page-actions'>
                   <button
