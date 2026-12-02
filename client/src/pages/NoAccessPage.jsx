@@ -1,10 +1,12 @@
 import { Link } from 'react-router-dom';
 import { roleHomes } from '../auth/roles.js';
 import useAuth from '../auth/useAuth.js';
+import usePageTitle from '../hooks/usePageTitle.js';
 
 function NoAccessPage() {
   const { user } = useAuth();
   const home = roleHomes[user.role];
+  usePageTitle('Không có quyền truy cập');
 
   return (
     <div className='page'>

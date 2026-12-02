@@ -2,6 +2,7 @@ import { useRef, useState } from 'react';
 import { Navigate, useLocation } from 'react-router-dom';
 import { getSignInTarget } from '../auth/roles.js';
 import useAuth from '../auth/useAuth.js';
+import usePageTitle from '../hooks/usePageTitle.js';
 
 // Limits and messages from docs/api/01-auth.md.
 const EMAIL_MAX = 254;
@@ -27,6 +28,7 @@ function validate({ email, password }) {
 function SignInPage() {
   const { user, signIn } = useAuth();
   const location = useLocation();
+  usePageTitle('Đăng nhập');
   const emailRef = useRef(null);
   const passwordRef = useRef(null);
   const [values, setValues] = useState({ email: '', password: '' });

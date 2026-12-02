@@ -1,0 +1,295 @@
+/* Customer chat (G3): the conversation and the booking request form, both in normal page flow.
+   No inner scroll column: the page scrolls. Mobile first: 360 px, then 768 and 1280 px.
+   Look reused from the PA#2 advice screen (advice.css); values come only from tokens.css. */
+
+.customer-chat-page {
+  display: grid;
+  min-width: 0;
+  gap: var(--space-5);
+  line-height: 1.6;
+}
+
+.customer-chat-page > * {
+  min-width: 0;
+}
+
+.customer-chat-header {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.chat-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: start;
+  gap: var(--space-5);
+}
+
+.chat-panel,
+.request-panel {
+  display: grid;
+  min-width: 0;
+  gap: var(--space-4);
+  padding: var(--space-4);
+  border: 1px solid var(--color-divider);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface-raised);
+}
+
+.chat-panel h2,
+.request-panel h2 {
+  font-size: var(--text-h3);
+}
+
+.chat-panel-header {
+  display: flex;
+  flex-wrap: wrap;
+  min-width: 0;
+  align-items: center;
+  gap: var(--space-3);
+  padding-bottom: var(--space-4);
+  border-bottom: 1px solid var(--color-divider);
+}
+
+.chat-panel-header .avatar {
+  flex: 0 0 auto;
+  border-radius: var(--radius-lg);
+}
+
+.chat-panel-heading {
+  flex: 1 1 12rem;
+  min-width: 0;
+}
+
+.chat-panel-topic {
+  color: var(--color-text-muted);
+}
+
+.chat-panel-status {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.chat-message-list,
+.chat-milestones,
+.request-extra-list {
+  display: grid;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.chat-message-list {
+  gap: var(--space-4);
+}
+
+.chat-message {
+  display: flex;
+  min-width: 0;
+  justify-content: flex-start;
+}
+
+.chat-message-own {
+  justify-content: flex-end;
+}
+
+.chat-message-bubble {
+  display: grid;
+  min-width: 0;
+  max-width: 94%;
+  gap: var(--space-2);
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--color-divider);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface-raised);
+}
+
+.chat-message-own .chat-message-bubble {
+  background: var(--color-surface-sunken);
+}
+
+.chat-message-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-2);
+  color: var(--color-text-muted);
+}
+
+.chat-message-meta strong {
+  color: var(--color-primary);
+}
+
+.chat-message-meta time,
+.time-value {
+  font-variant-numeric: tabular-nums;
+}
+
+.chat-message-block {
+  display: grid;
+  min-width: 0;
+  gap: var(--space-2);
+  padding: var(--space-3);
+  border-left: var(--space-1) solid var(--color-primary);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface);
+}
+
+.chat-message-kind {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  font-weight: 700;
+}
+
+.chat-message-details {
+  display: grid;
+  gap: var(--space-1);
+  margin: 0;
+}
+
+.chat-message-details div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--space-2);
+}
+
+.chat-message-details dt {
+  color: var(--color-text-muted);
+}
+
+.chat-message-details dt::after {
+  content: ':';
+}
+
+.chat-message-details dd {
+  margin: 0;
+  font-weight: 600;
+}
+
+.chat-milestones {
+  gap: var(--space-1);
+}
+
+.chat-milestones li {
+  padding-left: var(--space-3);
+  border-left: 2px solid var(--color-success);
+}
+
+.chat-form,
+.request-form {
+  display: grid;
+  min-width: 0;
+  gap: var(--space-4);
+}
+
+.chat-form {
+  padding-top: var(--space-4);
+  border-top: 1px solid var(--color-divider);
+}
+
+.chat-form h3 {
+  font-family: var(--font-body);
+  font-size: var(--text-body);
+  font-weight: 700;
+}
+
+.chat-form textarea,
+.request-form select,
+.request-form input:not([type='checkbox']),
+.request-form textarea {
+  width: 100%;
+  min-width: 0;
+}
+
+.chat-form textarea,
+.request-form textarea {
+  resize: vertical;
+}
+
+.request-form .button,
+.chat-form .button {
+  justify-self: stretch;
+}
+
+.request-form-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-4);
+}
+
+.request-extras {
+  display: grid;
+  min-width: 0;
+  gap: var(--space-2);
+  margin: 0;
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--color-divider);
+  border-radius: var(--radius-md);
+}
+
+.request-extras legend {
+  padding: 0 var(--space-1);
+  font-weight: 500;
+}
+
+.request-extra-list {
+  gap: var(--space-1);
+}
+
+.request-extra-list li {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.request-extra-list input {
+  flex: 0 0 auto;
+  width: 1.5rem;
+  min-height: 1.5rem;
+  margin: 0;
+  accent-color: var(--color-primary);
+}
+
+.request-extra-list label {
+  display: flex;
+  min-height: var(--control-height);
+  flex: 1 1 auto;
+  align-items: center;
+  min-width: 0;
+}
+
+.request-sent {
+  color: var(--color-success);
+  font-weight: 600;
+}
+
+.request-sent:empty {
+  display: none;
+}
+
+@media (min-width: 768px) {
+  .chat-panel,
+  .request-panel {
+    padding: var(--space-5);
+  }
+
+  .request-form-row {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .request-form .button,
+  .chat-form .button {
+    justify-self: start;
+  }
+}
+
+@media (min-width: 1280px) {
+  .chat-layout {
+    grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+  }
+}

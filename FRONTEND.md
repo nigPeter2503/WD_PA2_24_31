@@ -46,9 +46,10 @@
 
 | Path | Role | Steps | Endpoints |
 |---|---|---|---|
-| `/#/` | everyone | G1, rebuilt in a later task | none yet |
+| `/#/` | everyone (the home chat box links signed-out visitors to sign-in and customers to `/#/customer/chat`) | G1 | `GET /api/catalog` |
 | `/#/sign-in` | signed-out users (a signed-in user is sent to their role home) | G2 | `POST /api/auth/login` |
-| `/#/customer` | customer | G2 (customer home) | none yet |
+| `/#/customer` | customer | G2 (customer home, links to `/#/customer/chat`) | none |
+| `/#/customer/chat` | customer | G3 (chat message and booking request) | `GET /api/conversations`, `GET /api/conversations/:id` (the customer's own, `c-linh` for `linh`), `POST /api/conversations/:id/messages`, `GET /api/catalog` |
 | `/#/admin` | admin | G2 (admin home) | none yet |
 | `/#/staff` | staff | G2 (staff home) | none yet |
 | `/#/superadmin` | superadmin | G2 (superadmin home) | none yet |

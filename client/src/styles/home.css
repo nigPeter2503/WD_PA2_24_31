@@ -1,0 +1,119 @@
+/* Home page (G1) parts added in PA#3: packages inside each service card, extras and reviews.
+   The hero, service cards, samples and process strip keep their PA#2 rules in tokens.css.
+   Mobile first: 360 px, then 768 and 1280 px. Values come only from tokens.css. */
+
+.services-section,
+.extras-section,
+.reviews-section {
+  display: grid;
+  gap: var(--space-4);
+}
+
+.service-card {
+  grid-template-rows: none;
+}
+
+.package-list,
+.package-facts,
+.extra-list,
+.review-list {
+  display: grid;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.package-list {
+  gap: var(--space-3);
+  padding-top: var(--space-3);
+  border-top: 1px solid var(--color-divider);
+}
+
+.package-item {
+  display: grid;
+  min-width: 0;
+  gap: var(--space-2);
+  padding: var(--space-3);
+  border: 1px solid var(--color-divider);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+}
+
+.package-item h4 {
+  margin: 0;
+  font-family: var(--font-body);
+  font-size: var(--text-body);
+  font-weight: 700;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+
+.package-price,
+.extra-price {
+  color: var(--color-accent);
+  font-weight: 700;
+}
+
+.package-facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-2);
+}
+
+.package-facts li {
+  padding: 0 var(--space-2);
+  border: 1px solid var(--color-divider);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface-raised);
+  font-size: var(--text-body);
+  font-weight: 600;
+}
+
+.extra-list,
+.review-list {
+  gap: var(--space-4);
+}
+
+.extra-item,
+.review-card {
+  display: grid;
+  min-width: 0;
+  align-content: start;
+  gap: var(--space-2);
+}
+
+.extra-item h3,
+.review-card h3 {
+  font-size: var(--text-body-lg);
+}
+
+.review-rating {
+  color: var(--color-warning);
+  font-weight: 600;
+}
+
+.review-text {
+  margin: 0;
+  padding-left: var(--space-3);
+  border-left: 2px solid var(--color-divider);
+}
+
+.review-meta {
+  color: var(--color-text-muted);
+  font-size: var(--text-body);
+}
+
+@media (min-width: 768px) {
+  .extra-list,
+  .review-list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 1280px) {
+  .extra-list,
+  .review-list {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}

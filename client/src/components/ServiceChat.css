@@ -58,21 +58,11 @@
   font-weight: 600;
 }
 
-.service-chat-identity-copy {
-  display: grid;
-  min-width: 0;
-  gap: var(--space-1);
-}
-
 .service-chat-name {
+  font-family: var(--font-body);
   font-size: var(--text-body);
   font-weight: 700;
   line-height: 1.4;
-}
-
-.service-chat-status {
-  justify-self: start;
-  font-size: var(--text-caption);
 }
 
 .service-chat-minimize {
@@ -95,101 +85,15 @@
   height: 1.25rem;
 }
 
-.service-chat-topic {
+.service-chat-body {
+  display: grid;
   min-width: 0;
-  padding: var(--space-2) var(--space-3);
-  border: 1px solid var(--color-primary);
-  border-radius: var(--radius-sm);
-  font-size: var(--text-body);
-  font-weight: 600;
-  overflow-wrap: anywhere;
-}
-
-.service-chat-message-list {
-  gap: var(--space-2);
-}
-
-.service-chat .message-meta {
-  font-size: var(--text-body);
-  line-height: 1.4;
-}
-
-.service-chat .message-content {
-  gap: var(--space-1);
-  padding: var(--space-2) var(--space-3);
-  border-radius: var(--radius-md);
+  gap: var(--space-3);
   line-height: 1.5;
-  overflow-wrap: anywhere;
 }
 
-.service-chat-composer {
-  display: grid;
-  min-width: 0;
-  gap: var(--space-2);
-}
-
-.service-chat-composer-controls {
-  display: flex;
-  min-width: 0;
-  align-items: stretch;
-  gap: var(--space-2);
-}
-
-.service-chat-composer-controls input {
-  min-width: 0;
-  flex: 1 1 0;
-}
-
-.service-chat-send {
-  display: grid;
-  min-width: 44px;
-  min-height: 44px;
-  flex: 0 0 auto;
-  place-items: center;
-  padding: var(--space-2);
-}
-
-.service-chat-send svg {
-  width: 1.25rem;
-  height: 1.25rem;
-}
-
-.service-card.service-card-selected {
-  border: 3px solid var(--color-primary);
-  background: var(--color-surface-sunken);
-}
-
-.service-chat-send:disabled {
-  border: 1px solid var(--color-border);
-  background: var(--color-surface-sunken);
-  color: var(--color-primary);
-  cursor: not-allowed;
-}
-
-.service-chat-handoff {
-  display: grid;
-  gap: var(--space-2);
-}
-
-.service-chat-panel .service-chat-advice-link {
-  border-color: var(--color-accent);
-  background: var(--color-surface-raised);
-  color: var(--color-accent);
-}
-
-.service-chat-panel .service-chat-advice-link:is(:hover, :focus-visible) {
-  border-color: var(--color-primary);
-  background: var(--color-surface-sunken);
-  color: var(--color-primary);
-}
-
-.service-chat-sr-only {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip-path: inset(50%);
-  white-space: nowrap;
+.service-chat-action {
+  justify-self: stretch;
 }
 
 .service-chat-launcher {

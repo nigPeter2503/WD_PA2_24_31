@@ -1,10 +1,12 @@
 import { Link, useLocation } from 'react-router-dom';
 import { roleHomes } from '../auth/roles.js';
 import useAuth from '../auth/useAuth.js';
+import usePageTitle from '../hooks/usePageTitle.js';
 
 function NotFoundPage() {
   const { user } = useAuth();
   const { pathname } = useLocation();
+  usePageTitle('Không tìm thấy trang');
 
   return (
     <div className='page'>
