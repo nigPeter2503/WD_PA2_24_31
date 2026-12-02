@@ -1,12 +1,16 @@
 import { describeMilestone, formatDate, formatMoment, statusClass } from '../utils/format.js';
 import EmptyState from './EmptyState.jsx';
+import ProposalAnswerForm from './ProposalAnswerForm.jsx';
 
 // One message of a conversation (docs/api/03-conversations.md): a text, a booking request,
 // a proposal with its milestones in words, or the customer's answer to a proposal.
-function ChatMessage({ message, viewerRole }) {
+// onAnswered (customer only): a waiting proposal shows Đồng ý and Từ chối (G6).
+function ChatMessage({ message, viewerRole, onAnswered }) {
   const isOwn = message.senderRole === viewerRole;
   const senderLabel = message.senderRole === 'admin' ? `${message.senderName} · GradStudio` : message.senderName;
   const { request, proposal } = message;
+  const canAnswer = Boolean(onAnswered) && viewerRole === 'customer' && message.kind === 'proposal'
+    && proposal?.status === 'Chờ trả lời';
 
   return (
     <li className={`chat-message${isOwn ? ' chat-message-own' : ''}`}>
@@ -59,6 +63,8 @@ function ChatMessage({ message, viewerRole }) {
             {message.text}
           </p>
         )}
+
+        {canAnswer && <ProposalAnswerForm onAnswered={onAnswered} proposalId={proposal.id} />}
       </article>
     </li>
   );

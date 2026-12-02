@@ -1,6 +1,8 @@
 import { HashRouter, Route, Routes } from 'react-router-dom';
 import Layout from './components/Layout.jsx';
 import RequireRole from './components/RequireRole.jsx';
+import AdminConversationPage from './pages/AdminConversationPage.jsx';
+import AdminConversationsPage from './pages/AdminConversationsPage.jsx';
 import AdminHomePage from './pages/AdminHomePage.jsx';
 import CustomerChatPage from './pages/CustomerChatPage.jsx';
 import CustomerHomePage from './pages/CustomerHomePage.jsx';
@@ -25,6 +27,8 @@ function App() {
           </Route>
           <Route element={<RequireRole role='admin' />}>
             <Route path='/admin' element={<AdminHomePage />} />
+            <Route path='/admin/conversations' element={<AdminConversationsPage />} />
+            <Route path='/admin/conversations/:id' element={<AdminConversationPage />} />
           </Route>
           <Route element={<RequireRole role='staff' />}>
             <Route path='/staff' element={<StaffHomePage />} />

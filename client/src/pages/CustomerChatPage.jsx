@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import BookingRequestForm from '../components/BookingRequestForm.jsx';
 import ChatMessage from '../components/ChatMessage.jsx';
@@ -11,6 +12,7 @@ import { statusClass } from '../utils/format.js';
 import '../styles/customer-chat.css';
 
 // G3: the customer's own conversation, a chat message form and a booking request form.
+// G6: Đồng ý or Từ chối on a waiting proposal (POST /api/proposals/:id/answer).
 // Requests: GET /api/conversations, then GET /api/conversations/:id; GET /api/catalog for the form.
 function CustomerChatPage() {
   usePageTitle('Chat với studio');
@@ -18,6 +20,14 @@ function CustomerChatPage() {
   const conversationId = conversations.data?.[0]?.id ?? null;
   const conversation = useApiData(conversationId ? `/api/conversations/${encodeURIComponent(conversationId)}` : null);
   const catalog = useApiData('/api/catalog');
+  const [answerMessage, setAnswerMessage] = useState('');
+
+  const handleAnswered = (nextConversation, answer) => {
+    conversation.setData(nextConversation);
+    setAnswerMessage(answer === 'agree'
+      ? 'Bạn đã đồng ý giờ đề xuất. Studio sẽ tạo booking; lịch chỉ được giữ sau khi bạn đặt cọc 30% thành công.'
+      : 'Bạn đã từ chối giờ đề xuất. Studio sẽ đề xuất giờ khác trong cuộc trò chuyện.');
+  };
 
   // The screen's Thử lại loads again every part that failed, without a page reload.
   const handleRetry = () => {
@@ -72,10 +82,11 @@ function CustomerChatPage() {
           ) : (
             <ol aria-label='Tin nhắn, cũ nhất trước' className='chat-message-list'>
               {data.messages.map((message) => (
-                <ChatMessage key={message.id} message={message} viewerRole='customer' />
+                <ChatMessage key={message.id} message={message} onAnswered={handleAnswered} viewerRole='customer' />
               ))}
             </ol>
           )}
+          <p className='request-sent' role='status'>{answerMessage}</p>
           <ChatMessageForm conversationId={data.id} onSent={conversation.setData} />
         </section>
 

@@ -272,6 +272,29 @@
   display: none;
 }
 
+
+/* Answer to a waiting proposal (G6): Đồng ý and Từ chối inside the proposal message. */
+
+.answer-form {
+  display: grid;
+  min-width: 0;
+  gap: var(--space-3);
+  padding-top: var(--space-3);
+  border-top: 1px solid var(--color-divider);
+}
+
+.answer-form textarea {
+  width: 100%;
+  min-width: 0;
+  resize: vertical;
+}
+
+.answer-actions {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-2);
+}
+
 @media (min-width: 768px) {
   .chat-panel,
   .request-panel {
@@ -285,6 +308,11 @@
   .request-form .button,
   .chat-form .button {
     justify-self: start;
+  }
+
+  .answer-actions {
+    display: flex;
+    flex-wrap: wrap;
   }
 }
 

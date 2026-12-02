@@ -1,0 +1,516 @@
+/* Admin screens (G4–G6): conversation list, one conversation with the resource calendar,
+   the clash check, the proposal form and the booking form. Everything stays in normal page
+   flow with no inner scroll column. Mobile first: 360 px, then 768 and 1280 px.
+   Look reused from the PA#2 advice screen (advice.css); values come only from tokens.css. */
+
+.admin-page {
+  display: grid;
+  min-width: 0;
+  gap: var(--space-5);
+  line-height: 1.6;
+}
+
+.admin-page > * {
+  min-width: 0;
+}
+
+.admin-page-header {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.admin-page h4 {
+  margin: 0;
+  font-family: var(--font-body);
+  font-size: var(--text-body);
+  font-weight: 700;
+  line-height: 1.5;
+}
+
+.admin-list-count {
+  color: var(--color-text-muted);
+}
+
+/* Conversation list */
+
+.conversation-cards,
+.resource-list,
+.resource-busy-list,
+.check-list,
+.check-suggestions {
+  display: grid;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.conversation-cards {
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-4);
+}
+
+.conversation-card {
+  display: grid;
+  min-width: 0;
+  height: 100%;
+  align-content: start;
+  gap: var(--space-3);
+  padding: var(--space-4);
+  border: 1px solid var(--color-divider);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface-raised);
+}
+
+.conversation-card-header {
+  display: flex;
+  flex-wrap: wrap;
+  min-width: 0;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.conversation-card-header .avatar {
+  flex: 0 0 auto;
+  border-radius: var(--radius-full);
+}
+
+.conversation-card-heading {
+  flex: 1 1 10rem;
+  min-width: 0;
+}
+
+.conversation-card-heading h2 {
+  font-size: var(--text-h3);
+}
+
+.conversation-card-topic,
+.conversation-card-last {
+  color: var(--color-text-muted);
+}
+
+.conversation-card-status {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.conversation-card-last {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-2);
+  font-size: var(--text-caption);
+}
+
+.conversation-card-last time {
+  font-variant-numeric: tabular-nums;
+}
+
+.conversation-card-label {
+  font-weight: 600;
+}
+
+.conversation-card-booking {
+  font-weight: 600;
+}
+
+.conversation-card-open {
+  justify-self: stretch;
+}
+
+/* One conversation: chat, schedule and booking */
+
+.admin-conversation-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-areas:
+    'chat'
+    'schedule'
+    'booking';
+  align-items: start;
+  gap: var(--space-5);
+}
+
+.admin-chat {
+  grid-area: chat;
+}
+
+.admin-schedule {
+  grid-area: schedule;
+}
+
+.admin-booking {
+  grid-area: booking;
+}
+
+.admin-section {
+  display: grid;
+  min-width: 0;
+  gap: var(--space-4);
+  padding: var(--space-4);
+  border: 1px solid var(--color-divider);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface-raised);
+}
+
+.admin-section h2 {
+  font-size: var(--text-h3);
+}
+
+.admin-card {
+  display: grid;
+  min-width: 0;
+  gap: var(--space-3);
+  padding: var(--space-4);
+  border: 1px solid var(--color-divider);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+}
+
+.admin-card h3 {
+  font-family: var(--font-body);
+  font-size: var(--text-body-lg);
+  font-weight: 700;
+}
+
+.admin-card h3:focus-visible {
+  outline-offset: var(--space-1);
+}
+
+/* Resource calendar */
+
+.calendar-date-form {
+  display: grid;
+  min-width: 0;
+  gap: var(--space-3);
+}
+
+.calendar-date-form input {
+  width: 100%;
+  min-width: 0;
+}
+
+.calendar-summary {
+  font-weight: 600;
+}
+
+.resource-list {
+  gap: var(--space-3);
+}
+
+.resource-day {
+  display: grid;
+  min-width: 0;
+  gap: var(--space-2);
+  padding: var(--space-3);
+  border: 1px solid var(--color-divider);
+  border-radius: var(--radius-md);
+  background: var(--color-surface-raised);
+}
+
+.resource-day-name span {
+  color: var(--color-text-muted);
+}
+
+.resource-bar {
+  display: grid;
+  min-width: 0;
+  min-height: var(--space-5);
+  grid-template-columns: repeat(var(--slots), minmax(0, 1fr));
+  grid-template-rows: var(--space-5);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface-raised);
+}
+
+.resource-bar-segment {
+  grid-row: 1;
+  min-width: 0;
+}
+
+.resource-bar-busy {
+  background: var(--color-primary);
+}
+
+.resource-bar-break {
+  background: var(--color-divider);
+}
+
+.resource-bar-scale {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-2);
+  color: var(--color-text-muted);
+  font-size: var(--text-caption);
+  font-variant-numeric: tabular-nums;
+}
+
+.resource-free {
+  color: var(--color-success);
+  font-weight: 600;
+}
+
+.resource-busy-list {
+  gap: var(--space-1);
+}
+
+.resource-busy-list li {
+  padding-left: var(--space-3);
+  border-left: 2px solid var(--color-primary);
+}
+
+.resource-busy-list .resource-busy-clash {
+  border-left-color: var(--color-accent);
+  background: var(--color-error-bg);
+}
+
+.clash-text {
+  color: var(--color-accent);
+}
+
+/* Clash check and proposal forms */
+
+.schedule-form,
+.booking-create-form {
+  display: grid;
+  min-width: 0;
+  gap: var(--space-4);
+}
+
+.schedule-fields {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-4);
+}
+
+.schedule-fields > * {
+  min-width: 0;
+}
+
+.schedule-fields select,
+.schedule-fields input,
+.schedule-form textarea,
+.booking-create-form textarea,
+.booking-create-form input:not([type='checkbox']) {
+  width: 100%;
+  min-width: 0;
+}
+
+.schedule-form textarea,
+.booking-create-form textarea {
+  resize: vertical;
+}
+
+.form-label {
+  font-weight: 500;
+}
+
+.schedule-form .button,
+.booking-create-form .button,
+.check-result .button,
+.calendar-date-form .button {
+  justify-self: stretch;
+}
+
+.check-result {
+  display: grid;
+  min-width: 0;
+  gap: var(--space-2);
+  margin-top: var(--space-2);
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--color-success);
+  border-left-width: var(--space-1);
+  border-radius: var(--radius-md);
+  background: var(--color-surface-raised);
+}
+
+.check-result-clash {
+  border-color: var(--color-accent);
+  background: var(--color-error-bg);
+}
+
+.check-verdict {
+  display: flex;
+  min-width: 0;
+  align-items: flex-start;
+  gap: var(--space-2);
+  font-weight: 600;
+}
+
+.check-icon {
+  display: inline-grid;
+  flex: 0 0 auto;
+  width: 1.5rem;
+  height: 1.5rem;
+  place-items: center;
+  border-radius: var(--radius-full);
+  background: var(--color-success);
+  color: var(--color-surface-raised);
+  font-weight: 700;
+  line-height: 1;
+}
+
+.check-result-clash .check-icon {
+  background: var(--color-accent);
+}
+
+.check-label {
+  margin-top: var(--space-2);
+  color: var(--color-text-muted);
+  font-size: var(--text-caption);
+  font-weight: 700;
+}
+
+.check-list {
+  gap: var(--space-1);
+}
+
+.check-list li {
+  padding-left: var(--space-3);
+  border-left: 2px solid var(--color-success);
+}
+
+.check-reasons li {
+  border-left-color: var(--color-accent);
+  color: var(--color-accent);
+  font-weight: 600;
+}
+
+.check-suggestions {
+  gap: var(--space-3);
+}
+
+.check-suggestions li {
+  display: grid;
+  min-width: 0;
+  gap: var(--space-2);
+  padding: var(--space-3);
+  border: 1px solid var(--color-divider);
+  border-radius: var(--radius-md);
+  background: var(--color-surface-raised);
+}
+
+/* Booking */
+
+.booking-agreed {
+  display: grid;
+  min-width: 0;
+  gap: var(--space-2);
+  padding: var(--space-3) var(--space-4);
+  border-left: var(--space-1) solid var(--color-success);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface);
+}
+
+.booking-submit {
+  display: grid;
+  min-width: 0;
+  gap: var(--space-2);
+}
+
+.booking-disabled-reason {
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--color-warning);
+  border-radius: var(--radius-sm);
+  color: var(--color-warning);
+  font-weight: 600;
+}
+
+.booking-created {
+  color: var(--color-success);
+  font-weight: 600;
+}
+
+.booking-summary {
+  display: grid;
+  min-width: 0;
+  gap: var(--space-2);
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--color-divider);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+}
+
+.booking-summary-id {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1) var(--space-2);
+  font-size: var(--text-body-lg);
+}
+
+.booking-summary-details {
+  display: grid;
+  gap: var(--space-1);
+  margin: 0;
+}
+
+.booking-summary-details div {
+  display: flex;
+  flex-wrap: wrap;
+  min-width: 0;
+  gap: 0 var(--space-2);
+}
+
+.booking-summary-details dt {
+  color: var(--color-text-muted);
+}
+
+.booking-summary-details dt::after {
+  content: ':';
+}
+
+.booking-summary-details dd {
+  min-width: 0;
+  margin: 0;
+  font-weight: 600;
+}
+
+@media (min-width: 768px) {
+  .conversation-cards {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .conversation-card-open,
+  .schedule-form .button,
+  .booking-create-form .button,
+  .check-result .button {
+    justify-self: start;
+  }
+
+  .admin-section {
+    padding: var(--space-5);
+  }
+
+  .schedule-fields {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .schedule-field-wide {
+    grid-column: 1 / -1;
+  }
+
+  .calendar-date-form {
+    grid-template-columns: minmax(0, 16rem) auto;
+    align-items: end;
+  }
+
+  .calendar-date-form .button {
+    justify-self: start;
+  }
+}
+
+@media (min-width: 1280px) {
+  .conversation-cards {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .admin-conversation-layout {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-rows: auto 1fr;
+    grid-template-areas:
+      'chat schedule'
+      'booking schedule';
+  }
+}

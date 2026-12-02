@@ -41,9 +41,12 @@ const statusClasses = {
   'Chờ trả lời': 'status-waiting',
   'Đã đồng ý': 'status-confirmed',
   'Đã từ chối': 'status-clash',
+  'Chờ cọc 30%': 'status-waiting',
+  'Đã đặt lịch': 'status-booked',
+  'Đã hủy': 'status-clash',
 };
 
-/** The status-chip class (tokens.css) for a conversation or proposal status. */
+/** The status-chip class (tokens.css) for a conversation, proposal or booking status. */
 export function statusClass(status) {
   return statusClasses[status] ?? 'status-advising';
 }

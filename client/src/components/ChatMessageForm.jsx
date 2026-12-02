@@ -17,8 +17,9 @@ function validate(text) {
   return null;
 }
 
-// The chat message form (G3). The conversation the API answers with replaces the one on screen.
-function ChatMessageForm({ conversationId, onSent }) {
+// The chat message form (G3 for the customer, G4 for the Admin's reply).
+// The conversation the API answers with replaces the one on screen.
+function ChatMessageForm({ conversationId, onSent, title = 'Nhắn tin cho studio', label = 'Tin nhắn của bạn', submitLabel = 'Gửi tin nhắn' }) {
   const { token } = useAuth();
   const textRef = useRef(null);
   const [text, setText] = useState('');
@@ -74,10 +75,10 @@ function ChatMessageForm({ conversationId, onSent }) {
 
   return (
     <form aria-labelledby='chat-form-title' className='chat-form' noValidate onSubmit={handleSubmit}>
-      <h3 id='chat-form-title'>Nhắn tin cho studio</h3>
+      <h3 id='chat-form-title'>{title}</h3>
       <div className='form-alert' role='alert'>{formError}</div>
       <div className='form-field'>
-        <label htmlFor='chat-text'>Tin nhắn của bạn</label>
+        <label htmlFor='chat-text'>{label}</label>
         <textarea
           aria-describedby={describedBy}
           aria-invalid={textError ? 'true' : undefined}
@@ -93,7 +94,7 @@ function ChatMessageForm({ conversationId, onSent }) {
         {textError && <p className='field-error' id='chat-text-error'>{textError}</p>}
       </div>
       <button className='button button-primary chat-form-submit' disabled={isSending} type='submit'>
-        {isSending ? 'Đang gửi…' : 'Gửi tin nhắn'}
+        {isSending ? 'Đang gửi…' : submitLabel}
       </button>
     </form>
   );
