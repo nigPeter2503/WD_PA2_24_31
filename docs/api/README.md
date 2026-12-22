@@ -18,7 +18,8 @@ Files, in the order the checker reads them: this README (no examples), then `01-
 
 | Topic | Rule | Example |
 |---|---|---|
-| Format | Requests and answers are JSON in UTF-8 (`Content-Type: application/json`). The preview upload is the one exception: `multipart/form-data`. | |
+| Format | Requests and answers are JSON in UTF-8 (`Content-Type: application/json`). There are two exceptions, both in `08-photos.md`: the preview upload is sent as `multipart/form-data`, and opening a preview answers with the bytes of a PNG or JPEG. Their errors are JSON like all others. | |
+| File addresses | `photos[].url` is a relative `/api` path that needs the same `Authorization` header as every other request. No answer holds a public address of an uploaded file, a folder of the server or a token in an address. | `/api/photos/GS-1022-P01/file` |
 | Ids | Readable strings. The rules for new ids are in section 5. | `u-linh`, `c-linh`, `GS-1024`, `pay-1024-1` |
 | Dates | `YYYY-MM-DD`, a calendar date in Vietnam. | `2026-10-24` |
 | Times | `HH:MM`, 24-hour clock, Vietnam time. Times sent by the client end in `:00` or `:30`. | `09:00` |
@@ -61,7 +62,7 @@ Code values:
 
 ## 3. Errors
 
-Every error, from every endpoint, has this shape:
+Every error, from every endpoint, also from the one that answers with a picture, has this shape:
 
 ```json
 {
@@ -105,7 +106,7 @@ Fixed messages, the same on every endpoint:
 
 `NOT_FOUND`, `SCHEDULE_CLASH`, `NOT_AGREED`, `ALREADY_EXISTS` and `INVALID_STATE` messages name the record or the reason; each resource file gives them.
 
-The checks run in this order, and the first one that fails decides the answer: 401, then 403, then 404, then 400, then 409. An endpoint skips the checks that do not apply to it. A role that may not call the endpoint at all gets 403. A customer or a staff member whose role may call it, but who asks for a record that is not theirs (another customer's booking, a job of another staff member), gets 404 with the same message as an id that does not exist. A refused request changes nothing.
+The checks run in this order, and the first one that fails decides the answer: 401, then 403, then 404, then 400, then 409. An endpoint skips the checks that do not apply to it. A role that may not call the endpoint at all gets 403. A customer or a staff member whose role may call it, but who asks for a record that is not theirs (another customer's booking or photo, a job of another staff member), gets 404 with the same message as an id that does not exist. A refused request changes nothing.
 
 ### Validation
 
@@ -124,6 +125,7 @@ These rules hold for every endpoint with a JSON body or a query.
 | Times | Exactly `HH:MM` from `00:00` to `23:30`, minutes `00` or `30`. `24:00` is invalid. What happens around midnight is in `04-schedule.md`. |
 | Path ids | Any id that names no record the caller may see answers 404, whatever its form. |
 | Query values | A query parameter that appears twice is invalid. |
+| Uploaded files | The preview upload has no JSON body. Its limits, its one field `photos` and the order of its messages are in `08-photos.md`. |
 
 ## 4. Roles and endpoints
 
@@ -131,11 +133,11 @@ These rules hold for every endpoint with a JSON body or a query.
 |---|---|---|
 | Visitor | none (no token) | Reads the catalogue, signs in. |
 | `customer` | `linh`, `customer2` | Own conversation, booking requests, answers to proposals, own bookings, payments, gallery, Nhận ảnh, reminders. |
-| `admin` | `thao` | All conversations, replies and proposals, the resource calendar and clash check, bookings (create, change, cancel, final link). |
-| `staff` | `mai`, `tuan`, `staff3` | Own jobs, job status, preview photos for bookings they work on. |
+| `admin` | `thao` | All conversations, replies and proposals, the resource calendar and clash check, bookings (create, change, cancel, final link), opening any preview. |
+| `staff` | `mai`, `tuan`, `staff3` | Own jobs, job status, adding and opening preview photos of bookings they work on. |
 | `superadmin` | `superadmin` | Admin accounts and system settings. |
 
-"own" below means the record belongs to the signed-in customer. "assigned" means the staff member has a job in that booking.
+"own" below means the record belongs to the signed-in customer. "assigned" means the staff member has a job in that booking. A photo belongs to its booking, so both words mean the same for a photo.
 
 | Method | Path | Roles | File | Step |
 |---|---|---|---|---|
@@ -161,6 +163,7 @@ These rules hold for every endpoint with a JSON body or a query.
 | `PATCH` | `/api/jobs/:id` | staff (own) | `07-jobs.md` | G8 |
 | `GET` | `/api/bookings/:id/photos` | customer (own), staff (assigned), admin | `08-photos.md` | G8, G9 |
 | `POST` | `/api/bookings/:id/photos` | staff (assigned) | `08-photos.md` | G8 |
+| `GET` | `/api/photos/:id/file` | customer (own), staff (assigned), admin | `08-photos.md` | G8, G9 |
 | `PUT` | `/api/bookings/:id/selection` | customer (own) | `08-photos.md` | G9 |
 | `GET` | `/api/reminders` | customer (own) | `09-reminders.md` | G7 |
 | `GET` | `/api/admins` | superadmin | `10-admin.md` | G11 |
@@ -185,7 +188,7 @@ The seed loads exactly this data, on an empty database and again on a seeded one
 | `u-khanh` | Khánh | `customer` | `khanh@gradstudio.test` | `customer2` |
 | `u-superadmin` | Quản trị hệ thống | `superadmin` | `superadmin@gradstudio.test` | `superadmin` |
 
-Passwords for the demo sign-ins are in the Demo accounts tables: `linh`, `thao`, `mai`, `tuan` and `superadmin` in `FRONTEND.md`, and all seven in `BACKEND.md`. Hà never works on GS-1024, so `staff3` is the staff member not assigned to it.
+Passwords for the demo sign-ins are in the Demo accounts tables: `linh`, `thao`, `mai`, `tuan` and `superadmin` in `FRONTEND.md`, and all seven in `BACKEND.md`. Hà never works on GS-1024 or GS-1022, so `staff3` is the staff member not assigned to them.
 
 Seed people without a password cannot sign in. An Admin account created with `POST /api/admins` signs in with its e-mail and password. People the data needs who have no demo account are listed below.
 
@@ -309,7 +312,7 @@ So on 24/10/2026 Mai is busy 08:00–12:00, Hà and Phòng A are busy 09:00–11
 
 These payments are made-up history. They hold no gateway reference and no signature, so nothing in the seed can be sent as a payment result.
 
-Photos: GS-1019 has 31 different previews, `GS-1019-P01` to `GS-1019-P31` (file names `linh-01.png` to `linh-31.png`), none selected. GS-1020 has four, `GS-1020-P01` to `GS-1020-P04` (`khanh-01.png` to `khanh-04.png`), and P01–P03 are selected. GS-1021 has six previews, `GS-1021-P01` to `GS-1021-P06` (file names `gia-han-01.png` to `gia-han-06.png`, shown with the six sample illustrations in catalogue order), and P01–P04 are selected. No other booking has photos.
+Photos: GS-1019 has 31 different previews, `GS-1019-P01` to `GS-1019-P31` (file names `linh-01.png` to `linh-31.png`), none selected. GS-1020 has four, `GS-1020-P01` to `GS-1020-P04` (`khanh-01.png` to `khanh-04.png`), and P01–P03 are selected. GS-1021 has six previews, `GS-1021-P01` to `GS-1021-P06` (file names `gia-han-01.png` to `gia-han-06.png`), and P01–P04 are selected. No other booking has photos. Every one of these previews is a real PNG file that the seed puts in the server's private upload folder, so `GET /api/photos/:id/file` opens it. They are drawn illustrations, never photos of people.
 
 | Id | Booking | Send at | Channels | E-mail status | Text |
 |---|---|---|---|---|---|
@@ -332,7 +335,7 @@ A refused request uses up no number. The seed never holds a record with one of t
 | Payment | `pay-<booking number>-<n>`, n = number of payments of that booking + 1 | `pay-1024-1` |
 | Job | `<booking id>-makeup`, `<booking id>-shoot` | `GS-1024-makeup` |
 | Reminder | `<booking id>-R<n>` | `GS-1024-R1` |
-| Photo | `<booking id>-P<nn>`, two digits, in upload order | `GS-1024-P01` |
+| Photo | `<booking id>-P<nn>`, at least two digits, in upload order | `GS-1022-P01` (`08-photos.md`) |
 | Admin account | `u-` followed by the part of the e-mail before `@` in lower case. If that id is taken, append the first available suffix in the sequence `-2`, `-3`, and so on. | `u-phuong` |
 
 ## 6. Running the examples
@@ -349,13 +352,17 @@ Each file is checked alone: stop the server, run the seed, start the server, the
 | `04-schedule.md` | nothing | nothing |
 | `05-bookings.md` | an agreement in `c-linh`: it sends the proposal and Linh's answer first, then creates GS-1024 | `c-linh` agreed and linked to GS-1024; GS-1022 moved and moved back; GS-1023 cancelled; GS-1021's link replaced; GS-1020 linked and Hoàn thành |
 | `07-jobs.md` | nothing: it uses `GS-1022-shoot` | `GS-1022-shoot` marked done and put back |
+| `08-photos.md` | previews in GS-1022: Tuấn uploads them first; the files are in `docs/api/fixtures/` | GS-1022 has three previews and no choice; GS-1019 has 30 photos chosen; GS-1018 cancelled |
+| `09-reminders.md` | nothing: it only reads | nothing |
 | `10-admin.md` | nothing: it creates the Admin Phương before Phương signs in | one more Admin; closing time 21:00 |
 
-`06-payments.md`, `08-photos.md` and `09-reminders.md` do not work alone yet. Their examples still use GS-1024, which they do not create, and the PA#3 test gateway. They are to be changed to follow this section before anything is built on them.
+`06-payments.md` does not work alone yet. Its examples still use GS-1024, which it does not create, and the PA#3 test gateway. It is to be changed to follow this section, with the gateway's signed result, before anything is built on it.
+
+The upload examples send files from `docs/api/fixtures/` with paths from the root of the repository. Only the file that is one byte too big is made by the checker. An answer that is a picture is shown without a body, and the checker then compares the status alone; `08-photos.md` and `09-reminders.md` each end with the checks that need their own tests.
 
 ### All files on one seed (optional)
 
-Sending every file in order to one freshly seeded server also shows that every endpoint has an example. Files 01–05, 07 and 10 are written so that this works too: `03-conversations.md` leaves `c-linh` alone, `05-bookings.md` puts GS-1022 back at 16:30, and `07-jobs.md` puts its job back. A run of each file alone decides when the two disagree.
+Sending every file in order to one freshly seeded server also shows that every endpoint has an example. Files 01–05 and 07–10 are written so that this works too: `03-conversations.md` leaves `c-linh` alone, `05-bookings.md` puts GS-1022 back at 16:30, and `07-jobs.md` puts its job back. `08-photos.md` therefore finds GS-1022 without photos, and reads GS-1020 in a way that does not depend on `05-bookings.md` having finished it. The reminders of `09-reminders.md` are the same before and after the other files. A run of each file alone decides when the two disagree.
 
 ### The story in business order
 
@@ -380,7 +387,7 @@ This is the order of the whole story, for a walk through the app or a check that
 | 15 | Thảo | Adds the final link | Đã thanh toán đủ | GS-1024 has its link |
 | 16 | Linh | Presses Nhận ảnh | Đã đặt lịch, Đã thanh toán đủ, link present | GS-1024 Hoàn thành; `c-linh` Hoàn thành |
 
-Rows 10 and 11 may change places. Rows 13 to 16 cannot come earlier. The steps from row 11 on can be shown without the gateway on the seed: GS-1019 has its shoot done and waits for a choice, and GS-1020 is fully paid and waits for its link.
+Rows 10 and 11 may change places. Rows 13 to 16 cannot come earlier. The steps from row 10 on can be shown without the gateway on the seed: GS-1022 takes previews and a choice (`08-photos.md`), GS-1019 has its shoot done and waits for a choice, and GS-1020 is fully paid and waits for its link (`05-bookings.md`). The reminder of row 9 is sent by the command in `09-reminders.md`, not by a step of this table.
 
 ## 7. Team choices
 
@@ -397,9 +404,10 @@ The contract also uses these choices:
 - Make-up takes the 60 minutes right before the shoot, in the Khu makeup, which is not a bookable room. Times are free only outside `Nghỉ trưa` 12:00–13:00 and inside the opening hours.
 - The slot is held only when the deposit succeeds. Before that, a `Chờ cọc 30%` booking holds nothing and makes nobody busy, so a deposit checks the agreed time again when it starts and when it is confirmed (`06-payments.md`).
 - The remaining 70% can be paid only after the booking's shoot job is `Đã xong` and the customer has saved a choice of at least one photo. Both are checked when the payment starts and again when it is confirmed. The Admin can add the final link only once the booking is fully paid.
-- A staff member may correct a job's status and the customer may change or clear the choice of photos while the booking is `Đã đặt lịch`. Before the remainder is confirmed, such a change makes the booking ineligible again. After it is confirmed, it takes nothing back: the payment and `Đã thanh toán đủ` stay.
+- A staff member may correct a job's status and the customer may change or clear the choice of photos while the booking is `Đã đặt lịch`. What counts for the remainder is the state at the moment it is checked: shoot job `Đã xong` and at least one photo chosen. So replacing the choice with another one of at least one photo keeps a booking with a finished shoot eligible. Clearing the choice, or putting the shoot job back to another status, makes it ineligible until both hold again. After the remainder is confirmed, no such change takes anything back: the payment and `Đã thanh toán đủ` stay.
 - Make-up that a package includes cannot be bought again as the extra `ex-makeup` (`05-bookings.md`).
-- Each booking gets one reminder, 24 hours (the setting) before its earliest milestone, by e-mail and in the account.
+- Preview photos are private: only the booking's customer, its staff and an Admin can open them, each time with a token (`08-photos.md`).
+- Each booking gets one reminder, 24 hours (the setting) before its earliest milestone, by e-mail and in the account. The e-mails go out with the command `npm run reminders`, not through an endpoint. A reminder that was sent stays as it was sent, also when the booking is moved or cancelled later, and an e-mail that may have been sent is never sent again by itself (`09-reminders.md`).
 - In PA#3 the payment's `redirectUrl` is the app's test gateway route `/#/test-payment/<payment id>`, and the test gateway returns to `/#/payments/<payment id>`, which reads the payment from the API. A real gateway replaces this route.
 
 ### Booking transitions
@@ -440,3 +448,4 @@ How the answers show a payment under review, how long an attempt is valid, and w
 - 2026-12-02: first version, written before any front-end code calls these endpoints.
 - 2026-12-02: specified lower case in the new Admin id rule, so the shared id table agrees with the Admin endpoint documentation (no behaviour change; the mock already worked this way).
 - 2026-12-22: prepared the shared rules for the PA#4 server, so that each file can be checked alone on a fresh seed: signed tokens with an eight-hour life; validation rules for broken bodies, types, lengths, dates and combined errors; seven demo sign-ins; seed records GS-1018, GS-1019, GS-1020 and `c-khanh`; independent file setups instead of one chain; the remainder only after the shoot and a saved choice of photos; one table of booking transitions; cancelling and late payments no longer turn an unknown payment into a failed one. Setup: this file has no examples; section 6 says what each other file needs.
+- 2026-12-22: added `GET /api/photos/:id/file` to the endpoints and said that previews are private, because a preview may be opened only by its customer, its staff and the Admin; `08-photos.md` and `09-reminders.md` now work alone, so only `06-payments.md` is left; said that replacing a choice of photos keeps the remainder open while clearing it closes it; said how reminders are sent and what happens to a sent one. The seed's records are the same; its previews are now real PNG files. Setup: this file has no examples; section 6 says what each other file needs.
