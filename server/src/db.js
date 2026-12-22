@@ -11,3 +11,34 @@ export function createPool(databaseUrl) {
   pool.on('error', () => {});
   return pool;
 }
+
+// Runs work(client) in one transaction on one connection. An error rolls
+// everything back, and a connection that cannot be trusted any more is closed.
+export async function withTransaction(pool, work) {
+  const client = await pool.connect();
+  // The pool listens only to idle clients. A connection that breaks while it is
+  // checked out also fails the running query, which reports it.
+  const ignoreError = () => {};
+  client.on('error', ignoreError);
+  let brokenBy;
+  try {
+    await client.query('BEGIN');
+    const result = await work(client);
+    // PostgreSQL answers COMMIT with ROLLBACK when a statement had failed.
+    const { command } = await client.query('COMMIT');
+    if (command !== 'COMMIT') {
+      throw new Error('The transaction was rolled back.');
+    }
+    return result;
+  } catch (error) {
+    try {
+      await client.query('ROLLBACK');
+    } catch (rollbackError) {
+      brokenBy = rollbackError;
+    }
+    throw error;
+  } finally {
+    client.off('error', ignoreError);
+    client.release(brokenBy);
+  }
+}
