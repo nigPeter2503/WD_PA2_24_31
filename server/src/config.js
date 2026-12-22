@@ -52,6 +52,14 @@ export function parseDatabaseUrl(value) {
   if (!url.port) {
     url.port = DEFAULT_POSTGRES_PORT;
   }
+  // URL has already refused a port above 65535.
+  if (Number(url.port) < 1) {
+    throw new ConfigError('DATABASE_URL must use a port from 1 to 65535.');
+  }
+  // pg lets these query keys replace the user, host and port checked above.
+  if (['host', 'port', 'user'].some((key) => url.searchParams.has(key))) {
+    throw new ConfigError('DATABASE_URL must not set host, port or user in its query.');
+  }
   return url.href;
 }
 
