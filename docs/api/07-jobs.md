@@ -36,7 +36,7 @@ Errors:
 
 There is no 400, 404 or 409 for this endpoint.
 
-#### Example: Mai's jobs, with Linh's make-up after the deposit (G8)
+#### Example: Mai's jobs (G8)
 
 ```http
 GET /api/jobs
@@ -48,16 +48,14 @@ HTTP/1.1 200 OK
 Content-Type: application/json
 
 [
+  {"id": "GS-1019-makeup", "bookingId": "GS-1019", "kind": "makeup", "title": "Tốt nghiệp cá nhân · Linh", "date": "2026-10-23", "from": "13:00", "to": "14:00", "place": "Khu makeup", "status": "Đã xong"},
   {"id": "j-12a3-makeup", "bookingId": null, "kind": "makeup", "title": "Lớp 12A3 · Kỷ yếu lớp", "date": "2026-10-24", "from": "08:00", "to": "09:00", "place": "Khu makeup", "status": "Chưa bắt đầu"},
   {"id": "j-bao-makeup", "bookingId": null, "kind": "makeup", "title": "Bảo 12A", "date": "2026-10-24", "from": "09:00", "to": "10:00", "place": "Khu makeup", "status": "Chưa bắt đầu"},
-  {"id": "j-totnghiep-makeup", "bookingId": null, "kind": "makeup", "title": "Tốt nghiệp", "date": "2026-10-24", "from": "10:00", "to": "12:00", "place": "Khu makeup", "status": "Chưa bắt đầu"},
-  {"id": "GS-1024-makeup", "bookingId": "GS-1024", "kind": "makeup", "title": "Tốt nghiệp cá nhân · Linh", "date": "2026-10-24", "from": "13:00", "to": "14:00", "place": "Khu makeup", "status": "Chưa bắt đầu"}
+  {"id": "j-totnghiep-makeup", "bookingId": null, "kind": "makeup", "title": "Tốt nghiệp", "date": "2026-10-24", "from": "10:00", "to": "12:00", "place": "Khu makeup", "status": "Chưa bắt đầu"}
 ]
 ```
 
 #### Example: Tuấn's jobs (G8)
-
-GS-1022's shoot shows its new time from `05-bookings.md`.
 
 ```http
 GET /api/jobs
@@ -70,8 +68,26 @@ Content-Type: application/json
 
 [
   {"id": "GS-1021-shoot", "bookingId": "GS-1021", "kind": "shoot", "title": "Chân dung đôi · Trần Gia Hân", "date": "2026-10-10", "from": "09:00", "to": "10:30", "place": "Phòng B", "status": "Đã xong"},
-  {"id": "GS-1024-shoot", "bookingId": "GS-1024", "kind": "shoot", "title": "Tốt nghiệp cá nhân · Linh", "date": "2026-10-24", "from": "14:00", "to": "16:00", "place": "Phòng B", "status": "Chưa bắt đầu"},
-  {"id": "GS-1022-shoot", "bookingId": "GS-1022", "kind": "shoot", "title": "Chân dung/CV · Khánh", "date": "2026-10-24", "from": "18:00", "to": "19:00", "place": "Phòng A", "status": "Chưa bắt đầu"}
+  {"id": "GS-1019-shoot", "bookingId": "GS-1019", "kind": "shoot", "title": "Tốt nghiệp cá nhân · Linh", "date": "2026-10-23", "from": "14:00", "to": "16:00", "place": "Phòng B", "status": "Đã xong"},
+  {"id": "GS-1022-shoot", "bookingId": "GS-1022", "kind": "shoot", "title": "Chân dung/CV · Khánh", "date": "2026-10-24", "from": "16:30", "to": "17:30", "place": "Phòng A", "status": "Chưa bắt đầu"}
+]
+```
+
+#### Example: Hà sees only her own jobs
+
+```http
+GET /api/jobs
+Authorization: Bearer {{token:staff3}}
+```
+
+```http
+HTTP/1.1 200 OK
+Content-Type: application/json
+
+[
+  {"id": "GS-1020-shoot", "bookingId": "GS-1020", "kind": "shoot", "title": "Chân dung/CV · Khánh", "date": "2026-10-17", "from": "10:00", "to": "11:00", "place": "Phòng A", "status": "Đã xong"},
+  {"id": "j-ngoc-shoot", "bookingId": null, "kind": "shoot", "title": "Gia đình · Ngọc", "date": "2026-10-24", "from": "09:00", "to": "11:30", "place": "Phòng A", "status": "Chưa bắt đầu"},
+  {"id": "j-minh-an-shoot", "bookingId": null, "kind": "shoot", "title": "Cặp đôi · Minh và An", "date": "2026-10-24", "from": "14:00", "to": "16:00", "place": "Phòng A", "status": "Chưa bắt đầu"}
 ]
 ```
 
@@ -114,7 +130,9 @@ Body:
 |---|---|---|---|
 | `status` | string | yes | `Chưa bắt đầu`, `Đang thực hiện` or `Đã xong`. Any of the three, in any order, so a mistake can be put right. |
 
-The status of a job changes nothing else: the booking keeps its status, and the time stays busy.
+The status of a job does not change the booking's status or `paymentStatus`, and the time stays busy. The shoot job does decide one thing: the remaining 70% can be paid only while the booking's shoot job is `Đã xong` and a choice of photos is saved (`06-payments.md`). Putting the shoot back to another status before the remainder is confirmed closes that payment again. Doing so afterwards takes nothing back: the booking stays `Đã thanh toán đủ`.
+
+A change of a job, a choice of photos and a remainder payment of the same booking are handled one after the other, so a payment is never confirmed on a status that has just been corrected.
 
 Success: `200 OK` with the job.
 
@@ -125,14 +143,14 @@ Errors:
 | 400 | `VALIDATION_ERROR` | `status` is missing or another value. | `fields.status`: `Trạng thái phải là Chưa bắt đầu, Đang thực hiện hoặc Đã xong.` |
 | 401 | `UNAUTHORIZED` | No token, or an unknown token. | `Bạn cần đăng nhập để tiếp tục.` |
 | 403 | `FORBIDDEN` | Customer, Admin or Superadmin. | `Tài khoản của bạn không có quyền thực hiện thao tác này.` |
-| 404 | `NOT_FOUND` | No job with this id, or another staff member's job. | `Không tìm thấy công việc <id>.` |
+| 404 | `NOT_FOUND` | No job with this id, another staff member's job, or a job removed because its booking was cancelled. | `Không tìm thấy công việc <id>.` |
 
 There is no 409 for this endpoint.
 
-#### Example: Tuấn marks Linh's shoot done (G8)
+#### Example: Tuấn marks Khánh's shoot done (G8)
 
 ```http
-PATCH /api/jobs/GS-1024-shoot
+PATCH /api/jobs/GS-1022-shoot
 Authorization: Bearer {{token:tuan}}
 Content-Type: application/json
 
@@ -143,13 +161,32 @@ Content-Type: application/json
 HTTP/1.1 200 OK
 Content-Type: application/json
 
-{"id": "GS-1024-shoot", "bookingId": "GS-1024", "kind": "shoot", "title": "Tốt nghiệp cá nhân · Linh", "date": "2026-10-24", "from": "14:00", "to": "16:00", "place": "Phòng B", "status": "Đã xong"}
+{"id": "GS-1022-shoot", "bookingId": "GS-1022", "kind": "shoot", "title": "Chân dung/CV · Khánh", "date": "2026-10-24", "from": "16:30", "to": "17:30", "place": "Phòng A", "status": "Đã xong"}
+```
+
+#### Example: Tuấn corrects the mistake
+
+The shoot is on 24/10 and has not happened yet, so Tuấn puts the job back. The booking is still `Đã đặt lịch`.
+
+```http
+PATCH /api/jobs/GS-1022-shoot
+Authorization: Bearer {{token:tuan}}
+Content-Type: application/json
+
+{"status": "Chưa bắt đầu"}
+```
+
+```http
+HTTP/1.1 200 OK
+Content-Type: application/json
+
+{"id": "GS-1022-shoot", "bookingId": "GS-1022", "kind": "shoot", "title": "Chân dung/CV · Khánh", "date": "2026-10-24", "from": "16:30", "to": "17:30", "place": "Phòng A", "status": "Chưa bắt đầu"}
 ```
 
 #### Example: 400, a status that does not exist
 
 ```http
-PATCH /api/jobs/GS-1024-shoot
+PATCH /api/jobs/GS-1022-shoot
 Authorization: Bearer {{token:tuan}}
 Content-Type: application/json
 
@@ -166,7 +203,7 @@ Content-Type: application/json
 #### Example: 401, no token
 
 ```http
-PATCH /api/jobs/GS-1024-shoot
+PATCH /api/jobs/GS-1022-shoot
 Content-Type: application/json
 
 {"status": "Đang thực hiện"}
@@ -182,7 +219,7 @@ Content-Type: application/json
 #### Example: 403, the Admin does not update jobs
 
 ```http
-PATCH /api/jobs/GS-1024-shoot
+PATCH /api/jobs/GS-1022-shoot
 Authorization: Bearer {{token:thao}}
 Content-Type: application/json
 
@@ -196,11 +233,11 @@ Content-Type: application/json
 {"error": {"code": "FORBIDDEN", "message": "Tài khoản của bạn không có quyền thực hiện thao tác này."}}
 ```
 
-#### Example: 404, Mai cannot update Tuấn's job
+#### Example: 404, Hà cannot update Tuấn's job
 
 ```http
-PATCH /api/jobs/GS-1024-shoot
-Authorization: Bearer {{token:mai}}
+PATCH /api/jobs/GS-1022-shoot
+Authorization: Bearer {{token:staff3}}
 Content-Type: application/json
 
 {"status": "Đang thực hiện"}
@@ -210,9 +247,10 @@ Content-Type: application/json
 HTTP/1.1 404 Not Found
 Content-Type: application/json
 
-{"error": {"code": "NOT_FOUND", "message": "Không tìm thấy công việc GS-1024-shoot."}}
+{"error": {"code": "NOT_FOUND", "message": "Không tìm thấy công việc GS-1022-shoot."}}
 ```
 
 ## Changes
 
 - 2026-12-02: first version, written before any front-end code calls these endpoints.
+- 2026-12-22: the examples use `GS-1022-shoot` from the seed instead of a job that only a paid GS-1024 has, so the file can be checked alone; added Hà's own list and a corrected status; said how the shoot job decides whether the remainder can be paid. Setup: none; the file runs on a fresh seed and leaves `GS-1022-shoot` as it found it.

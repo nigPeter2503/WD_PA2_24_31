@@ -25,10 +25,12 @@ Success: `200 OK` with one object holding four lists.
 | `packages[].priceUnit` | string | `người` or `gói`. |
 | `packages[].durationMinutes` | integer | Length of the shoot. Make-up, when included, is the 60 minutes before it. |
 | `packages[].editedPhotos` | integer | How many photos the customer may choose for editing (the gallery limit). |
-| `packages[].includesMakeup` | boolean | Whether make-up with a make-up artist is part of the package. |
-| `extras` | list | Extras a customer can ask for: `id`, `name`, `price` (in đồng, per booking), `description`. |
+| `packages[].includesMakeup` | boolean | Whether make-up with a make-up artist is part of the package and its price. When `true`, a booking of the package cannot also have the extra `ex-makeup` (`05-bookings.md`). |
+| `extras` | list | Extras a customer can ask for: `id`, `name`, `price` (in đồng, per booking), `description`. `ex-makeup` is only for packages whose `includesMakeup` is `false`. A booking request may still name it as a wish, because a request names no package and sets no price (`03-conversations.md`). |
 | `samples` | list | Sample photos: `id`, `title`, `imageUrl`, `alt`. `imageUrl` is a path the front end serves (`client/public/samples/`), so the API returns no image bytes. |
 | `reviews` | list | Customer reviews, newest first: `id`, `customerName`, `serviceId`, `rating` (1–5), `text`, `date`. |
+
+The prices here are the only source of a booking's price: the server computes it, and a price sent by a client is ignored (`05-bookings.md`).
 
 Errors: none besides `500` (see `README.md`). There is no 400, 401, 403, 404 or 409 for this endpoint.
 
@@ -102,3 +104,4 @@ Content-Type: application/json
 ## Changes
 
 - 2026-12-02: first version, written before any front-end code calls these endpoints.
+- 2026-12-22: said when the make-up extra can be bought, so that a package that includes make-up is never charged for it twice (the answer itself does not change). Setup: none; the file runs on a fresh seed.

@@ -1,6 +1,8 @@
 # Payments
 
-Steps G7 (pay the 30% deposit through the test gateway: success gives `Đã đặt lịch`, failure leaves `Chờ cọc 30%` with a message) and G9 (pay the remaining 70%).
+Steps G7 (pay the 30% deposit through the test gateway: success gives `Đã đặt lịch`, failure leaves `Chờ cọc 30%` with a message) and G9 (pay the remaining 70% after the shoot and the choice of photos).
+
+The rules in this file are those of `README.md`, section 7. The gateway steps and the examples below still show the PA#3 test gateway, where the browser itself says `success` or `failed`. That is not a confirmed payment, and none of those examples is evidence that a real payment works. They are to be replaced by the real gateway's signed result.
 
 ## How a payment runs
 
@@ -27,7 +29,7 @@ The front end takes the same steps a real gateway needs, so PA#4 only swaps the 
 | deposit, success | `Thành công` | `Thanh toán cọc thành công. Studio đã giữ lịch cho bạn.` |
 | remainder, success | `Thành công` | `Thanh toán phần còn lại thành công.` |
 | either kind, failed | `Thất bại` | `Thanh toán chưa thành công, bạn có thể thử lại.` |
-| deposit, success, but the agreed time was taken meanwhile | `Thất bại` | `Giờ đã chốt không còn trống, vui lòng liên hệ studio để chọn giờ khác.` |
+| deposit, success, but the agreed time was taken meanwhile | `Thành công`: the money was received, but it is not applied to the booking (see below) | `Giờ đã chốt không còn trống, vui lòng liên hệ studio để chọn giờ khác.` |
 
 Only `GET /api/payments/:id` and `POST /api/payments/:id/complete` include a short `booking` with its `id`, `status` and `paymentStatus` after the request.
 
@@ -36,8 +38,10 @@ Only `GET /api/payments/:id` and `POST /api/payments/:id/complete` include a sho
 | Payment | Booking before | Booking after | Also |
 |---|---|---|---|
 | deposit, success | `Chờ cọc 30%`, `Chưa thanh toán` | `Đã đặt lịch`, `Đã cọc 30%` | The slot is held: one job per milestone (`07-jobs.md`), so the people and the room are busy from now on, and one reminder (`09-reminders.md`). |
-| remainder, success | `Đã đặt lịch`, `Đã cọc 30%` | `Đã đặt lịch`, `Đã thanh toán đủ` | The Admin can now add the final link. |
-| failed | unchanged | unchanged | The customer can start a new payment if the booking still allows it. |
+| remainder, success, with the shoot done and a choice of photos saved | `Đã đặt lịch`, `Đã cọc 30%` | `Đã đặt lịch`, `Đã thanh toán đủ` | The Admin can now add the final link. |
+| success that cannot be applied: the time was taken, the shoot or the choice is no longer there, or the booking is `Đã hủy` | unchanged | unchanged | The receipt is kept and waits for the studio's review. No job and no reminder are made. No further payment of the booking starts until the review is done; a refund is made outside the app. |
+| failed or cancelled at the gateway, as a verified result | unchanged | unchanged | The customer can start a new payment if the booking still allows it. |
+| no result yet, or a result that is forged or changed | unchanged | unchanged | The payment stays `Chờ thanh toán`. A refused result is not a failed payment. |
 
 For GS-1024 the deposit creates the jobs `GS-1024-makeup` (Mai, 24/10/2026 13:00–14:00, Khu makeup) and `GS-1024-shoot` (Tuấn, 14:00–16:00, Phòng B), both `Chưa bắt đầu`, and the reminder `GS-1024-R1`, `Chờ gửi`, sent at 2026-10-23T13:00:00+07:00 (24 hours before the make-up).
 
@@ -56,8 +60,9 @@ Body:
 | `kind` | string | yes | `deposit` or `remainder`. |
 
 - `deposit`: the booking must be `Chờ cọc 30%` and `Chưa thanh toán`. A `Chờ cọc 30%` booking holds nothing, so the clash check (`04-schedule.md`) runs again for its milestones.
-- `remainder`: the booking must be `Đã đặt lịch` and `Đã cọc 30%`.
-- A payment of the booking still `Chờ thanh toán` (the customer left the test gateway without an answer) ends as `Thất bại`, with the failed message, when a new one starts. So at most one payment of a booking is waiting.
+- `remainder`: the booking must be `Đã đặt lịch` and `Đã cọc 30%`, its shoot job (`07-jobs.md`) must be `Đã xong`, and the customer must have saved a choice of at least one photo (`08-photos.md`). The same conditions are checked again when the payment is confirmed, because the job can be corrected and the choice cleared in between.
+- Each installment has at most one unfinished attempt. While it is still valid at the gateway, starting the payment again gives the same attempt back. Once it is no longer valid and no verified result has come, its outcome is unknown: it stays `Chờ thanh toán`, and a new attempt is refused until a verified result or the studio settles it. Time passing alone never makes it `Thất bại`.
+- Two requests at the same moment never make two attempts.
 
 Success: `201 Created`.
 
@@ -74,7 +79,7 @@ Errors:
 | 401 | `UNAUTHORIZED` | No token, or an unknown token. | `Bạn cần đăng nhập để tiếp tục.` |
 | 403 | `FORBIDDEN` | Admin, staff or Superadmin. | `Tài khoản của bạn không có quyền thực hiện thao tác này.` |
 | 404 | `NOT_FOUND` | No booking with this id, or another customer's booking. | `Không tìm thấy booking <id>.` |
-| 409 | `INVALID_STATE` | The booking is `Đã hủy`; a deposit that is paid already; a remainder before the deposit or after the full payment. | `Booking <id> đã hủy.`, `Booking <id> đã thanh toán cọc.`, `Cần thanh toán cọc 30% trước khi thanh toán phần còn lại.` or `Booking <id> đã thanh toán đủ.` |
+| 409 | `INVALID_STATE` | In this order: the booking is `Đã hủy`; the installment is paid already; a remainder before the deposit; a payment of the booking waits for the studio's review or its outcome is unknown; a remainder before the shoot is done; a remainder without a saved choice of photos. | `Booking <id> đã hủy.`; `Booking <id> đã thanh toán cọc.` or `Booking <id> đã thanh toán đủ.`; `Cần thanh toán cọc 30% trước khi thanh toán phần còn lại.`; `Booking <id> có khoản thanh toán đang chờ studio đối soát.`; `Cần hoàn thành buổi chụp trước khi thanh toán phần còn lại.`; `Cần chọn ảnh trước khi thanh toán phần còn lại.` |
 | 409 | `SCHEDULE_CLASH` | A deposit, and the agreed time is no longer free. | `Giờ đã chốt không còn trống, vui lòng liên hệ studio để chọn giờ khác.` |
 
 #### Example: Linh starts the 30% deposit of GS-1024 (G7)
@@ -264,7 +269,7 @@ Content-Type: application/json
 
 ### POST /api/payments/:id/complete
 
-The test gateway's answer. Who may call: the payment's customer, from the test gateway route. In PA#4 the real gateway's notification takes its place.
+The PA#3 test gateway's answer. Who may call: the payment's customer, from the test gateway route. The `result` is an unsigned word from the browser, so a server that takes real payments must not accept it as a confirmation. An endpoint that checks the gateway's signed result is to take its place.
 
 Path parameters: `id`, the payment id. No query parameters.
 
@@ -274,7 +279,7 @@ Body:
 |---|---|---|---|
 | `result` | string | yes | `success` or `failed`. |
 
-The payment must be `Chờ thanh toán`. Cancelling a booking ends any payment of that booking still in `Chờ thanh toán` as `Thất bại` with the message `Thanh toán chưa thành công, bạn có thể thử lại.` Any later completion request for that payment gets the `409 INVALID_STATE` below. What each result changes is in "What a finished payment changes" above. A successful deposit runs the clash check once more; if the agreed time was taken meanwhile, the payment ends as `Thất bại` with its own message and the booking does not change.
+The payment must be `Chờ thanh toán`. Cancelling a booking does not change its payments: one still in `Chờ thanh toán` keeps that status and its reference, because the customer may already have paid at the gateway. A verified failure that comes later makes it `Thất bại`. A verified success that comes later is kept as a receipt for the studio's review, and the booking stays `Đã hủy`. What each result changes is in "What a finished payment changes" above. A successful deposit runs the clash check once more; if the agreed time was taken meanwhile, the booking does not change, the payment carries its own message, and the receipt is kept for the studio's review. A successful remainder checks the shoot job and the choice of photos once more in the same way.
 
 Success: `200 OK`.
 
@@ -292,7 +297,7 @@ Errors:
 | 401 | `UNAUTHORIZED` | No token, or an unknown token. | `Bạn cần đăng nhập để tiếp tục.` |
 | 403 | `FORBIDDEN` | Admin, staff or Superadmin. | `Tài khoản của bạn không có quyền thực hiện thao tác này.` |
 | 404 | `NOT_FOUND` | No payment with this id, or another customer's payment. | `Không tìm thấy giao dịch <id>.` |
-| 409 | `INVALID_STATE` | The payment is already `Thành công` or `Thất bại`, including a payment ended when its booking was cancelled. | `Giao dịch này đã kết thúc.` |
+| 409 | `INVALID_STATE` | The payment is already `Thành công` or `Thất bại`. | `Giao dịch này đã kết thúc.` |
 
 #### Example: the test gateway answers failed (G7)
 
@@ -556,3 +561,4 @@ Content-Type: application/json
 ## Changes
 
 - 2026-12-02: first version, written before any front-end code calls these endpoints.
+- 2026-12-22: changed the shared payment rules only: the remainder needs a finished shoot and a saved choice of photos, when it starts and when it is confirmed, because the studio collects it after both; cancelling a booking, starting again or time passing no longer turns an unknown payment into a failed one, and money that arrives too late is kept for review, so that nobody is charged twice or loses a receipt. Setup: the examples have not been changed and do not work alone yet. They need GS-1024 from `05-bookings.md` and the PA#3 test gateway, and those that start or complete the remainder of GS-1024 straight after the deposit do not follow the new rule. The gateway's own change of this file replaces them and gives it its own setup.

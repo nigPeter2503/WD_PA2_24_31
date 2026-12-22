@@ -95,11 +95,11 @@ Body:
 
 | Field | Type | Required | Limits |
 |---|---|---|---|
-| `name` | string | yes | 1–100 characters, spaces at the ends removed. |
-| `email` | string | yes | An e-mail address (`name@domain`), at most 254 characters, not used by any account. Upper and lower case are the same. |
-| `password` | string | yes | 8–64 characters. |
+| `name` | string | yes | 1–100 characters after spaces at the ends are removed. |
+| `email` | string | yes | An e-mail address (`name@domain`), at most 254 characters after spaces at the ends are removed, not used by any account. Upper and lower case are the same. |
+| `password` | string | yes | 8–64 characters, spaces included; it is never trimmed. |
 
-Success: `201 Created` with the new Admin. The account can sign in at once (`01-auth.md`) with the role `admin`.
+Success: `201 Created` with the new Admin. The account can sign in at once (`01-auth.md`). Its role is always `admin`: a `role` in the body is ignored.
 
 Errors:
 
@@ -140,7 +140,7 @@ Content-Type: application/json
 HTTP/1.1 200 OK
 Content-Type: application/json
 
-{"token": "token-u-phuong", "user": {"id": "u-phuong", "name": "Phương", "role": "admin"}}
+{"token": "…", "user": {"id": "u-phuong", "name": "Phương", "role": "admin"}}
 ```
 
 #### Example: 409, the e-mail belongs to another account
@@ -274,7 +274,7 @@ Replace the settings. Who may call: the Superadmin.
 
 Path and query parameters: none.
 
-Body: all three fields.
+Body: all three fields. `closeTime` is compared with `openTime` only when both are valid times.
 
 | Field | Type | Required | Limits |
 |---|---|---|---|
@@ -367,3 +367,4 @@ Content-Type: application/json
 
 - 2026-12-02: first version, written before any front-end code calls these endpoints.
 - 2026-12-02: specified lower case for the e-mail part of new Admin ids, so the id format is clear for mixed-case e-mail addresses (no behaviour change; the mock already worked this way).
+- 2026-12-22: the sign-in example shows the signed token as `…`; said that a sent `role` is ignored and where the length limits count spaces, so that the server and the form agree. Setup: none; the file runs on a fresh seed and creates the Admin Phương before Phương signs in.

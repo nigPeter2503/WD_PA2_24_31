@@ -15,10 +15,12 @@ A schedule is asked for with a date, a time, a package, the people and the room.
 
 Linh's request for 09:00 with Gói Tốt nghiệp Premium gives make-up 08:00–09:00 with Mai and the shoot 09:00–11:00 with Tuấn in Phòng B.
 
+A day has no times before 00:00 or after 24:00. When a milestone would start on the day before or end on the day after, `from` and `to` show the clock time there: a shoot at 00:00 has its make-up at 23:00–00:00, and a 120-minute shoot at 23:00 ends at 01:00. Such a milestone is always outside the opening hours, so it always clashes and is never stored. No answer shows a time such as `-01:00`, `24:00` or `25:00`.
+
 ### Busy times
 
 - A staff member is busy during each of their jobs (`07-jobs.md`); a room is busy during each job held in it.
-- Jobs exist for bookings in `Đã đặt lịch` or `Hoàn thành`, and for the seed jobs that have no booking. A booking in `Chờ cọc 30%` or `Đã hủy` holds nothing: the slot is held only when the deposit succeeds.
+- Jobs exist for bookings in `Đã đặt lịch` or `Hoàn thành`, and for the seed jobs that have no booking. A booking in `Chờ cọc 30%` or `Đã hủy` holds nothing: the slot is held only when the deposit succeeds. Moving or cancelling a booking frees its old time at once.
 - When the time of an existing booking is checked again (a change of time, a deposit), that booking's own jobs do not count.
 - Every day has the break `Nghỉ trưa` 12:00–13:00, and only the opening hours from the settings (08:00–20:00 in the seed) can be used.
 
@@ -47,7 +49,7 @@ Path parameters: none. Query parameters:
 
 | Parameter | Required | Limits |
 |---|---|---|
-| `date` | yes | `YYYY-MM-DD`, a real calendar date. The day to show. |
+| `date` | yes | `YYYY-MM-DD`, a real calendar date, given once. The day to show. |
 
 Success: `200 OK`.
 
@@ -187,6 +189,8 @@ Errors:
 | 401 | `UNAUTHORIZED` | No token, or an unknown token. | `Bạn cần đăng nhập để tiếp tục.` |
 | 403 | `FORBIDDEN` | Customer, staff or Superadmin. | `Tài khoản của bạn không có quyền thực hiện thao tác này.` |
 
+When `packageId` is itself invalid, whether make-up is needed is not known, so a missing `makeupArtistId` is not reported.
+
 There is no 404 or 409: a clash is a normal answer of the check.
 
 #### Example: Linh's 09:00 clashes because Mai is busy 08:00–12:00 (G5)
@@ -246,6 +250,102 @@ Content-Type: application/json
 }
 ```
 
+#### Example: Tuấn and Phòng A are both busy with a booking that is Đã đặt lịch
+
+GS-1022 has its deposit, so it holds Tuấn and Phòng A 16:30–17:30.
+
+```http
+POST /api/schedule/check
+Authorization: Bearer {{token:thao}}
+Content-Type: application/json
+
+{"date": "2026-10-24", "time": "17:00", "packageId": "pk-portrait-cv-basic", "photographerId": "u-tuan", "roomId": "room-a"}
+```
+
+```http
+HTTP/1.1 200 OK
+Content-Type: application/json
+
+{
+  "date": "2026-10-24",
+  "time": "17:00",
+  "clash": true,
+  "milestones": [
+    {"kind": "shoot", "from": "17:00", "to": "18:00", "staffId": "u-tuan", "staffName": "Tuấn", "roomId": "room-a", "place": "Phòng A"}
+  ],
+  "reasons": [
+    "Tuấn bận 16:30–17:30, trùng giờ chụp 17:00–18:00.",
+    "Phòng A bận 16:30–17:30, trùng giờ chụp 17:00–18:00."
+  ],
+  "suggestions": [
+    {"time": "08:00", "text": "Chụp 08:00–09:00 với Tuấn tại Phòng A."},
+    {"time": "13:00", "text": "Chụp 13:00–14:00 với Tuấn tại Phòng A."},
+    {"time": "18:00", "text": "Chụp 18:00–19:00 với Tuấn tại Phòng A."}
+  ]
+}
+```
+
+#### Example: a booking in Chờ cọc 30% makes nobody busy
+
+GS-1023 is planned for this time with Hà in Phòng A, but its deposit is not paid.
+
+```http
+POST /api/schedule/check
+Authorization: Bearer {{token:thao}}
+Content-Type: application/json
+
+{"date": "2026-10-31", "time": "08:00", "packageId": "pk-graduation-group", "photographerId": "u-ha", "roomId": "room-a"}
+```
+
+```http
+HTTP/1.1 200 OK
+Content-Type: application/json
+
+{
+  "date": "2026-10-31",
+  "time": "08:00",
+  "clash": false,
+  "milestones": [
+    {"kind": "shoot", "from": "08:00", "to": "11:00", "staffId": "u-ha", "staffName": "Hà", "roomId": "room-a", "place": "Phòng A"}
+  ],
+  "reasons": [],
+  "suggestions": []
+}
+```
+
+#### Example: a shoot at midnight is outside the opening hours
+
+```http
+POST /api/schedule/check
+Authorization: Bearer {{token:thao}}
+Content-Type: application/json
+
+{"date": "2026-10-24", "time": "00:00", "packageId": "pk-graduation-premium", "makeupArtistId": "u-mai", "photographerId": "u-tuan", "roomId": "room-b"}
+```
+
+```http
+HTTP/1.1 200 OK
+Content-Type: application/json
+
+{
+  "date": "2026-10-24",
+  "time": "00:00",
+  "clash": true,
+  "milestones": [
+    {"kind": "makeup", "from": "23:00", "to": "00:00", "staffId": "u-mai", "staffName": "Mai", "roomId": null, "place": "Khu makeup"},
+    {"kind": "shoot", "from": "00:00", "to": "02:00", "staffId": "u-tuan", "staffName": "Tuấn", "roomId": "room-b", "place": "Phòng B"}
+  ],
+  "reasons": [
+    "Makeup 23:00–00:00 nằm ngoài giờ mở cửa 08:00–20:00.",
+    "Chụp 00:00–02:00 nằm ngoài giờ mở cửa 08:00–20:00."
+  ],
+  "suggestions": [
+    {"time": "14:00", "text": "Makeup 13:00–14:00 với Mai, chụp 14:00–16:00 với Tuấn tại Phòng B."},
+    {"time": "18:00", "text": "Makeup 17:00–18:00 với Mai, chụp 18:00–20:00 với Tuấn tại Phòng B."}
+  ]
+}
+```
+
 #### Example: 400, a time not on the half hour and no make-up artist
 
 ```http
@@ -300,3 +400,4 @@ Content-Type: application/json
 
 - 2026-12-02: first version, written before any front-end code calls these endpoints.
 - 2026-12-02: clarified where busy lists appear, so the resource calendar reads each person's and room's own list (no behaviour change; the mock already worked this way).
+- 2026-12-22: said how times around midnight are shown, because the first version allowed answers such as `-00:30`; added the examples of a booked person and room, a booking that waits for its deposit, and midnight, to show what blocks a time and what does not. Setup: none; the file runs on a fresh seed.

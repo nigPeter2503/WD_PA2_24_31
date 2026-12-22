@@ -1,15 +1,17 @@
-# GradStudio API contract (PA#3)
+# GradStudio API contract
 
-This folder is the contract between the React front end in `client/` and the mock in `mock/server.mjs`. In PA#4 the Express server answers the same examples. The front end calls only the endpoints in the table below.
+This folder is the contract between the React front end in `client/` and the Express server of PA#4. The front end calls only the endpoints in the table below. The PA#3 mock in `mock/` is kept as history: it answers the first version of this contract and does not follow the later changes.
 
-Files, in the order the examples run: this README (no examples), then `01-auth.md`, `02-catalog.md`, `03-conversations.md`, `04-schedule.md`, `05-bookings.md`, `06-payments.md`, `07-jobs.md`, `08-photos.md`, `09-reminders.md`, `10-admin.md`.
+Files, in the order the checker reads them: this README (no examples), then `01-auth.md`, `02-catalog.md`, `03-conversations.md`, `04-schedule.md`, `05-bookings.md`, `06-payments.md`, `07-jobs.md`, `08-photos.md`, `09-reminders.md`, `10-admin.md`.
 
 ## 1. Base path and who is calling
 
 - Every endpoint starts with the base path `/api`. The front end calls relative paths (`/api/bookings`, never `http://localhost:3001/...`).
 - A request says who is calling with the header `Authorization: Bearer <token>`.
-- The token comes from the sign-in answer (`01-auth.md`). In PA#3 it has the form `token-<user id>`, for example `token-u-linh`. It stays valid after the mock restarts.
-- Two endpoints need no token: `POST /api/auth/login` and `GET /api/catalog`. Every other endpoint answers 401 when the header is missing or the token names no user.
+- The token comes from the sign-in answer (`01-auth.md`). It is a JSON Web Token signed by the server with `JWT_SECRET` and the algorithm `HS256`. It names the user (`sub`) and the user's `role`, and expires eight hours after sign-in (`exp`), measured on the real clock and never on `APP_NOW`.
+- On every request the server verifies the signature, accepts `HS256` only, and checks the expiry. The user and the role come from the verified token, never from a body, a query or an unverified token.
+- Two endpoints need no token: `POST /api/auth/login` and `GET /api/catalog`. Every other endpoint answers `401 UNAUTHORIZED` when the header is missing or the token is refused. A token is refused when it is malformed, expired, edited, unsigned (`alg` `none`), signed with another secret or another algorithm, or names no user. Where a file says "an unknown token", it means any of these.
+- The examples write `Authorization: Bearer {{token:<name>}}`. The checker replaces it with the token of that demo account: it signs in through the first sign-in example of the contract (Linh's, in `01-auth.md`), also when it sends the examples of one file only, and uses the token again wherever the name appears. The names are in the Demo accounts tables of `FRONTEND.md` and `BACKEND.md`; when both list a name, `FRONTEND.md` is used.
 - There is no `/api/auth/me` and no logout endpoint. The front end keeps the user and the token from the sign-in answer; signing out only forgets them on the client.
 
 ## 2. Conventions
@@ -26,8 +28,9 @@ Files, in the order the examples run: this README (no examples), then `01-auth.m
 | Code values | English lowercase words for values the front end turns into its own labels: `role`, `kind`, `skill`, `answer`, `result`. | `deposit` |
 | Empty lists | A list with nothing in it is `[]`, never `null` and never left out. | |
 | Absent values | A value that does not exist yet is `null` (for example `finalLink` before the Admin adds it). | |
-| Extra request fields | A field the contract does not list is ignored. | |
+| Extra request fields | A field the contract does not list is ignored and never stored, for example a `price`, an `amount` or a `role` sent by the client. | |
 | Past dates | The API never refuses, filters or hides a date because it is before today. The story's shoot date, 24/10/2026, is already past. | |
+| Today | Business dates and due reminders read the story's time from `APP_NOW`, `2026-10-23T17:00:00+07:00`. Token lifetimes and the payment gateway's times use the real clock. | |
 
 Status values, exactly:
 
@@ -74,14 +77,14 @@ Every error, from every endpoint, has this shape:
 
 - `code`: an `UPPER_SNAKE_CASE` word for the front end.
 - `message`: a Vietnamese sentence the front end may show as it is.
-- `fields`: only on 400 answers. One Vietnamese message per invalid request field, keyed by the field's name, all invalid fields at once.
+- `fields`: only on 400 answers. One Vietnamese message per invalid request field, keyed by the field's name, all invalid fields at once. A body that cannot be read as a JSON object has the one key `body` (see Validation below).
 
 | Status | `code` | When |
 |---|---|---|
 | 200 OK | | A read, or a change to something that exists, succeeded. |
 | 201 Created | | Something new was made: a message, a proposal, a booking, a payment, preview photos, an Admin account. |
 | 400 Bad Request | `VALIDATION_ERROR` | The body or the query breaks a limit of the endpoint. |
-| 401 Unauthorized | `UNAUTHORIZED` | No `Authorization` header, or a token that names no user. |
+| 401 Unauthorized | `UNAUTHORIZED` | No `Authorization` header, or a token the server refuses (section 1). |
 | 401 Unauthorized | `INVALID_CREDENTIALS` | Sign-in with an e-mail and password that match no account. |
 | 403 Forbidden | `FORBIDDEN` | The caller's role may not call this endpoint at all. |
 | 404 Not Found | `NOT_FOUND` | The id in the path does not exist, or belongs to a record the caller may not see. |
@@ -89,7 +92,7 @@ Every error, from every endpoint, has this shape:
 | 409 Conflict | `NOT_AGREED` | A booking is created before the customer agreed to a proposed time. |
 | 409 Conflict | `ALREADY_EXISTS` | The thing to create exists already (a booking for that conversation, an account with that e-mail). |
 | 409 Conflict | `INVALID_STATE` | The request is valid, but the current status does not allow it. |
-| 500 Internal Server Error | `SERVER_ERROR` | Something failed on the server. The mock answers it to every request except sign-in when started with `MOCK_MODE=error`. |
+| 500 Internal Server Error | `SERVER_ERROR` | Something failed on the server. The answer never shows a stack trace. Bad input never causes it. |
 
 Fixed messages, the same on every endpoint:
 
@@ -102,16 +105,34 @@ Fixed messages, the same on every endpoint:
 
 `NOT_FOUND`, `SCHEDULE_CLASH`, `NOT_AGREED`, `ALREADY_EXISTS` and `INVALID_STATE` messages name the record or the reason; each resource file gives them.
 
-The checks run in this order, and the first one that fails decides the answer: 401, then 403, then 404, then 400, then 409. A customer or a staff member who asks for a record that is not theirs (another customer's booking, a job of another staff member) gets 404, as if it did not exist.
+The checks run in this order, and the first one that fails decides the answer: 401, then 403, then 404, then 400, then 409. An endpoint skips the checks that do not apply to it. A role that may not call the endpoint at all gets 403. A customer or a staff member whose role may call it, but who asks for a record that is not theirs (another customer's booking, a job of another staff member), gets 404 with the same message as an id that does not exist. A refused request changes nothing.
+
+### Validation
+
+These rules hold for every endpoint with a JSON body or a query.
+
+| Topic | Rule |
+|---|---|
+| Broken body | A body that is not valid JSON, or is JSON but not an object, answers 400 with `fields.body`: `Nội dung gửi lên phải là một đối tượng JSON hợp lệ.` The order above still holds: without a token the same request answers 401. An empty body counts as `{}`. |
+| Required fields | A required field that is left out, `null` or blank gets its message. |
+| Optional fields | An optional field may be left out; `null` counts as left out. When it is present, its type and limits are checked. |
+| Wrong type | A value of another JSON type (a number in `text`, a string in `groupSize`) is invalid and is never converted. It gets the message the endpoint gives for the field's format or choices; when the table has only an "empty" or a length message, it gets `Giá trị không đúng kiểu dữ liệu.` |
+| All errors at once | Every invalid field is in `fields`, with one message each. When a field breaks several limits, the message is the first that applies: missing, wrong type, then the limits in the order the endpoint lists them. A field whose rule depends on another field that is itself invalid is checked only as far as it can be. |
+| Text length | Counted in Unicode code points, so an emoji written as one code point counts as one. Optional notes (`text` of a request, a proposal or an answer, and `note`) are counted as sent, before spaces at the ends are removed. A limit that says "after trimming" is counted after. Text is stored without spaces at the ends; an optional note with nothing left is stored as `null`. |
+| Characters | A text containing the character U+0000 is invalid and gets the wrong-type message. |
+| Dates | Exactly `YYYY-MM-DD`: a four-digit year from 0001, two-digit month and day, and a day that exists in the calendar. The year is read as written: `0096` is the year 96, not 1996. |
+| Times | Exactly `HH:MM` from `00:00` to `23:30`, minutes `00` or `30`. `24:00` is invalid. What happens around midnight is in `04-schedule.md`. |
+| Path ids | Any id that names no record the caller may see answers 404, whatever its form. |
+| Query values | A query parameter that appears twice is invalid. |
 
 ## 4. Roles and endpoints
 
 | Role | Demo account | What the role does |
 |---|---|---|
 | Visitor | none (no token) | Reads the catalogue, signs in. |
-| `customer` | `linh` | Own conversation, booking requests, answers to proposals, own bookings, payments, gallery, Nhận ảnh, reminders. |
+| `customer` | `linh`, `customer2` | Own conversation, booking requests, answers to proposals, own bookings, payments, gallery, Nhận ảnh, reminders. |
 | `admin` | `thao` | All conversations, replies and proposals, the resource calendar and clash check, bookings (create, change, cancel, final link). |
-| `staff` | `mai`, `tuan` | Own jobs, job status, preview photos for bookings they work on. |
+| `staff` | `mai`, `tuan`, `staff3` | Own jobs, job status, preview photos for bookings they work on. |
 | `superadmin` | `superadmin` | Admin accounts and system settings. |
 
 "own" below means the record belongs to the signed-in customer. "assigned" means the staff member has a job in that booking.
@@ -149,7 +170,7 @@ The checks run in this order, and the first one that fails decides the answer: 4
 
 ## 5. Seed data the examples rely on
 
-The mock starts from this data on every start (`mock/data/`), and the examples assume it. It tells the brief's story: on a fresh mock Linh has asked her question and nothing else has happened yet.
+The seed loads exactly this data, on an empty database and again on a seeded one, and the examples assume it. It tells the brief's story at `APP_NOW` `2026-10-23T17:00:00+07:00`: in `c-linh` Linh has asked her question, and nobody has answered yet. The other records exist so that each file and each check finds the state it needs.
 
 ### Users
 
@@ -160,20 +181,20 @@ The mock starts from this data on every start (`mock/data/`), and the examples a
 | `u-quynh` | Quỳnh | `admin` | `quynh@gradstudio.test` | none (second row of the admin list) |
 | `u-mai` | Mai | `staff`, skill `makeup` | `mai@gradstudio.test` | `mai` |
 | `u-tuan` | Tuấn | `staff`, skill `photographer` | `tuan@gradstudio.test` | `tuan` |
+| `u-ha` | Hà | `staff`, skill `photographer` | `ha@gradstudio.test` | `staff3` |
+| `u-khanh` | Khánh | `customer` | `khanh@gradstudio.test` | `customer2` |
 | `u-superadmin` | Quản trị hệ thống | `superadmin` | `superadmin@gradstudio.test` | `superadmin` |
 
-Passwords for the demo sign-ins are in the Demo accounts table of `FRONTEND.md`.
+Passwords for the demo sign-ins are in the Demo accounts tables: `linh`, `thao`, `mai`, `tuan` and `superadmin` in `FRONTEND.md`, and all seven in `BACKEND.md`. Hà never works on GS-1024, so `staff3` is the staff member not assigned to it.
 
 Seed people without a password cannot sign in. An Admin account created with `POST /api/admins` signs in with its e-mail and password. People the data needs who have no demo account are listed below.
 
 | Id | Name | Role | Why they are in the data |
 |---|---|---|---|
-| `u-ha` | Hà | `staff`, skill `photographer` | Photographer with two jobs in Phòng A on 24/10/2026 |
 | `u-minh-chau` | Nguyễn Hoàng Minh Châu | `customer` | Conversation `c-minh-chau` (the long name) |
 | `u-quoc-bao` | Phạm Quốc Bảo | `customer` | Conversation `c-quoc-bao` |
 | `u-gia-han` | Trần Gia Hân | `customer` | Conversation `c-gia-han` and booking GS-1021 |
 | `u-duc-anh` | Võ Đức Anh | `customer` | Conversation `c-duc-anh` |
-| `u-khanh` | Khánh | `customer` | Booking GS-1022 |
 | `u-gia-huy` | Hoàng Gia Huy | `customer` | Booking GS-1023 |
 
 Rooms: `room-a` (Phòng A) and `room-b` (Phòng B).
@@ -202,9 +223,12 @@ Sorted as the Admin's list shows them (newest message first).
 |---|---|---|---|---|---|
 | `c-linh` | `u-linh` Linh | Tốt nghiệp cá nhân | Chưa trả lời | none | none |
 | `c-minh-chau` | `u-minh-chau` Nguyễn Hoàng Minh Châu | Chân dung cá nhân | Đang tư vấn | none | none |
+| `c-khanh` | `u-khanh` Khánh | Tốt nghiệp cá nhân | Chưa trả lời | none | none |
 | `c-quoc-bao` | `u-quoc-bao` Phạm Quốc Bảo | Ảnh hồ sơ | Chưa trả lời | none | none |
 | `c-gia-han` | `u-gia-han` Trần Gia Hân | Chân dung đôi | Hoàn thành | GS-1021 | `c-gia-han-p1` |
 | `c-duc-anh` | `u-duc-anh` Võ Đức Anh | Gia đình | Đang tư vấn | none | none |
+
+`c-khanh` is a new question and has nothing to do with GS-1020 or GS-1022, which Khánh booked at the studio. `03-conversations.md` changes only `c-khanh`, so `c-linh` stays as the seed has it until `05-bookings.md`.
 
 Messages:
 
@@ -213,6 +237,7 @@ Messages:
 | `c-linh-m1` | `text` | Linh | 2026-10-20T17:20:00+07:00 | Gói tốt nghiệp có makeup còn lịch 24/10 lúc 09:00 không? |
 | `c-minh-chau-m1` | `text` | Nguyễn Hoàng Minh Châu | 2026-10-20T15:40:00+07:00 | Studio có chụp chân dung cá nhân phong cách tối giản không ạ? |
 | `c-minh-chau-m2` | `proposal` (`c-minh-chau-p1`) | Thảo | 2026-10-20T16:10:00+07:00 | Chào Minh Châu, studio đề xuất chụp 15:00–16:00 ngày 31/10/2026 với Tuấn tại Phòng B, gói Chân dung/CV Cơ bản. |
+| `c-khanh-m1` | `text` | Khánh | 2026-10-20T14:05:00+07:00 | Mình muốn chụp thêm một bộ ảnh tốt nghiệp cá nhân, studio tư vấn giúp mình nhé. |
 | `c-quoc-bao-m1` | `text` | Phạm Quốc Bảo | 2026-10-20T08:45:00+07:00 | Mình cần ảnh hồ sơ xin việc trong tuần này, studio còn lịch buổi tối không? |
 | `c-gia-han-m1` | `text` | Trần Gia Hân | 2026-10-02T19:00:00+07:00 | Mình muốn chụp ảnh đôi với bạn thân, mặc áo dài được không ạ? |
 | `c-gia-han-m2` | `proposal` (`c-gia-han-p1`) | Thảo | 2026-10-02T19:20:00+07:00 | Studio đề xuất chụp 09:00–10:30 ngày 10/10/2026 với Tuấn tại Phòng B, có thuê áo dài. |
@@ -230,13 +255,27 @@ Proposals:
 
 ### Bookings
 
-GS-1024 does not exist on a fresh mock: Thảo creates it in G6 (`05-bookings.md`). The three seed bookings belong to other customers, one in each status.
+GS-1024 is not in the seed. The number is reserved for the first booking created: Thảo creates it for Linh in G6 (`05-bookings.md`). GS-1018 and GS-1019 are other bookings of Linh, and have nothing to do with `c-linh`.
 
 | Id | Customer | Conversation | Package, extras | Date, milestones | Price, deposit, remainder | Status | Payment status | Final link | Note |
 |---|---|---|---|---|---|---|---|---|---|
+| GS-1018 | `u-linh` | none (booked at the studio) | `pk-portrait-cv-basic`, none | 2026-10-30, shoot 10:00–11:00, Tuấn, Phòng B | 690000, 207000, 483000 | Chờ cọc 30% | Chưa thanh toán | none | Ảnh thẻ và ảnh CV nền xanh nhạt. |
+| GS-1019 | `u-linh` | none (booked at the studio) | `pk-graduation-premium`, none | 2026-10-23, make-up 13:00–14:00, Mai, Khu makeup; shoot 14:00–16:00, Tuấn, Phòng B | 1800000, 540000, 1260000 | Đã đặt lịch | Đã cọc 30% | none | Chụp cùng áo cử nhân của khoa. |
+| GS-1020 | `u-khanh` | none (booked at the studio) | `pk-portrait-cv-basic`, none | 2026-10-17, shoot 10:00–11:00, Hà, Phòng A | 690000, 207000, 483000 | Đã đặt lịch | Đã thanh toán đủ | none | Ảnh hồ sơ nền xám, áo vest. |
 | GS-1021 | `u-gia-han` | `c-gia-han` | `pk-portrait-couple`, `ex-ao-dai` | 2026-10-10, shoot 09:00–10:30, Tuấn, Phòng B | 1490000, 447000, 1043000 | Hoàn thành | Đã thanh toán đủ | `https://files.gradstudio.test/GS-1021` | Hai bạn mặc áo dài đôi màu xanh. |
 | GS-1022 | `u-khanh` | none (booked at the studio) | `pk-portrait-cv-basic`, none | 2026-10-24, shoot 16:30–17:30, Tuấn, Phòng A | 690000, 207000, 483000 | Đã đặt lịch | Đã cọc 30% | none | Ảnh CV nền trắng, áo sơ mi. |
 | GS-1023 | `u-gia-huy` | none (booked at the studio) | `pk-graduation-group`, `ex-gown` | 2026-10-31, shoot 08:00–11:00, Hà, Phòng A | 3350000, 1005000, 2345000 | Chờ cọc 30% | Chưa thanh toán | none | Nhóm 5 bạn, cần thêm 1 áo cử nhân. |
+
+What each booking is ready for:
+
+| Id | State it gives | Still missing |
+|---|---|---|
+| GS-1018 | Can start its deposit: unpaid, and its time is free. | Everything after the deposit. |
+| GS-1019 | Shoot done and 31 previews to choose from, one more than its limit of 30. | A saved choice of photos, so its remainder is refused until Linh saves one. |
+| GS-1020 | Shoot done, photos chosen, fully paid. | The final link, then Nhận ảnh. |
+| GS-1021 | Finished. | Nothing; only its link can be replaced. |
+| GS-1022 | Deposit paid, slot held, shoot not done. | The shoot, previews and a choice before the remainder. |
+| GS-1023 | Unpaid, so it holds nothing: Hà and Phòng A are free at its time. | Its customer has no sign-in, so only the Admin changes it. |
 
 ### Jobs and the 24/10/2026 schedule
 
@@ -245,6 +284,9 @@ A job is one milestone of work for one staff member. The resource calendar and t
 | Id | Staff | Booking | Kind | Title | Date | Time | Place | Status |
 |---|---|---|---|---|---|---|---|---|
 | `GS-1021-shoot` | Tuấn | GS-1021 | `shoot` | Chân dung đôi · Trần Gia Hân | 2026-10-10 | 09:00–10:30 | Phòng B | Đã xong |
+| `GS-1020-shoot` | Hà | GS-1020 | `shoot` | Chân dung/CV · Khánh | 2026-10-17 | 10:00–11:00 | Phòng A | Đã xong |
+| `GS-1019-makeup` | Mai | GS-1019 | `makeup` | Tốt nghiệp cá nhân · Linh | 2026-10-23 | 13:00–14:00 | Khu makeup | Đã xong |
+| `GS-1019-shoot` | Tuấn | GS-1019 | `shoot` | Tốt nghiệp cá nhân · Linh | 2026-10-23 | 14:00–16:00 | Phòng B | Đã xong |
 | `j-12a3-makeup` | Mai | none | `makeup` | Lớp 12A3 · Kỷ yếu lớp | 2026-10-24 | 08:00–09:00 | Khu makeup | Chưa bắt đầu |
 | `j-bao-makeup` | Mai | none | `makeup` | Bảo 12A | 2026-10-24 | 09:00–10:00 | Khu makeup | Chưa bắt đầu |
 | `j-totnghiep-makeup` | Mai | none | `makeup` | Tốt nghiệp | 2026-10-24 | 10:00–12:00 | Khu makeup | Chưa bắt đầu |
@@ -252,31 +294,40 @@ A job is one milestone of work for one staff member. The resource calendar and t
 | `j-minh-an-shoot` | Hà | none | `shoot` | Cặp đôi · Minh và An | 2026-10-24 | 14:00–16:00 | Phòng A | Chưa bắt đầu |
 | `GS-1022-shoot` | Tuấn | GS-1022 | `shoot` | Chân dung/CV · Khánh | 2026-10-24 | 16:30–17:30 | Phòng A | Chưa bắt đầu |
 
-So on 24/10/2026 Mai is busy 08:00–12:00, Hà and Phòng A are busy 09:00–11:30 and 14:00–16:00, Phòng A also 16:30–17:30, Tuấn 16:30–17:30, and Phòng B is free all day. Linh's 09:00 request clashes only because of Mai.
+So on 24/10/2026 Mai is busy 08:00–12:00, Hà and Phòng A are busy 09:00–11:30 and 14:00–16:00, Phòng A also 16:30–17:30, Tuấn 16:30–17:30, and Phòng B is free all day. Linh's 09:00 request clashes only because of Mai. GS-1018 and GS-1023 have no job, because a booking that waits for its deposit holds nothing.
 
 ### Payments, photos, reminders
 
 | Id | Booking | Kind | Amount | Status |
 |---|---|---|---|---|
+| `pay-1019-1` | GS-1019 | `deposit` | 540000 | Thành công |
+| `pay-1020-1` | GS-1020 | `deposit` | 207000 | Thành công |
+| `pay-1020-2` | GS-1020 | `remainder` | 483000 | Thành công |
 | `pay-1021-1` | GS-1021 | `deposit` | 447000 | Thành công |
 | `pay-1021-2` | GS-1021 | `remainder` | 1043000 | Thành công |
 | `pay-1022-1` | GS-1022 | `deposit` | 207000 | Thành công |
 
-Photos: GS-1021 has six previews, `GS-1021-P01` to `GS-1021-P06` (file names `gia-han-01.png` to `gia-han-06.png`, shown with the six sample illustrations in catalogue order), and P01–P04 are selected. No other booking has photos.
+These payments are made-up history. They hold no gateway reference and no signature, so nothing in the seed can be sent as a payment result.
+
+Photos: GS-1019 has 31 different previews, `GS-1019-P01` to `GS-1019-P31` (file names `linh-01.png` to `linh-31.png`), none selected. GS-1020 has four, `GS-1020-P01` to `GS-1020-P04` (`khanh-01.png` to `khanh-04.png`), and P01–P03 are selected. GS-1021 has six previews, `GS-1021-P01` to `GS-1021-P06` (file names `gia-han-01.png` to `gia-han-06.png`, shown with the six sample illustrations in catalogue order), and P01–P04 are selected. No other booking has photos.
 
 | Id | Booking | Send at | Channels | E-mail status | Text |
 |---|---|---|---|---|---|
+| `GS-1019-R1` | GS-1019 | 2026-10-22T13:00:00+07:00 | Email, Trong tài khoản | Đã gửi | Nhắc lịch GS-1019: makeup 13:00–14:00 với Mai, chụp 14:00–16:00 với Tuấn tại Phòng B, ngày 23/10/2026. |
+| `GS-1020-R1` | GS-1020 | 2026-10-16T10:00:00+07:00 | Email, Trong tài khoản | Đã gửi | Nhắc lịch GS-1020: chụp 10:00–11:00 với Hà tại Phòng A, ngày 17/10/2026. |
 | `GS-1021-R1` | GS-1021 | 2026-10-09T09:00:00+07:00 | Email, Trong tài khoản | Đã gửi | Nhắc lịch GS-1021: chụp 09:00–10:30 với Tuấn tại Phòng B, ngày 10/10/2026. |
 | `GS-1022-R1` | GS-1022 | 2026-10-23T16:30:00+07:00 | Email, Trong tài khoản | Chờ gửi | Nhắc lịch GS-1022: chụp 16:30–17:30 với Tuấn tại Phòng A, ngày 24/10/2026. |
 
-Linh has no reminder on a fresh mock: hers is created when her deposit succeeds.
+Linh's only reminder on a fresh seed is the one already sent for GS-1019; the one for GS-1024 is created when that deposit succeeds. At `APP_NOW` only `GS-1022-R1` is due and not sent.
 
 ### Ids for new records
 
+A refused request uses up no number. The seed never holds a record with one of the ids below.
+
 | Record | New id | First one in the examples |
 |---|---|---|
-| Message | `<conversation id>-m<n>`, n = number of messages + 1 | `c-linh-m2` |
-| Proposal | `<conversation id>-p<n>`, n = number of proposals + 1 | `c-linh-p1` |
+| Message | `<conversation id>-m<n>`, n = number of messages + 1 | `c-khanh-m2` (`03-conversations.md`), `c-linh-m2` (`05-bookings.md`) |
+| Proposal | `<conversation id>-p<n>`, n = number of proposals + 1 | `c-khanh-p1`, `c-linh-p1` |
 | Booking | `GS-` + (highest booking number + 1) | `GS-1024` |
 | Payment | `pay-<booking number>-<n>`, n = number of payments of that booking + 1 | `pay-1024-1` |
 | Job | `<booking id>-makeup`, `<booking id>-shoot` | `GS-1024-makeup` |
@@ -284,58 +335,108 @@ Linh has no reminder on a fresh mock: hers is created when her deposit succeeds.
 | Photo | `<booking id>-P<nn>`, two digits, in upload order | `GS-1024-P01` |
 | Admin account | `u-` followed by the part of the e-mail before `@` in lower case. If that id is taken, append the first available suffix in the sequence `-2`, `-3`, and so on. | `u-phuong` |
 
-## 6. Example run order
+## 6. Running the examples
 
-The checker sends every example in `docs/api/`, file by file in the order above and top to bottom, to one freshly started mock. Error examples never change anything. The examples below change state; each row expects the state the rows above it leave.
+### One file at a time
 
-| # | File | Example | Seed entity | State before | State after |
-|---|---|---|---|---|---|
-| 1 | `03-conversations.md` | Linh sends her booking request (POST to `/api/conversations/c-linh/messages`) | `c-linh` | Chưa trả lời; message m1 | Chưa trả lời; messages m1–m2 |
-| 2 | `03-conversations.md` | Thảo replies "Để mình kiểm tra lịch cho bạn nhé" | `c-linh` | Chưa trả lời; m1–m2 | Đang tư vấn; m1–m3 |
-| 3 | `03-conversations.md` | Thảo proposes 24/10 at 14:00 (POST to `/api/conversations/c-linh/proposals`) | `c-linh` | Đang tư vấn; no proposal; Mai 13:00–14:00, Tuấn and Phòng B 14:00–16:00 free | Đang tư vấn; m1–m4; `c-linh-p1` Chờ trả lời |
-| 4 | `03-conversations.md` | Linh agrees (POST to `/api/proposals/c-linh-p1/answer`) | `c-linh-p1`, `c-linh` | `c-linh-p1` Chờ trả lời; Đang tư vấn | `c-linh-p1` Đã đồng ý; Đã chốt lịch; `agreedProposalId` `c-linh-p1`; m1–m5 |
-| 5 | `05-bookings.md` | Thảo creates the booking (Tạo booking) | `c-linh` | Đã chốt lịch with an agreed proposal and no booking; highest booking GS-1023 | GS-1024 Chờ cọc 30%, Chưa thanh toán; `c-linh` booking GS-1024 |
-| 6 | `05-bookings.md` | Thảo moves GS-1022 to 18:00 | GS-1022, `GS-1022-shoot` | Đã đặt lịch, 24/10 16:30–17:30; Tuấn and Phòng A free 18:00–19:00 | 24/10 18:00–19:00; job `GS-1022-shoot` 18:00–19:00 |
-| 7 | `05-bookings.md` | Thảo cancels GS-1023 | GS-1023 | Chờ cọc 30% | Đã hủy |
-| 8 | `05-bookings.md` | Thảo replaces GS-1021's final link | GS-1021 | Hoàn thành, Đã thanh toán đủ, link `.../GS-1021` | link `.../GS-1021-ban-moi` |
-| 9 | `06-payments.md` | Linh starts the deposit | GS-1024 | Chờ cọc 30%; no payment; Mai 13:00–14:00, Tuấn and Phòng B 14:00–16:00 still free | `pay-1024-1` Chờ thanh toán, 540000 |
-| 10 | `06-payments.md` | Test gateway answers failed | `pay-1024-1` | Chờ thanh toán | Thất bại; GS-1024 still Chờ cọc 30%, Chưa thanh toán |
-| 11 | `06-payments.md` | Linh starts the deposit again | GS-1024 | Chờ cọc 30%; `pay-1024-1` Thất bại | `pay-1024-2` Chờ thanh toán, 540000 |
-| 12 | `06-payments.md` | Test gateway answers success | `pay-1024-2`, GS-1024 | Chờ thanh toán; Chờ cọc 30% | Thành công; GS-1024 Đã đặt lịch, Đã cọc 30%; jobs `GS-1024-makeup` and `GS-1024-shoot` Chưa bắt đầu; reminder `GS-1024-R1` Chờ gửi |
-| 13 | `06-payments.md` | Linh starts the remainder | GS-1024 | Đã đặt lịch, Đã cọc 30% | `pay-1024-3` Chờ thanh toán, 1260000 |
-| 14 | `06-payments.md` | Test gateway answers success | `pay-1024-3`, GS-1024 | Chờ thanh toán; Đã cọc 30% | Thành công; GS-1024 Đã thanh toán đủ |
-| 15 | `07-jobs.md` | Tuấn marks the shoot done | `GS-1024-shoot` | Chưa bắt đầu | Đã xong |
-| 16 | `08-photos.md` | Tuấn uploads three previews | GS-1024 | Đã đặt lịch; no photos; Tuấn assigned (row 12) | `GS-1024-P01` to `GS-1024-P03`, none selected |
-| 17 | `08-photos.md` | Linh chooses P01 and P03 | GS-1024 | three photos, none selected | P01 and P03 selected |
-| 18 | `08-photos.md` | Thảo adds GS-1024's final link | GS-1024 | Đã đặt lịch, Đã thanh toán đủ (row 14), no link | link `https://files.gradstudio.test/GS-1024` |
-| 19 | `08-photos.md` | Linh presses Nhận ảnh | GS-1024, `c-linh` | Đã đặt lịch with a link; `c-linh` Đã chốt lịch | GS-1024 Hoàn thành; `c-linh` Hoàn thành |
-| 20 | `10-admin.md` | Superadmin creates the Admin Phương | `u-phuong` | admins `u-thao`, `u-quynh` | admins `u-thao`, `u-quynh`, `u-phuong` |
-| 21 | `10-admin.md` | Superadmin moves the closing time to 21:00 | settings | 08:00–20:00, 24 hours | 08:00–21:00, 24 hours |
+Each file is checked alone: stop the server, run the seed, start the server, then send that file's examples from top to bottom. No file relies on what another file did. When a file needs a state the seed does not have, it creates it with its own earlier requests. Each check in `BACKEND.md` starts the same way, on its own fresh seed. Refused examples never change anything.
 
-Rows 18 and 19 belong to `05-bookings.md` (G10 final link, G9 Nhận ảnh) but run at the end of `08-photos.md`. They need the remainder paid in row 14, and the only customer with a demo account is Linh, so they cannot run earlier on a seed booking. `05-bookings.md` shows the 409 answers for GS-1024 at its own position and points to them.
+| File | What it needs beyond the seed | What it changes |
+|---|---|---|
+| `01-auth.md` | nothing | nothing |
+| `02-catalog.md` | nothing | nothing |
+| `03-conversations.md` | nothing: it sends the request, the reply and the proposal before the answer | `c-khanh`: messages m2–m5, `c-khanh-p1` agreed, Đã chốt lịch, no booking |
+| `04-schedule.md` | nothing | nothing |
+| `05-bookings.md` | an agreement in `c-linh`: it sends the proposal and Linh's answer first, then creates GS-1024 | `c-linh` agreed and linked to GS-1024; GS-1022 moved and moved back; GS-1023 cancelled; GS-1021's link replaced; GS-1020 linked and Hoàn thành |
+| `07-jobs.md` | nothing: it uses `GS-1022-shoot` | `GS-1022-shoot` marked done and put back |
+| `10-admin.md` | nothing: it creates the Admin Phương before Phương signs in | one more Admin; closing time 21:00 |
 
-Reads that depend on the rows above: the Admin's booking list in `05-bookings.md` runs after row 5; the jobs of Mai and Tuấn in `07-jobs.md` run after rows 6 and 12; the empty gallery in `08-photos.md` runs before row 16; Linh's reminder list in `09-reminders.md` runs after row 12.
+`06-payments.md`, `08-photos.md` and `09-reminders.md` do not work alone yet. Their examples still use GS-1024, which they do not create, and the PA#3 test gateway. They are to be changed to follow this section before anything is built on them.
+
+### All files on one seed (optional)
+
+Sending every file in order to one freshly seeded server also shows that every endpoint has an example. Files 01–05, 07 and 10 are written so that this works too: `03-conversations.md` leaves `c-linh` alone, `05-bookings.md` puts GS-1022 back at 16:30, and `07-jobs.md` puts its job back. A run of each file alone decides when the two disagree.
+
+### The story in business order
+
+This is the order of the whole story, for a walk through the app or a check that needs all of it. It is not a list of examples that run one after another in the files. A step marked **gateway** happens only when the payment gateway returns a signed result that the server has verified. No unsigned request can stand in for it, so a file shows it through its refusals.
+
+| # | Who | Step | State before | State after |
+|---|---|---|---|---|
+| 1 | Linh | Sends her booking request in `c-linh` | Chưa trả lời | Chưa trả lời |
+| 2 | Thảo | Replies | Chưa trả lời | Đang tư vấn |
+| 3 | Thảo | Proposes 24/10 at 14:00 | no waiting proposal; Mai, Tuấn and Phòng B free | `c-linh-p1` Chờ trả lời |
+| 4 | Linh | Agrees | `c-linh-p1` Chờ trả lời | `c-linh-p1` Đã đồng ý; `c-linh` Đã chốt lịch |
+| 5 | Thảo | Creates the booking | agreed, no booking; highest booking GS-1023 | GS-1024 Chờ cọc 30%, Chưa thanh toán; nothing held |
+| 6 | Linh | Starts the deposit | GS-1024 Chờ cọc 30%; its time still free | one payment of 540000 Chờ thanh toán |
+| 7 | **gateway** | Returns a failed or cancelled result | payment Chờ thanh toán | payment Thất bại; GS-1024 unchanged |
+| 8 | Linh | Starts the deposit again | the earlier attempt is Thất bại | a new payment of 540000 Chờ thanh toán |
+| 9 | **gateway** | Returns a successful result | payment Chờ thanh toán; the time still free | payment Thành công; GS-1024 Đã đặt lịch, Đã cọc 30%; jobs `GS-1024-makeup` and `GS-1024-shoot`; reminder `GS-1024-R1` Chờ gửi |
+| 10 | Tuấn | Uploads previews | GS-1024 Đã đặt lịch; Tuấn assigned | previews, none selected |
+| 11 | Tuấn | Marks the shoot done | `GS-1024-shoot` Chưa bắt đầu | `GS-1024-shoot` Đã xong |
+| 12 | Linh | Saves her choice of photos | previews; none selected | at least one, at most 30 selected |
+| 13 | Linh | Starts the remainder | Đã cọc 30%, shoot Đã xong, choice saved | one payment of 1260000 Chờ thanh toán |
+| 14 | **gateway** | Returns a successful result | the conditions of row 13 still hold | payment Thành công; GS-1024 Đã thanh toán đủ, still Đã đặt lịch |
+| 15 | Thảo | Adds the final link | Đã thanh toán đủ | GS-1024 has its link |
+| 16 | Linh | Presses Nhận ảnh | Đã đặt lịch, Đã thanh toán đủ, link present | GS-1024 Hoàn thành; `c-linh` Hoàn thành |
+
+Rows 10 and 11 may change places. Rows 13 to 16 cannot come earlier. The steps from row 11 on can be shown without the gateway on the seed: GS-1019 has its shoot done and waits for a choice, and GS-1020 is fully paid and waits for its link.
 
 ## 7. Team choices
 
 These are the team's choices where the brief leaves room. They are not product-owner decisions; any product-owner decision the front end relies on is linked in `FRONTEND.md`.
 
-- A cancelled booking has status `Đã hủy` and keeps its `paymentStatus`. Cancelling a booking ends any payment of that booking still in `Chờ thanh toán` as `Thất bại` with the message `Thanh toán chưa thành công, bạn có thể thử lại.` A later completion request for that payment gets `409 INVALID_STATE` with `Giao dịch này đã kết thúc.`
+- A cancelled booking has status `Đã hủy` and keeps its `paymentStatus` and its payments. Cancelling frees the people and the room, removes the jobs and stops a reminder that is not sent yet. It never changes a payment: one still in `Chờ thanh toán` stays so until the gateway's result is known. The rules for payments are below.
 - A booking's payment status is one of `Chưa thanh toán`, `Đã cọc 30%`, `Đã thanh toán đủ`.
-- When the gateway returns `failed` for a deposit, the booking stays `Chờ cọc 30%` and the answer carries the message `Thanh toán chưa thành công, bạn có thể thử lại.`
+- When the gateway's verified result is a failed or cancelled deposit, the booking stays `Chờ cọc 30%` and the answer carries the message `Thanh toán chưa thành công, bạn có thể thử lại.`
 - A conversation becomes `Hoàn thành` when its booking becomes `Hoàn thành`.
 
 The contract also uses these choices:
 
 - Proposal statuses `Chờ trả lời`, `Đã đồng ý`, `Đã từ chối`; payment statuses `Chờ thanh toán`, `Thành công`, `Thất bại`; job statuses `Chưa bắt đầu`, `Đang thực hiện`, `Đã xong`; reminder e-mail statuses `Chờ gửi`, `Đã gửi`.
 - Make-up takes the 60 minutes right before the shoot, in the Khu makeup, which is not a bookable room. Times are free only outside `Nghỉ trưa` 12:00–13:00 and inside the opening hours.
-- The slot is held only when the deposit succeeds. Before that, a `Chờ cọc 30%` booking holds nothing and makes nobody busy, so a deposit checks the agreed time again when it starts and when it succeeds (`06-payments.md`).
-- Starting a new payment ends a payment of the same booking that is still `Chờ thanh toán` as `Thất bại`, so at most one payment of a booking is waiting.
-- The remaining 70% can be paid any time after the deposit; the app offers it after the choice of photos. The Admin can add the final link only once the booking is fully paid.
+- The slot is held only when the deposit succeeds. Before that, a `Chờ cọc 30%` booking holds nothing and makes nobody busy, so a deposit checks the agreed time again when it starts and when it is confirmed (`06-payments.md`).
+- The remaining 70% can be paid only after the booking's shoot job is `Đã xong` and the customer has saved a choice of at least one photo. Both are checked when the payment starts and again when it is confirmed. The Admin can add the final link only once the booking is fully paid.
+- A staff member may correct a job's status and the customer may change or clear the choice of photos while the booking is `Đã đặt lịch`. Before the remainder is confirmed, such a change makes the booking ineligible again. After it is confirmed, it takes nothing back: the payment and `Đã thanh toán đủ` stay.
+- Make-up that a package includes cannot be bought again as the extra `ex-makeup` (`05-bookings.md`).
 - Each booking gets one reminder, 24 hours (the setting) before its earliest milestone, by e-mail and in the account.
-- The payment's `redirectUrl` is the app's test gateway route `/#/test-payment/<payment id>`, and the test gateway returns to `/#/payments/<payment id>`, which reads the payment from the API.
+- In PA#3 the payment's `redirectUrl` is the app's test gateway route `/#/test-payment/<payment id>`, and the test gateway returns to `/#/payments/<payment id>`, which reads the payment from the API. A real gateway replaces this route.
+
+### Booking transitions
+
+These are all the ways a booking changes. Two changes of the same booking are handled one after the other, and each reads the state the one before it left.
+
+| Booking is | Who | Action | Needs | Effect | Refused with |
+|---|---|---|---|---|---|
+| (none) | Admin | `POST /api/bookings` | the customer agreed to a proposal; the conversation has no booking | `Chờ cọc 30%`, `Chưa thanh toán`, linked to the conversation; holds nothing | 409 `NOT_AGREED`; 409 `ALREADY_EXISTS` |
+| `Chờ cọc 30%` | Admin | move (`PATCH` with `date`, `time`) | the new time is free | new milestones; still holds nothing | 409 `SCHEDULE_CLASH` |
+| `Chờ cọc 30%` | customer | start the deposit | nothing paid, no payment to review, the time is free | a waiting payment; the booking does not change | 409 `INVALID_STATE`; 409 `SCHEDULE_CLASH` |
+| `Chờ cọc 30%` | server | confirm the deposit from the gateway's verified result | the time is still free | `Đã đặt lịch`, `Đã cọc 30%`, the jobs and one reminder, all together or not at all | time taken: the booking stays `Chờ cọc 30%` with the reason, and the receipt is kept for review |
+| `Đã đặt lịch` | Admin | move | the new time is free, its own jobs not counted | milestones, jobs and an unsent reminder move; the old time is free | 409 `SCHEDULE_CLASH` |
+| `Đã đặt lịch` | customer | start the remainder | `Đã cọc 30%`, shoot job `Đã xong`, a saved choice of at least one photo, no payment to review | a waiting payment; the booking does not change | 409 `INVALID_STATE` |
+| `Đã đặt lịch` | server | confirm the remainder from the gateway's verified result | the same conditions still hold | `Đã thanh toán đủ`; the status stays `Đã đặt lịch` | conditions lost: the booking does not change, and the receipt is kept for review |
+| `Đã đặt lịch` | Admin | add the final link | `Đã thanh toán đủ` | `finalLink` is set | 409 `INVALID_STATE` |
+| `Đã đặt lịch` | customer | Nhận ảnh | `Đã thanh toán đủ` and a final link | `Hoàn thành`, and its conversation too | 409 `INVALID_STATE` |
+| `Chờ cọc 30%`, `Đã đặt lịch` | Admin | cancel (`PATCH` with `status` `Đã hủy`) | nothing else | `Đã hủy`; people and room free, jobs removed, unsent reminder stopped, payments kept | none |
+| `Hoàn thành` | Admin | replace the final link | nothing else | a new `finalLink` | none |
+| `Hoàn thành`, `Đã hủy` | anyone | any other change or payment | never allowed | none | 409 `INVALID_STATE` |
+
+Asking for a jump that is not in the table is refused by what was sent. A known booking status that the action cannot set (`Hoàn thành` or `Đã đặt lịch` in `PATCH /api/bookings/:id`) is `409 INVALID_STATE`. A word that is not a booking status, or fields that do not go together, is 400.
+
+### Payments: unknown, late and repeated results
+
+- **Only a verified result counts.** A payment becomes `Thành công` or `Thất bại` only from a result whose signature, reference and amount the server has verified. A forged or changed result is refused and changes nothing: it is not a failed payment, and it is not money received.
+- **One attempt at a time.** Each installment has at most one unfinished attempt. While it is still valid at the gateway, starting the payment again gives that same attempt back and makes no second one.
+- **Unknown stays unknown.** When an attempt is no longer valid and no verified result has come, it stays `Chờ thanh toán`. Time passing alone never makes it `Thất bại`. A new payment of that installment is refused until a verified result closes the attempt or the studio has settled it by hand, because the customer may already have been charged.
+- **A verified failure** makes the payment `Thất bại` and nothing else changes. The customer may then start again.
+- **A verified success is applied once.** The same result sent again changes nothing.
+- **Money that cannot be used is still recorded.** When a verified success arrives but the time was taken, the remainder's conditions no longer hold, or the booking was cancelled, the receipt is kept as money received, apart from the booking's `paymentStatus`, which does not change. The studio reviews it. Until then no further payment of that booking starts. The studio agrees a new time with the customer or refunds the money outside the app. The server never brings a cancelled booking back and never picks another time by itself.
+- **A cancelled booking** takes no new payment. Its payments, finished or waiting, stay as they are.
+
+How the answers show a payment under review, how long an attempt is valid, and which signed fields the gateway returns are not specified yet. They belong to the gateway's own change of `06-payments.md`.
 
 ## Changes
 
 - 2026-12-02: first version, written before any front-end code calls these endpoints.
 - 2026-12-02: specified lower case in the new Admin id rule, so the shared id table agrees with the Admin endpoint documentation (no behaviour change; the mock already worked this way).
+- 2026-12-22: prepared the shared rules for the PA#4 server, so that each file can be checked alone on a fresh seed: signed tokens with an eight-hour life; validation rules for broken bodies, types, lengths, dates and combined errors; seven demo sign-ins; seed records GS-1018, GS-1019, GS-1020 and `c-khanh`; independent file setups instead of one chain; the remainder only after the shoot and a saved choice of photos; one table of booking transitions; cancelling and late payments no longer turn an unknown payment into a failed one. Setup: this file has no examples; section 6 says what each other file needs.
