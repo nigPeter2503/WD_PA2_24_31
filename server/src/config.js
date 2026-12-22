@@ -36,6 +36,10 @@ export function parseDatabaseUrl(value) {
   if (typeof value !== 'string' || value.trim() === '') {
     throw new ConfigError('DATABASE_URL is required.');
   }
+  // One malformed escape makes pg misread the valid escapes elsewhere.
+  if (/%(?![0-9a-f]{2})/i.test(value)) {
+    throw new ConfigError('DATABASE_URL has a malformed percent escape. Write a literal % as %25.');
+  }
   let url;
   try {
     url = new URL(value);
