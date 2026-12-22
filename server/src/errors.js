@@ -11,6 +11,16 @@ export class ApiError extends Error {
   }
 }
 
+// Takes one message per invalid field.
+export function invalidFields(fields) {
+  return new ApiError(
+    400,
+    'VALIDATION_ERROR',
+    'Dữ liệu chưa hợp lệ, vui lòng kiểm tra lại các trường được đánh dấu.',
+    fields,
+  );
+}
+
 export function handleUnknownPath(req, res, next) {
   next(new ApiError(404, 'NOT_FOUND', 'Không tìm thấy đường dẫn này.'));
 }

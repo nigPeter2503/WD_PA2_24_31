@@ -108,6 +108,13 @@ export function parseConfig(env) {
   };
 }
 
+// Only the server signs tokens. The seed runs without this setting.
+export function requireJwtSecret(config) {
+  if (typeof config.jwtSecret !== 'string' || config.jwtSecret.trim() === '') {
+    throw new ConfigError('JWT_SECRET is required.');
+  }
+}
+
 export function loadConfig() {
   loadEnvFile();
   return parseConfig(process.env);
