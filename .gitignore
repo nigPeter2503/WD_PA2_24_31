@@ -22,3 +22,10 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+# PA4 local secrets and runtime files
+.env
+.env.*
+!/server/.env.example
+marking.env
+/server/uploads/
