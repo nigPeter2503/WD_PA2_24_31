@@ -235,46 +235,107 @@ async function requireRealFolder(folder) {
   return true;
 }
 
-// Resolves UPLOAD_DIR and refuses a folder that is not private. A relative path
-// starts at server/, whatever the current folder is. Changes nothing.
-export async function resolveUploadRoot(uploadDir) {
+// Refuses text that names another place than it seems to. This looks at the text
+// as it was given, because path.resolve removes '..' without a trace.
+function checkPathText(uploadDir) {
   if (typeof uploadDir !== 'string' || uploadDir.trim() === '') {
     throw new PreviewError('UPLOAD_DIR is required.');
   }
   if (uploadDir.includes('\0') || /^[\\/]{2}/.test(uploadDir)) {
     throw new PreviewError('UPLOAD_DIR must be a folder on this machine.');
   }
-  const serverDir = await realpath(SERVER_DIR);
-  const wanted = path.resolve(serverDir, uploadDir);
+  // A backslash separates folders on Windows only. Windows also drops dots and
+  // spaces at the end of a name, and reads C:name from a hidden current folder.
+  const isWindows = path.sep === '\\';
+  const names = uploadDir.split(isWindows ? /[\\/]/ : '/');
+  if (names.includes('..')) {
+    throw new PreviewError('UPLOAD_DIR must not contain a parent folder (..).');
+  }
+  if (isWindows && (names.some((name) => name !== '.' && /[. ]$/.test(name)) || /^[a-z]:(?![\\/])/i.test(uploadDir))) {
+    throw new PreviewError('UPLOAD_DIR must be a plain folder path.');
+  }
+}
 
-  // Links above the folder are followed, so that the place checked below is the
-  // place that is written to. The folder itself must not be a link.
-  const missing = [];
-  let existing = wanted;
-  while ((await statOrNull(existing)) === null) {
-    missing.unshift(path.basename(existing));
-    const parent = path.dirname(existing);
-    if (parent === existing) {
-      throw new PreviewError('UPLOAD_DIR is on a drive that does not exist.');
-    }
-    existing = parent;
-  }
-  if (existing === wanted && (await lstat(wanted)).isSymbolicLink()) {
-    throw new PreviewError('UPLOAD_DIR must not be a link.');
-  }
-  const root = path.join(await realpath(existing), ...missing);
-  if (!(await lstat(await realpath(existing))).isDirectory()) {
-    throw new PreviewError('UPLOAD_DIR must be a folder.');
-  }
-
-  const repository = path.dirname(serverDir);
-  const isPublic = isInside(root, serverDir)
-    || (isInside(serverDir, root) && !isInside(path.join(serverDir, 'uploads'), root))
-    || ['.git', 'client', 'docs', 'mock'].some((name) => isInside(path.join(repository, name), root));
-  if (isPublic || root === path.parse(root).root) {
+// Inside the project only server/uploads is private. When server/ sits directly
+// under the root of the disk, the project is server/ alone.
+function checkPlace(root, serverDir) {
+  const parent = path.dirname(serverDir);
+  const project = parent === path.parse(parent).root ? serverDir : parent;
+  const isAllowed = root !== path.parse(root).root
+    && !isInside(root, serverDir)
+    && (!isInside(project, root) || isInside(path.join(serverDir, 'uploads'), root));
+  if (!isAllowed) {
     throw new PreviewError('UPLOAD_DIR must be a private folder: server/uploads, or one outside the project.');
   }
+}
+
+// Walks down from base, a folder that is known to be real, and looks at each
+// name before it goes through it. So no link is ever followed, and with create
+// no folder is ever made behind one. Returns the part that exists.
+async function walkPlainFolders(base, target, { create = false } = {}) {
+  if ((await statOrNull(base)) === null) {
+    throw new PreviewError('UPLOAD_DIR is on a drive that does not exist.');
+  }
+  const names = path.relative(base, target).split(path.sep).filter(Boolean);
+  let current = base;
+  for (const [index, name] of names.entries()) {
+    const next = path.join(current, name);
+    let stats = await statOrNull(next);
+    if (stats === null && create) {
+      try {
+        await mkdir(next, { mode: 0o700 });
+      } catch (error) {
+        // Another run may have made it. The check below decides.
+        if (error.code !== 'EEXIST') {
+          throw error;
+        }
+      }
+      stats = await lstat(next);
+    }
+    if (stats === null) {
+      return { existing: current, missing: names.slice(index) };
+    }
+    if (stats.isSymbolicLink()) {
+      throw new PreviewError('UPLOAD_DIR must not be a link or lie behind one, and must not hold one. Use real folders.');
+    }
+    if (!stats.isDirectory()) {
+      throw new PreviewError('UPLOAD_DIR must be a folder.');
+    }
+    current = next;
+  }
+  return { existing: current, missing: [] };
+}
+
+function trustedBase(folder, serverDir) {
+  return isInside(serverDir, folder) ? serverDir : path.parse(folder).root;
+}
+
+// Resolves UPLOAD_DIR and refuses a folder that is not private. A relative path
+// starts at server/, whatever the current folder is. Changes nothing.
+export async function resolveUploadRoot(uploadDir) {
+  checkPathText(uploadDir);
+  const serverDir = await realpath(SERVER_DIR);
+  const wanted = path.resolve(serverDir, uploadDir);
+  checkPlace(wanted, serverDir);
+  const { existing, missing } = await walkPlainFolders(trustedBase(wanted, serverDir), wanted);
+  // No link is left, but Windows may know the folder by a second, short name.
+  const root = path.join(await realpath(existing), ...missing);
+  checkPlace(root, serverDir);
   return root;
+}
+
+// The folder may have changed since it was resolved, so it is checked again
+// here, right before it is used.
+async function requireSameRoot(root) {
+  if (path.relative(await resolveUploadRoot(root), root) !== '') {
+    throw new PreviewError('The upload folder changed while the seed was running.');
+  }
+}
+
+async function createUploadRoot(root) {
+  await requireSameRoot(root);
+  await walkPlainFolders(trustedBase(root, await realpath(SERVER_DIR)), root, { create: true });
+  await requireSameRoot(root);
 }
 
 // Returns the names that are missing. Anything unexpected is refused, because
@@ -309,14 +370,11 @@ async function renameWithRetry(from, to) {
 // Makes the whole set available under its final name and checks it there. A
 // complete set is used again. Missing files are put back.
 export async function publishPreviewSet(root, { digest, files }) {
-  await mkdir(root, { recursive: true, mode: 0o700 });
+  await createUploadRoot(root);
   const namespace = path.join(root, NAMESPACE);
   const published = path.join(namespace, digest);
-  await requireRealFolder(root);
-  if (!(await requireRealFolder(namespace))) {
-    await mkdir(namespace, { recursive: true, mode: 0o700 });
-    await requireRealFolder(namespace);
-  }
+  await walkPlainFolders(root, namespace, { create: true });
+  await requireRealFolder(namespace);
   if ((await requireRealFolder(published)) && (await findMissing(published, files)).length === 0) {
     return;
   }
@@ -324,12 +382,15 @@ export async function publishPreviewSet(root, { digest, files }) {
   const staging = path.join(namespace, `.staging-${randomUUID()}`);
   await mkdir(staging, { mode: 0o700 });
   try {
+    await requireRealFolder(staging);
     for (const file of files) {
       await writeFile(path.join(staging, file.name), file.bytes, { flag: 'wx', mode: 0o600, flush: true });
     }
     if ((await findMissing(staging, files)).length > 0) {
       throw new PreviewError('The previews could not be written completely.');
     }
+    await requireSameRoot(root);
+    await requireRealFolder(namespace);
     if (await requireRealFolder(published)) {
       for (const name of await findMissing(published, files)) {
         await renameWithRetry(path.join(staging, name), path.join(published, name));
