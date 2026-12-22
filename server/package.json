@@ -1,0 +1,23 @@
+{
+  "name": "gradstudio-server",
+  "version": "0.0.0",
+  "private": true,
+  "description": "GradStudio Express API",
+  "type": "module",
+  "engines": {
+    "node": "22.x"
+  },
+  "scripts": {
+    "test": "node --test --test-concurrency=1 \"test/**/*.test.js\""
+  },
+  "dependencies": {
+    "express": "5.3.0",
+    "jsonwebtoken": "9.0.3",
+    "multer": "2.5.0",
+    "nodemailer": "11.1.0",
+    "pg": "8.23.1"
+  },
+  "devDependencies": {
+    "supertest": "7.3.2"
+  }
+}
