@@ -1,6 +1,6 @@
+import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import EmptyState from '../components/EmptyState.jsx';
-import ErrorState from '../components/ErrorState.jsx';
 import LoadingState from '../components/LoadingState.jsx';
 import useApiData from '../hooks/useApiData.js';
 import usePageTitle from '../hooks/usePageTitle.js';
@@ -11,12 +11,35 @@ function CustomerBookingsPage() {
   usePageTitle('Lịch chụp của tôi');
   const bookings = useApiData('/api/bookings');
   const reminders = useApiData('/api/reminders');
+  const [hasRetried, setHasRetried] = useState(false);
+  const titleRef = useRef(null);
+
+  const isLoading = bookings.isLoading || reminders.isLoading;
+  const hasError = Boolean(bookings.error || reminders.error);
+  const hasRecovered = hasRetried && !isLoading && !hasError;
+
+  // The Retry button leaves the screen after a recovery. Its keyboard focus goes to the title.
+  useEffect(() => {
+    if (hasRecovered && document.activeElement === document.body) {
+      titleRef.current.focus();
+    }
+  }, [hasRecovered]);
+
+  // One Thử lại loads both lists again, also the one that did not fail.
+  const handleRetry = () => {
+    if (isLoading) {
+      return;
+    }
+    setHasRetried(true);
+    bookings.retry();
+    reminders.retry();
+  };
 
   let bookingList;
   if (bookings.isLoading) {
     bookingList = <LoadingState message='Đang tải lịch chụp…' />;
   } else if (bookings.error) {
-    bookingList = <ErrorState error={bookings.error} onRetry={bookings.retry} />;
+    bookingList = <p className='data-state data-state-error'>Chưa tải được danh sách booking.</p>;
   } else if (bookings.data.length === 0) {
     bookingList = <EmptyState message='Bạn chưa có booking nào.' />;
   } else {
@@ -45,7 +68,7 @@ function CustomerBookingsPage() {
   if (reminders.isLoading) {
     reminderList = <LoadingState message='Đang tải nhắc lịch…' />;
   } else if (reminders.error) {
-    reminderList = <ErrorState error={reminders.error} onRetry={reminders.retry} />;
+    reminderList = <p className='data-state data-state-error'>Chưa tải được nhắc lịch.</p>;
   } else if (reminders.data.length === 0) {
     reminderList = <EmptyState message='Bạn chưa có nhắc lịch nào.' />;
   } else {
@@ -72,9 +95,26 @@ function CustomerBookingsPage() {
   return (
     <div className='customer-booking-page'>
       <header className='customer-booking-stack'>
-        <h1>Lịch chụp của tôi</h1>
+        <h1 ref={titleRef} tabIndex={-1}>Lịch chụp của tôi</h1>
         <div><Link className='nav-link' to='/customer'>Về Tài khoản khách hàng</Link></div>
       </header>
+      {(hasError || (hasRetried && isLoading)) && (
+        <div className='data-state data-state-error'>
+          <div className='customer-booking-stack' role='alert'>
+            {bookings.error && <p>Booking của tôi: {bookings.error.message}</p>}
+            {reminders.error && <p>Nhắc lịch: {reminders.error.message}</p>}
+          </div>
+          {/* aria-disabled, not disabled: the button keeps the keyboard focus while both lists load. */}
+          <button
+            aria-disabled={isLoading}
+            className={`button ${isLoading ? 'button-disabled' : 'button-secondary'}`}
+            onClick={handleRetry}
+            type='button'
+          >
+            {isLoading ? 'Đang tải…' : 'Thử lại'}
+          </button>
+        </div>
+      )}
       <div className='customer-booking-columns'>
         <section className='customer-booking-stack' aria-labelledby='customer-bookings-title'>
           <h2 id='customer-bookings-title'>Booking của tôi</h2>
