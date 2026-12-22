@@ -26,12 +26,12 @@ Files, in the order the checker reads them: this README (no examples), then `01-
 | Moments | ISO 8601 with the `+07:00` offset. | `2026-10-20T17:20:00+07:00` |
 | Money | Integer number of đồng (VND), no separators. | `1800000` |
 | Status values | Vietnamese strings, exactly as in the table below, diacritics included. | `Chờ cọc 30%` |
-| Code values | English lowercase words for values the front end turns into its own labels: `role`, `kind`, `skill`, `answer`, `result`. | `deposit` |
+| Code values | English lowercase words for values the front end turns into its own labels: `role`, `kind`, `skill`, `answer`, `outcome`. | `deposit` |
 | Empty lists | A list with nothing in it is `[]`, never `null` and never left out. | |
 | Absent values | A value that does not exist yet is `null` (for example `finalLink` before the Admin adds it). | |
 | Extra request fields | A field the contract does not list is ignored and never stored, for example a `price`, an `amount` or a `role` sent by the client. | |
 | Past dates | The API never refuses, filters or hides a date because it is before today. The story's shoot date, 24/10/2026, is already past. | |
-| Today | Business dates and due reminders read the story's time from `APP_NOW`, `2026-10-23T17:00:00+07:00`. Token lifetimes and the payment gateway's times use the real clock. | |
+| Today | Business dates and due reminders read the story's time from `APP_NOW`, `2026-10-23T17:00:00+07:00`. Token lifetimes, a payment's `expiresAt` and the payment gateway's times use the real clock. | |
 
 Status values, exactly:
 
@@ -57,7 +57,7 @@ Code values:
 | Staff `skill` | `makeup`, `photographer` |
 | Payment `kind` | `deposit`, `remainder` |
 | Proposal `answer` | `agree`, `decline` |
-| Test gateway `result` | `success`, `failed` |
+| Payment `outcome` | `waiting`, `unknown`, `applied`, `review`, `failed` (`06-payments.md`) |
 | Package `priceUnit` | `người` (per person), `gói` (per package) |
 
 ## 3. Errors
@@ -82,9 +82,10 @@ Every error, from every endpoint, also from the one that answers with a picture,
 
 | Status | `code` | When |
 |---|---|---|
-| 200 OK | | A read, or a change to something that exists, succeeded. |
+| 200 OK | | A read, or a change to something that exists, succeeded. Also when a payment is started again and the open attempt comes back, and when a gateway result was verified and stored, whatever it says: a failed payment, or money that waits for review (`needsReview` `true`). |
 | 201 Created | | Something new was made: a message, a proposal, a booking, a payment, preview photos, an Admin account. |
 | 400 Bad Request | `VALIDATION_ERROR` | The body or the query breaks a limit of the endpoint. |
+| 400 Bad Request | `PAYMENT_NOT_VERIFIED` | A returned gateway result has no valid signature, or does not fit the payment. Nothing changes. `fields` has the key `gatewayResult`. Only `POST /api/payments/confirm`. |
 | 401 Unauthorized | `UNAUTHORIZED` | No `Authorization` header, or a token the server refuses (section 1). |
 | 401 Unauthorized | `INVALID_CREDENTIALS` | Sign-in with an e-mail and password that match no account. |
 | 403 Forbidden | `FORBIDDEN` | The caller's role may not call this endpoint at all. |
@@ -93,6 +94,8 @@ Every error, from every endpoint, also from the one that answers with a picture,
 | 409 Conflict | `NOT_AGREED` | A booking is created before the customer agreed to a proposed time. |
 | 409 Conflict | `ALREADY_EXISTS` | The thing to create exists already (a booking for that conversation, an account with that e-mail). |
 | 409 Conflict | `INVALID_STATE` | The request is valid, but the current status does not allow it. |
+| 409 Conflict | `PAYMENT_PENDING` | The result of a payment is not known yet: an earlier attempt expired without a result or belongs to an earlier schedule, so no new one starts; or the gateway's verified result is not final. |
+| 409 Conflict | `PAYMENT_IN_REVIEW` | A payment cannot start, because money received for the booking waits for the studio's review. |
 | 500 Internal Server Error | `SERVER_ERROR` | Something failed on the server. The answer never shows a stack trace. Bad input never causes it. |
 
 Fixed messages, the same on every endpoint:
@@ -104,9 +107,11 @@ Fixed messages, the same on every endpoint:
 | `FORBIDDEN` | `Tài khoản của bạn không có quyền thực hiện thao tác này.` |
 | `SERVER_ERROR` | `Hệ thống đang gặp sự cố, vui lòng thử lại sau.` |
 
-`NOT_FOUND`, `SCHEDULE_CLASH`, `NOT_AGREED`, `ALREADY_EXISTS` and `INVALID_STATE` messages name the record or the reason; each resource file gives them.
+`NOT_FOUND`, `SCHEDULE_CLASH`, `NOT_AGREED`, `ALREADY_EXISTS`, `INVALID_STATE` and the three `PAYMENT_` messages name the record or the reason; each resource file gives them.
 
 The checks run in this order, and the first one that fails decides the answer: 401, then 403, then 404, then 400, then 409. An endpoint skips the checks that do not apply to it. A role that may not call the endpoint at all gets 403. A customer or a staff member whose role may call it, but who asks for a record that is not theirs (another customer's booking or photo, a job of another staff member), gets 404 with the same message as an id that does not exist. A refused request changes nothing.
+
+One endpoint has another order. `POST /api/payments/confirm` finds its payment through a reference inside the signed text, so it checks the text and its signature (400) before it looks for the payment (404).
 
 ### Validation
 
@@ -133,7 +138,7 @@ These rules hold for every endpoint with a JSON body or a query.
 |---|---|---|
 | Visitor | none (no token) | Reads the catalogue, signs in. |
 | `customer` | `linh`, `customer2` | Own conversation, booking requests, answers to proposals, own bookings, payments, gallery, Nhận ảnh, reminders. |
-| `admin` | `thao` | All conversations, replies and proposals, the resource calendar and clash check, bookings (create, change, cancel, final link), opening any preview. |
+| `admin` | `thao` | All conversations, replies and proposals, the resource calendar and clash check, bookings (create, change, cancel, final link), reading payments and which of them need review, opening any preview. |
 | `staff` | `mai`, `tuan`, `staff3` | Own jobs, job status, adding and opening preview photos of bookings they work on. |
 | `superadmin` | `superadmin` | Admin accounts and system settings. |
 
@@ -158,7 +163,7 @@ These rules hold for every endpoint with a JSON body or a query.
 | `POST` | `/api/bookings/:id/receive` | customer (own) | `05-bookings.md` | G9 |
 | `POST` | `/api/bookings/:id/payments` | customer (own) | `06-payments.md` | G7, G9 |
 | `GET` | `/api/payments/:id` | customer (own), admin | `06-payments.md` | G7, G9 |
-| `POST` | `/api/payments/:id/complete` | customer (own) | `06-payments.md` | G7, G9 |
+| `POST` | `/api/payments/confirm` | customer (own) | `06-payments.md` | G7, G9 |
 | `GET` | `/api/jobs` | staff (own) | `07-jobs.md` | G8 |
 | `PATCH` | `/api/jobs/:id` | staff (own) | `07-jobs.md` | G8 |
 | `GET` | `/api/bookings/:id/photos` | customer (own), staff (assigned), admin | `08-photos.md` | G8, G9 |
@@ -310,7 +315,7 @@ So on 24/10/2026 Mai is busy 08:00–12:00, Hà and Phòng A are busy 09:00–11
 | `pay-1021-2` | GS-1021 | `remainder` | 1043000 | Thành công |
 | `pay-1022-1` | GS-1022 | `deposit` | 207000 | Thành công |
 
-These payments are made-up history. They hold no gateway reference and no signature, so nothing in the seed can be sent as a payment result.
+These payments are made-up history. They hold no gateway reference and no signature, so nothing in the seed can be sent as a payment result. In the answers each has `outcome` `applied`, `needsReview` `false`, `canRetry` `false`, `expiresAt` `null` and the success message of its kind (`06-payments.md`). Every seed booking starts at its first schedule version.
 
 Photos: GS-1019 has 31 different previews, `GS-1019-P01` to `GS-1019-P31` (file names `linh-01.png` to `linh-31.png`), none selected. GS-1020 has four, `GS-1020-P01` to `GS-1020-P04` (`khanh-01.png` to `khanh-04.png`), and P01–P03 are selected. GS-1021 has six previews, `GS-1021-P01` to `GS-1021-P06` (file names `gia-han-01.png` to `gia-han-06.png`), and P01–P04 are selected. No other booking has photos. Every one of these previews is a real PNG file that the seed puts in the server's private upload folder, so `GET /api/photos/:id/file` opens it. They are drawn illustrations, never photos of people.
 
@@ -332,7 +337,7 @@ A refused request uses up no number. The seed never holds a record with one of t
 | Message | `<conversation id>-m<n>`, n = number of messages + 1 | `c-khanh-m2` (`03-conversations.md`), `c-linh-m2` (`05-bookings.md`) |
 | Proposal | `<conversation id>-p<n>`, n = number of proposals + 1 | `c-khanh-p1`, `c-linh-p1` |
 | Booking | `GS-` + (highest booking number + 1) | `GS-1024` |
-| Payment | `pay-<booking number>-<n>`, n = number of payments of that booking + 1 | `pay-1024-1` |
+| Payment | `pay-<booking number>-<n>`, n = number of payments of that booking + 1. The reference sent to the gateway is a different, random value. | `pay-1018-1` (`06-payments.md`) |
 | Job | `<booking id>-makeup`, `<booking id>-shoot` | `GS-1024-makeup` |
 | Reminder | `<booking id>-R<n>` | `GS-1024-R1` |
 | Photo | `<booking id>-P<nn>`, at least two digits, in upload order | `GS-1022-P01` (`08-photos.md`) |
@@ -351,18 +356,19 @@ Each file is checked alone: stop the server, run the seed, start the server, the
 | `03-conversations.md` | nothing: it sends the request, the reply and the proposal before the answer | `c-khanh`: messages m2–m5, `c-khanh-p1` agreed, Đã chốt lịch, no booking |
 | `04-schedule.md` | nothing | nothing |
 | `05-bookings.md` | an agreement in `c-linh`: it sends the proposal and Linh's answer first, then creates GS-1024 | `c-linh` agreed and linked to GS-1024; GS-1022 moved and moved back; GS-1023 cancelled; GS-1021's link replaced; GS-1020 linked and Hoàn thành |
+| `06-payments.md` | nothing: it chooses a photo of GS-1019 before it starts that remainder. The server needs the gateway's settings to start a payment | `pay-1018-1` and `pay-1019-2` started and left `Chờ thanh toán`; GS-1019's choice made and cleared |
 | `07-jobs.md` | nothing: it uses `GS-1022-shoot` | `GS-1022-shoot` marked done and put back |
 | `08-photos.md` | previews in GS-1022: Tuấn uploads them first; the files are in `docs/api/fixtures/` | GS-1022 has three previews and no choice; GS-1019 has 30 photos chosen; GS-1018 cancelled |
 | `09-reminders.md` | nothing: it only reads | nothing |
 | `10-admin.md` | nothing: it creates the Admin Phương before Phương signs in | one more Admin; closing time 21:00 |
 
-`06-payments.md` does not work alone yet. Its examples still use GS-1024, which it does not create, and the PA#3 test gateway. It is to be changed to follow this section, with the gateway's signed result, before anything is built on it.
+Only the gateway can make a signed payment result. `06-payments.md` therefore shows `POST /api/payments/confirm` through its refusals, and lists the checks that need a real result separately.
 
 The upload examples send files from `docs/api/fixtures/` with paths from the root of the repository. Only the file that is one byte too big is made by the checker. An answer that is a picture is shown without a body, and the checker then compares the status alone; `08-photos.md` and `09-reminders.md` each end with the checks that need their own tests.
 
 ### All files on one seed (optional)
 
-Sending every file in order to one freshly seeded server also shows that every endpoint has an example. Files 01–05 and 07–10 are written so that this works too: `03-conversations.md` leaves `c-linh` alone, `05-bookings.md` puts GS-1022 back at 16:30, and `07-jobs.md` puts its job back. `08-photos.md` therefore finds GS-1022 without photos, and reads GS-1020 in a way that does not depend on `05-bookings.md` having finished it. The reminders of `09-reminders.md` are the same before and after the other files. A run of each file alone decides when the two disagree.
+Sending every file in order to one freshly seeded server also shows that every endpoint has an example. The files are written so that this works too: `03-conversations.md` leaves `c-linh` alone, `05-bookings.md` puts GS-1022 back at 16:30, `06-payments.md` clears its choice of GS-1019, and `07-jobs.md` puts its job back. `08-photos.md` therefore finds GS-1022 without photos, and reads GS-1020 in a way that does not depend on `05-bookings.md` having finished it. `06-payments.md` leaves two payments in `Chờ thanh toán`: that of GS-1018 stays so when `08-photos.md` cancels the booking, whose answer has no `payments`, and that of GS-1019 does not stop `08-photos.md` from choosing photos. The reminders of `09-reminders.md` are the same before and after the other files. A run of each file alone decides when the two disagree.
 
 ### The story in business order
 
@@ -408,7 +414,7 @@ The contract also uses these choices:
 - Make-up that a package includes cannot be bought again as the extra `ex-makeup` (`05-bookings.md`).
 - Preview photos are private: only the booking's customer, its staff and an Admin can open them, each time with a token (`08-photos.md`).
 - Each booking gets one reminder, 24 hours (the setting) before its earliest milestone, by e-mail and in the account. The e-mails go out with the command `npm run reminders`, not through an endpoint. A reminder that was sent stays as it was sent, also when the booking is moved or cancelled later, and an e-mail that may have been sent is never sent again by itself (`09-reminders.md`).
-- In PA#3 the payment's `redirectUrl` is the app's test gateway route `/#/test-payment/<payment id>`, and the test gateway returns to `/#/payments/<payment id>`, which reads the payment from the API. A real gateway replaces this route.
+- The gateway is the VNPay sandbox, on condition that the team gets working access to it, which is not confirmed yet. A payment's `redirectUrl` is an absolute address on the gateway, never a route of the app. The gateway sends the browser back to a small page of the front end, `http://localhost:4173/payment-return.html`, which hands the signed text to `/#/payments/return`; `/#/payments/<payment id>` then reads the payment from the API. The page and the first of these routes are not built yet (`06-payments.md`).
 
 ### Booking transitions
 
@@ -416,13 +422,13 @@ These are all the ways a booking changes. Two changes of the same booking are ha
 
 | Booking is | Who | Action | Needs | Effect | Refused with |
 |---|---|---|---|---|---|
-| (none) | Admin | `POST /api/bookings` | the customer agreed to a proposal; the conversation has no booking | `Chờ cọc 30%`, `Chưa thanh toán`, linked to the conversation; holds nothing | 409 `NOT_AGREED`; 409 `ALREADY_EXISTS` |
-| `Chờ cọc 30%` | Admin | move (`PATCH` with `date`, `time`) | the new time is free | new milestones; still holds nothing | 409 `SCHEDULE_CLASH` |
-| `Chờ cọc 30%` | customer | start the deposit | nothing paid, no payment to review, the time is free | a waiting payment; the booking does not change | 409 `INVALID_STATE`; 409 `SCHEDULE_CLASH` |
-| `Chờ cọc 30%` | server | confirm the deposit from the gateway's verified result | the time is still free | `Đã đặt lịch`, `Đã cọc 30%`, the jobs and one reminder, all together or not at all | time taken: the booking stays `Chờ cọc 30%` with the reason, and the receipt is kept for review |
-| `Đã đặt lịch` | Admin | move | the new time is free, its own jobs not counted | milestones, jobs and an unsent reminder move; the old time is free | 409 `SCHEDULE_CLASH` |
-| `Đã đặt lịch` | customer | start the remainder | `Đã cọc 30%`, shoot job `Đã xong`, a saved choice of at least one photo, no payment to review | a waiting payment; the booking does not change | 409 `INVALID_STATE` |
-| `Đã đặt lịch` | server | confirm the remainder from the gateway's verified result | the same conditions still hold | `Đã thanh toán đủ`; the status stays `Đã đặt lịch` | conditions lost: the booking does not change, and the receipt is kept for review |
+| (none) | Admin | create the booking (Tạo booking) | the customer agreed to a proposal; the conversation has no booking | `Chờ cọc 30%`, `Chưa thanh toán`, linked to the conversation; holds nothing | 409 `NOT_AGREED`; 409 `ALREADY_EXISTS` |
+| `Chờ cọc 30%` | Admin | move (`PATCH` with `date`, `time`) | the new time is free | new milestones and a new schedule version; still holds nothing | 409 `SCHEDULE_CLASH` |
+| `Chờ cọc 30%` | customer | start the deposit | nothing paid, no payment unknown, under review or left from an earlier schedule, the time is free | a waiting payment, or the open one again; the booking does not change | 409 `INVALID_STATE`; 409 `PAYMENT_PENDING`; 409 `PAYMENT_IN_REVIEW`; 409 `SCHEDULE_CLASH` |
+| `Chờ cọc 30%` | server | confirm the deposit from the gateway's verified result | the schedule is the one the payment was started for, and the time is still free | `Đã đặt lịch`, `Đã cọc 30%`, the jobs and one reminder, all together or not at all | not an error: 200, the booking stays `Chờ cọc 30%`, and the receipt is kept for review with the reason |
+| `Đã đặt lịch` | Admin | move | the new time is free, its own jobs not counted | milestones, jobs and an unsent reminder move; a new schedule version; the old time is free | 409 `SCHEDULE_CLASH` |
+| `Đã đặt lịch` | customer | start the remainder | `Đã cọc 30%`, shoot job `Đã xong`, a saved choice of at least one photo, no payment unknown, under review or left from an earlier schedule | a waiting payment, or the open one again; the booking does not change | 409 `INVALID_STATE`; 409 `PAYMENT_PENDING`; 409 `PAYMENT_IN_REVIEW` |
+| `Đã đặt lịch` | server | confirm the remainder from the gateway's verified result | the schedule, the shoot and the choice still fit | `Đã thanh toán đủ`; the status stays `Đã đặt lịch` | not an error: 200, the booking does not change, and the receipt is kept for review with the reason |
 | `Đã đặt lịch` | Admin | add the final link | `Đã thanh toán đủ` | `finalLink` is set | 409 `INVALID_STATE` |
 | `Đã đặt lịch` | customer | Nhận ảnh | `Đã thanh toán đủ` and a final link | `Hoàn thành`, and its conversation too | 409 `INVALID_STATE` |
 | `Chờ cọc 30%`, `Đã đặt lịch` | Admin | cancel (`PATCH` with `status` `Đã hủy`) | nothing else | `Đã hủy`; people and room free, jobs removed, unsent reminder stopped, payments kept | none |
@@ -433,15 +439,16 @@ Asking for a jump that is not in the table is refused by what was sent. A known 
 
 ### Payments: unknown, late and repeated results
 
-- **Only a verified result counts.** A payment becomes `Thành công` or `Thất bại` only from a result whose signature, reference and amount the server has verified. A forged or changed result is refused and changes nothing: it is not a failed payment, and it is not money received.
-- **One attempt at a time.** Each installment has at most one unfinished attempt. While it is still valid at the gateway, starting the payment again gives that same attempt back and makes no second one.
+- **Only a verified result counts.** A payment becomes `Thành công` or `Thất bại` only from a result whose signature, merchant, reference, owner and amount the server has verified. A forged or changed result is refused and changes nothing: it is not a failed payment, and it is not money received.
+- **One attempt at a time.** Each installment has at most one unfinished attempt. For 15 minutes, starting the payment again gives that same attempt back and makes no second one.
 - **Unknown stays unknown.** When an attempt is no longer valid and no verified result has come, it stays `Chờ thanh toán`. Time passing alone never makes it `Thất bại`. A new payment of that installment is refused until a verified result closes the attempt or the studio has settled it by hand, because the customer may already have been charged.
+- **One schedule per attempt.** An attempt belongs to the schedule it was started for. After a move, also after a move back, it cannot be continued, no new attempt starts until it has a verified result, and a success that still arrives is kept for review.
 - **A verified failure** makes the payment `Thất bại` and nothing else changes. The customer may then start again.
 - **A verified success is applied once.** The same result sent again changes nothing.
-- **Money that cannot be used is still recorded.** When a verified success arrives but the time was taken, the remainder's conditions no longer hold, or the booking was cancelled, the receipt is kept as money received, apart from the booking's `paymentStatus`, which does not change. The studio reviews it. Until then no further payment of that booking starts. The studio agrees a new time with the customer or refunds the money outside the app. The server never brings a cancelled booking back and never picks another time by itself.
+- **Money that cannot be used is still recorded.** When a verified success arrives but the schedule was changed, the time was taken, the remainder's conditions no longer hold, or the booking was cancelled, the receipt is kept as money received, apart from the booking's `paymentStatus`, which does not change. The studio reviews it. Until then no further payment of that booking starts. The studio agrees a new time with the customer or refunds the money outside the app. The server never brings a cancelled booking back and never picks another time by itself. The app has no refund, no request to the gateway about a payment and no way to close a review.
 - **A cancelled booking** takes no new payment. Its payments, finished or waiting, stay as they are.
 
-How the answers show a payment under review, how long an attempt is valid, and which signed fields the gateway returns are not specified yet. They belong to the gateway's own change of `06-payments.md`.
+`06-payments.md` gives the fields that show these cases (`outcome`, `needsReview`, `canRetry`), every message, and what must still be checked in the gateway's guide before the server is written. The customer and the Admin see the same fields in `payments` of the booking (`05-bookings.md`).
 
 ## Changes
 
@@ -449,3 +456,4 @@ How the answers show a payment under review, how long an attempt is valid, and w
 - 2026-12-02: specified lower case in the new Admin id rule, so the shared id table agrees with the Admin endpoint documentation (no behaviour change; the mock already worked this way).
 - 2026-12-22: prepared the shared rules for the PA#4 server, so that each file can be checked alone on a fresh seed: signed tokens with an eight-hour life; validation rules for broken bodies, types, lengths, dates and combined errors; seven demo sign-ins; seed records GS-1018, GS-1019, GS-1020 and `c-khanh`; independent file setups instead of one chain; the remainder only after the shoot and a saved choice of photos; one table of booking transitions; cancelling and late payments no longer turn an unknown payment into a failed one. Setup: this file has no examples; section 6 says what each other file needs.
 - 2026-12-22: added `GET /api/photos/:id/file` to the endpoints and said that previews are private, because a preview may be opened only by its customer, its staff and the Admin; `08-photos.md` and `09-reminders.md` now work alone, so only `06-payments.md` is left; said that replacing a choice of photos keeps the remainder open while clearing it closes it; said how reminders are sent and what happens to a sent one. The seed's records are the same; its previews are now real PNG files. Setup: this file has no examples; section 6 says what each other file needs.
+- 2026-12-22: replaced the endpoint where the browser reported a payment's result by `POST /api/payments/confirm`, which accepts only the gateway's signed result, because an unsigned word from the browser must never confirm a payment. Added the payment `outcome` values and the errors `PAYMENT_NOT_VERIFIED`, `PAYMENT_PENDING` and `PAYMENT_IN_REVIEW`; a payment now belongs to the schedule it was started for; `06-payments.md` works alone. The create row of the booking transitions no longer repeats the endpoint, so that the checker counts each endpoint once. Setup: this file has no examples; section 6 says what each other file needs, and which payment steps only the gateway can produce.

@@ -24,8 +24,13 @@ GS-1024 is not in the seed. The first examples below make Linh's agreement in `c
 | `remainder` | integer | `price` − `deposit`. |
 | `note` | string or null | The Admin's note from the consultation. |
 | `finalLink` | string or null | Link to the final files, once the Admin adds it. |
+| `payments` | list | Only in the answers of `GET /api/bookings` and `GET /api/bookings/:id`: every payment of the booking, oldest first, `[]` when there is none. Each has the fields of the payment object in `06-payments.md`. |
 
 For GS-1024: `price` 1800000, `deposit` 540000, `remainder` 1260000.
+
+`payments` is how the customer and the Admin find a payment again after a reload, and see that its outcome is unknown or that money waits for the studio's review (`needsReview`). When any payment of a booking has `needsReview` `true`, the booking takes no further payment. The list never holds the address of the gateway's page.
+
+The answers of the requests that change a booking (create, change, cancel, final link, Nhận ảnh) are the booking without `payments`, because none of those requests changes a stored payment. A screen that shows payments keeps the list it has read, or reads the booking again: a move or a cancellation can change a waiting payment's `canRetry` and `message`.
 
 ## What each status allows
 
@@ -37,6 +42,8 @@ For GS-1024: `price` 1800000, `deposit` 540000, `remainder` 1260000.
 | `Đã hủy` | the Admin cancelled it | no | no | no | no |
 
 A booking becomes `Đã đặt lịch` and `Đã thanh toán đủ` only through a payment confirmed by the server, never through a request that names a status. The whole table of transitions is in `README.md`, section 7.
+
+Every accepted move gives the booking a new schedule version, also a move back to an earlier time. A payment counts only for the schedule it was started for: when the booking is moved while a payment has no result, that payment cannot be continued, and money that arrives for it is recorded for the studio's review instead of confirming the new time. A move is never refused because of a payment (`06-payments.md`).
 
 Cancelling a booking keeps its `paymentStatus` and changes none of its payments. A payment still in `Chờ thanh toán` keeps that status until the gateway's result is known; money that arrives after the cancellation is recorded for the studio's review and does not bring the booking back (`06-payments.md`). Refunds are handled outside the app. When a booking becomes `Hoàn thành`, its conversation, if it has one, becomes `Hoàn thành` too.
 
@@ -319,7 +326,7 @@ Who may call: a customer (their own bookings) and an Admin (all bookings).
 
 Path and query parameters: none.
 
-Success: `200 OK` with a list of bookings, highest number first.
+Success: `200 OK` with a list of bookings, highest number first, each with its `payments`.
 
 Errors:
 
@@ -365,7 +372,8 @@ Content-Type: application/json
     "deposit": 540000,
     "remainder": 1260000,
     "note": "Khách mang thêm một bộ áo dài cá nhân. Chuẩn bị áo cử nhân và bằng tốt nghiệp cho buổi chụp.",
-    "finalLink": null
+    "finalLink": null,
+    "payments": []
   },
   {
     "id": "GS-1019",
@@ -390,7 +398,10 @@ Content-Type: application/json
     "deposit": 540000,
     "remainder": 1260000,
     "note": "Chụp cùng áo cử nhân của khoa.",
-    "finalLink": null
+    "finalLink": null,
+    "payments": [
+      {"id": "pay-1019-1", "bookingId": "GS-1019", "kind": "deposit", "amount": 540000, "status": "Thành công", "outcome": "applied", "needsReview": false, "canRetry": false, "expiresAt": null, "message": "Thanh toán cọc thành công. Studio đã giữ lịch cho bạn."}
+    ]
   },
   {
     "id": "GS-1018",
@@ -414,7 +425,8 @@ Content-Type: application/json
     "deposit": 207000,
     "remainder": 483000,
     "note": "Ảnh thẻ và ảnh CV nền xanh nhạt.",
-    "finalLink": null
+    "finalLink": null,
+    "payments": []
   }
 ]
 ```
@@ -453,7 +465,10 @@ Content-Type: application/json
     "deposit": 207000,
     "remainder": 483000,
     "note": "Ảnh CV nền trắng, áo sơ mi.",
-    "finalLink": null
+    "finalLink": null,
+    "payments": [
+      {"id": "pay-1022-1", "bookingId": "GS-1022", "kind": "deposit", "amount": 207000, "status": "Thành công", "outcome": "applied", "needsReview": false, "canRetry": false, "expiresAt": null, "message": "Thanh toán cọc thành công. Studio đã giữ lịch cho bạn."}
+    ]
   },
   {
     "id": "GS-1020",
@@ -477,7 +492,11 @@ Content-Type: application/json
     "deposit": 207000,
     "remainder": 483000,
     "note": "Ảnh hồ sơ nền xám, áo vest.",
-    "finalLink": null
+    "finalLink": null,
+    "payments": [
+      {"id": "pay-1020-1", "bookingId": "GS-1020", "kind": "deposit", "amount": 207000, "status": "Thành công", "outcome": "applied", "needsReview": false, "canRetry": false, "expiresAt": null, "message": "Thanh toán cọc thành công. Studio đã giữ lịch cho bạn."},
+      {"id": "pay-1020-2", "bookingId": "GS-1020", "kind": "remainder", "amount": 483000, "status": "Thành công", "outcome": "applied", "needsReview": false, "canRetry": false, "expiresAt": null, "message": "Thanh toán phần còn lại thành công."}
+    ]
   }
 ]
 ```
@@ -517,7 +536,8 @@ Content-Type: application/json
     "deposit": 540000,
     "remainder": 1260000,
     "note": "Khách mang thêm một bộ áo dài cá nhân. Chuẩn bị áo cử nhân và bằng tốt nghiệp cho buổi chụp.",
-    "finalLink": null
+    "finalLink": null,
+    "payments": []
   },
   {
     "id": "GS-1023",
@@ -541,7 +561,8 @@ Content-Type: application/json
     "deposit": 1005000,
     "remainder": 2345000,
     "note": "Nhóm 5 bạn, cần thêm 1 áo cử nhân.",
-    "finalLink": null
+    "finalLink": null,
+    "payments": []
   },
   {
     "id": "GS-1022",
@@ -565,7 +586,10 @@ Content-Type: application/json
     "deposit": 207000,
     "remainder": 483000,
     "note": "Ảnh CV nền trắng, áo sơ mi.",
-    "finalLink": null
+    "finalLink": null,
+    "payments": [
+      {"id": "pay-1022-1", "bookingId": "GS-1022", "kind": "deposit", "amount": 207000, "status": "Thành công", "outcome": "applied", "needsReview": false, "canRetry": false, "expiresAt": null, "message": "Thanh toán cọc thành công. Studio đã giữ lịch cho bạn."}
+    ]
   },
   {
     "id": "GS-1021",
@@ -589,7 +613,11 @@ Content-Type: application/json
     "deposit": 447000,
     "remainder": 1043000,
     "note": "Hai bạn mặc áo dài đôi màu xanh.",
-    "finalLink": "https://files.gradstudio.test/GS-1021"
+    "finalLink": "https://files.gradstudio.test/GS-1021",
+    "payments": [
+      {"id": "pay-1021-1", "bookingId": "GS-1021", "kind": "deposit", "amount": 447000, "status": "Thành công", "outcome": "applied", "needsReview": false, "canRetry": false, "expiresAt": null, "message": "Thanh toán cọc thành công. Studio đã giữ lịch cho bạn."},
+      {"id": "pay-1021-2", "bookingId": "GS-1021", "kind": "remainder", "amount": 1043000, "status": "Thành công", "outcome": "applied", "needsReview": false, "canRetry": false, "expiresAt": null, "message": "Thanh toán phần còn lại thành công."}
+    ]
   },
   {
     "id": "GS-1020",
@@ -613,7 +641,11 @@ Content-Type: application/json
     "deposit": 207000,
     "remainder": 483000,
     "note": "Ảnh hồ sơ nền xám, áo vest.",
-    "finalLink": null
+    "finalLink": null,
+    "payments": [
+      {"id": "pay-1020-1", "bookingId": "GS-1020", "kind": "deposit", "amount": 207000, "status": "Thành công", "outcome": "applied", "needsReview": false, "canRetry": false, "expiresAt": null, "message": "Thanh toán cọc thành công. Studio đã giữ lịch cho bạn."},
+      {"id": "pay-1020-2", "bookingId": "GS-1020", "kind": "remainder", "amount": 483000, "status": "Thành công", "outcome": "applied", "needsReview": false, "canRetry": false, "expiresAt": null, "message": "Thanh toán phần còn lại thành công."}
+    ]
   },
   {
     "id": "GS-1019",
@@ -638,7 +670,10 @@ Content-Type: application/json
     "deposit": 540000,
     "remainder": 1260000,
     "note": "Chụp cùng áo cử nhân của khoa.",
-    "finalLink": null
+    "finalLink": null,
+    "payments": [
+      {"id": "pay-1019-1", "bookingId": "GS-1019", "kind": "deposit", "amount": 540000, "status": "Thành công", "outcome": "applied", "needsReview": false, "canRetry": false, "expiresAt": null, "message": "Thanh toán cọc thành công. Studio đã giữ lịch cho bạn."}
+    ]
   },
   {
     "id": "GS-1018",
@@ -662,7 +697,8 @@ Content-Type: application/json
     "deposit": 207000,
     "remainder": 483000,
     "note": "Ảnh thẻ và ảnh CV nền xanh nhạt.",
-    "finalLink": null
+    "finalLink": null,
+    "payments": []
   }
 ]
 ```
@@ -700,7 +736,7 @@ Who may call: the booking's customer, and an Admin.
 
 Path parameters: `id`, the booking id. No query parameters.
 
-Success: `200 OK` with the booking.
+Success: `200 OK` with the booking and its `payments`.
 
 Errors:
 
@@ -746,7 +782,8 @@ Content-Type: application/json
   "deposit": 540000,
   "remainder": 1260000,
   "note": "Khách mang thêm một bộ áo dài cá nhân. Chuẩn bị áo cử nhân và bằng tốt nghiệp cho buổi chụp.",
-  "finalLink": null
+  "finalLink": null,
+  "payments": []
 }
 ```
 
@@ -783,7 +820,10 @@ Content-Type: application/json
   "deposit": 207000,
   "remainder": 483000,
   "note": "Ảnh CV nền trắng, áo sơ mi.",
-  "finalLink": null
+  "finalLink": null,
+  "payments": [
+    {"id": "pay-1022-1", "bookingId": "GS-1022", "kind": "deposit", "amount": 207000, "status": "Thành công", "outcome": "applied", "needsReview": false, "canRetry": false, "expiresAt": null, "message": "Thanh toán cọc thành công. Studio đã giữ lịch cho bạn."}
+  ]
 }
 ```
 
@@ -870,7 +910,7 @@ Body: either a new date and time, or a cancellation.
 | `time` | string | to change the time, with `date` | `HH:MM`, minutes `00` or `30`. The new start of the shoot. |
 | `status` | string | to cancel, alone | `Đã hủy`. Another booking status is understood but refused with 409; any other word is a 400. |
 
-A change keeps the package, the people and the room, computes the milestones again (`04-schedule.md`) and runs the clash check at the new time, without the booking's own jobs. For a booking in `Đã đặt lịch`, its jobs and its unsent reminder move with it, and its old time is free. A refused change leaves everything as it was.
+A change keeps the package, the people and the room, computes the milestones again (`04-schedule.md`) and runs the clash check at the new time, without the booking's own jobs. For a booking in `Đã đặt lịch`, its jobs and its unsent reminder move with it, and its old time is free. A payment that was started before the move cannot be continued afterwards, also not after a move back (`06-payments.md`). A refused change leaves everything as it was, the schedule version included.
 
 Cancelling makes the booking `Đã hủy` and frees its people and room: its jobs are removed and an unsent reminder is stopped. It keeps its `paymentStatus`, and its payments do not change, not even one still in `Chờ thanh toán` (`06-payments.md`).
 
@@ -1520,3 +1560,4 @@ Content-Type: application/json
 
 - 2026-12-02: first version, written before any front-end code calls these endpoints.
 - 2026-12-22: made the file work alone and wrote down the booking rules PA#4 checks. The refusal before the agreement, the proposal and Linh's answer now come before GS-1024 is created; the final link and Nhận ảnh are shown on GS-1020 from the seed; GS-1022 is moved back after its move; Khánh's own list and reads show who may see what. The make-up extra is refused when the package includes make-up, so nobody pays twice; a jump to another known status is 409; every wrong field of a mixed change is reported; cancelling no longer ends a waiting payment as failed, because its outcome is not known. Setup: an agreement in `c-linh`, made by the second and third examples; everything else is in the seed. GS-1024 never gets past `Chờ cọc 30%` here, because only the payment gateway can confirm a deposit.
+- 2026-12-22: `GET /api/bookings` and `GET /api/bookings/:id` now also answer with `payments`, so that the customer and the Admin can find a payment after a reload and see one that is unknown or under review; the other answers keep their fields. Said that a move gives the booking a new schedule version, so that money paid for one time never confirms another. Setup: as before, an agreement in `c-linh` made by the second and third examples; the payments shown are the seed's, and GS-1024 has none because this file starts no payment.

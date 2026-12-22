@@ -1,55 +1,244 @@
 # Payments
 
-Steps G7 (pay the 30% deposit through the test gateway: success gives `Đã đặt lịch`, failure leaves `Chờ cọc 30%` with a message) and G9 (pay the remaining 70% after the shoot and the choice of photos).
+Steps G7 (pay the 30% deposit) and G9 (pay the remaining 70% after the shoot and the choice of photos), through the VNPay sandbox.
 
-The rules in this file are those of `README.md`, section 7. The gateway steps and the examples below still show the PA#3 test gateway, where the browser itself says `success` or `failed`. That is not a confirmed payment, and none of those examples is evidence that a real payment works. They are to be replaced by the real gateway's signed result.
+**State of this file.** It describes what the server and the front end must do. Neither is built yet. VNPay is the team's conditional choice: the team has not yet confirmed that it has working sandbox credentials, that the sandbox accepts the return address below, or that a live payment works. No example here is evidence of a real payment.
+
+The examples run in order on a fresh seed and need no payment. They use three bookings of the seed: GS-1018 (Linh, waiting for its deposit), GS-1019 (Linh, shoot done, no photo chosen) and GS-1022 (Khánh, shoot not done). A signed result can come only from the gateway, so the examples show how `POST /api/payments/confirm` refuses everything else. What a real signed result does is in "Checks that need the gateway".
 
 ## How a payment runs
 
-The front end takes the same steps a real gateway needs, so PA#4 only swaps the target:
+1. The customer presses the pay button. The front end calls `POST /api/bookings/:id/payments` with the `kind`. The server works out the amount, saves an attempt and answers with the payment and a `redirectUrl` on the gateway.
+2. The browser leaves the app for `redirectUrl` as a full page. The customer pays, or cancels, on the gateway's page.
+3. The gateway sends the browser back to the app with a signed result in the address.
+4. The front end sends that signed text, unchanged, to `POST /api/payments/confirm`. The server verifies it and decides. The browser never says whether a payment succeeded.
+5. The front end opens `/#/payments/<payment id>`, which reads the payment with `GET /api/payments/:id`. That screen shows what the server has stored, never something taken from an address.
 
-1. The customer presses the pay button. The front end starts a payment of the booking with its kind. The answer holds the new payment, `Chờ thanh toán`, and a `redirectUrl`.
-2. The front end goes to `redirectUrl`: in PA#3 the app's own test gateway route `/#/test-payment/<payment id>`, labelled `Thanh toán thử nghiệm`, which offers a successful and a failed payment.
-3. The test gateway completes the payment with `success` or `failed`. The answer holds the finished payment, the booking's new status and a `returnUrl`.
-4. The front end goes to `returnUrl`, `/#/payments/<payment id>`. That screen reads the payment from the API and shows its status and message, never a result taken from the URL.
+The lecturer confirmed that verifying the signed result returned through the browser is enough. The API has no endpoint that the gateway calls and none that asks the gateway for a payment's state.
 
 ## The payment object
 
-| Field | Type | Meaning |
-|---|---|---|
-| `id` | string | `pay-<booking number>-<n>`, for example `pay-1024-1`. |
-| `bookingId` | string | The booking it pays. |
-| `kind` | string | `deposit` (the 30% deposit) or `remainder` (the remaining 70%). |
-| `amount` | integer | The booking's `deposit` or `remainder`, in đồng. The client never sends an amount. |
-| `status` | string | `Chờ thanh toán`, `Thành công` or `Thất bại`. |
-| `message` | string or null | `null` while `Chờ thanh toán`; afterwards the sentence the result screen shows. |
+The same object, with the same fields, is in every answer that holds a payment: the three endpoints below, and `payments` of a booking (`05-bookings.md`).
 
-| Payment | `status` | `message` |
-|---|---|---|
-| deposit, success | `Thành công` | `Thanh toán cọc thành công. Studio đã giữ lịch cho bạn.` |
-| remainder, success | `Thành công` | `Thanh toán phần còn lại thành công.` |
-| either kind, failed | `Thất bại` | `Thanh toán chưa thành công, bạn có thể thử lại.` |
-| deposit, success, but the agreed time was taken meanwhile | `Thành công`: the money was received, but it is not applied to the booking (see below) | `Giờ đã chốt không còn trống, vui lòng liên hệ studio để chọn giờ khác.` |
-
-Only `GET /api/payments/:id` and `POST /api/payments/:id/complete` include a short `booking` with its `id`, `status` and `paymentStatus` after the request.
-
-## What a finished payment changes
-
-| Payment | Booking before | Booking after | Also |
+| Field | Type | Null | Meaning |
 |---|---|---|---|
-| deposit, success | `Chờ cọc 30%`, `Chưa thanh toán` | `Đã đặt lịch`, `Đã cọc 30%` | The slot is held: one job per milestone (`07-jobs.md`), so the people and the room are busy from now on, and one reminder (`09-reminders.md`). |
-| remainder, success, with the shoot done and a choice of photos saved | `Đã đặt lịch`, `Đã cọc 30%` | `Đã đặt lịch`, `Đã thanh toán đủ` | The Admin can now add the final link. |
-| success that cannot be applied: the time was taken, the shoot or the choice is no longer there, or the booking is `Đã hủy` | unchanged | unchanged | The receipt is kept and waits for the studio's review. No job and no reminder are made. No further payment of the booking starts until the review is done; a refund is made outside the app. |
-| failed or cancelled at the gateway, as a verified result | unchanged | unchanged | The customer can start a new payment if the booking still allows it. |
-| no result yet, or a result that is forged or changed | unchanged | unchanged | The payment stays `Chờ thanh toán`. A refused result is not a failed payment. |
+| `id` | string | never | `pay-<booking number>-<n>`, for example `pay-1018-1`. The number to give the studio when asking about a payment. It is not the reference the gateway knows. |
+| `bookingId` | string | never | The booking it pays. |
+| `kind` | string | never | `deposit` (30%) or `remainder` (70%). |
+| `amount` | integer | never | The booking's `deposit` or `remainder` when the attempt was made, in đồng. |
+| `status` | string | never | `Chờ thanh toán`, `Thành công` or `Thất bại`. `Thành công` means that the money was received. It does not say that the booking is confirmed: `outcome` does. |
+| `outcome` | string | never | A code value, see the next table. |
+| `needsReview` | boolean | never | `true` when the studio has to look at this payment before the booking can take another one. |
+| `canRetry` | boolean | never | `true` when no payment and no booking status stands in the way of pressing the pay button for this `kind` again. See below. |
+| `expiresAt` | string | yes | The moment, on the real clock, after which this attempt's `redirectUrl` is no longer given out. It stays after the payment has ended. `null` for the made-up payments of the seed. |
+| `message` | string | yes | The Vietnamese sentence the screen shows. `null` only for `waiting` when nothing stands in the way. |
 
-For GS-1024 the deposit creates the jobs `GS-1024-makeup` (Mai, 24/10/2026 13:00–14:00, Khu makeup) and `GS-1024-shoot` (Tuấn, 14:00–16:00, Phòng B), both `Chưa bắt đầu`, and the reminder `GS-1024-R1`, `Chờ gửi`, sent at 2026-10-23T13:00:00+07:00 (24 hours before the make-up).
+| `outcome` | `status` | `needsReview` | Meaning |
+|---|---|---|---|
+| `waiting` | `Chờ thanh toán` | `false` | No result yet, and `expiresAt` has not passed. |
+| `unknown` | `Chờ thanh toán` | `true` | No result, and `expiresAt` has passed. The customer may or may not have been charged. |
+| `applied` | `Thành công` | `false`, or `true` after a second receipt | The money was received and the booking changed. |
+| `review` | `Thành công` | `true` | The money was received, but the booking did not change. |
+| `failed` | `Thất bại` | `false` | The gateway's verified result says that the payment failed or was cancelled. |
+
+- `outcome`, `needsReview`, `canRetry` and `message` are worked out when the answer is made, so a payment turns from `waiting` to `unknown` without any request.
+- `canRetry` is `false` when the booking is `Đã hủy`, when this installment is paid, when any payment of the booking has `needsReview` `true`, or when the open attempt belongs to an earlier schedule. It is `true` for a payment that can be continued and after a verified failure. It covers payments and the booking's status only. Starting still checks the time, the shoot and the choice of photos, so it can answer 409 even when `canRetry` is `true`. The pay button follows `canRetry`, not the words of `message`.
+- `redirectUrl` is not a field of the payment. Only `POST /api/bookings/:id/payments` gives it, to the booking's customer. No other answer, and no Admin, gets it.
+- No answer holds the merchant reference, the gateway's transaction number, the returned text, the schedule version or a secret.
+
+### Messages
+
+| Payment | `message` |
+|---|---|
+| `waiting` | `null` |
+| `waiting`, and the schedule changed after it was started | `Lịch chụp đã thay đổi nên không thể tiếp tục giao dịch này. Nếu bạn đã thanh toán, vui lòng liên hệ studio.` |
+| `waiting`, and the booking was cancelled | `Booking đã hủy nên không thể tiếp tục giao dịch này. Nếu bạn đã thanh toán, vui lòng liên hệ studio.` |
+| `unknown` | `Chưa có kết quả từ cổng thanh toán. Vui lòng không thanh toán lại, studio sẽ đối soát.` |
+| `applied`, deposit | `Thanh toán cọc thành công. Studio đã giữ lịch cho bạn.` |
+| `applied`, remainder | `Thanh toán phần còn lại thành công.` |
+| `applied`, and a second receipt came for the same attempt | `Đã nhận thêm một khoản tiền cho phần đã thanh toán. Studio sẽ đối soát và liên hệ với bạn.` |
+| `failed` | `Thanh toán chưa thành công, bạn có thể thử lại.` |
+| `review` | One of the sentences in "Money that cannot be applied". |
+
+### Which answer holds what
+
+| Answer | Who gets it | `payment` | `booking` | `redirectUrl` |
+|---|---|---|---|---|
+| `POST /api/bookings/:id/payments`, 201 and 200 | the booking's customer | yes | no | yes |
+| `GET /api/payments/:id`, 200 | the booking's customer, an Admin | yes | `id`, `status`, `paymentStatus` | no |
+| `POST /api/payments/confirm`, 200 | the booking's customer | yes | `id`, `status`, `paymentStatus` | no |
+| `GET /api/bookings` and `GET /api/bookings/:id`, 200 (`05-bookings.md`) | the booking's customer, an Admin | in the list `payments`, oldest first | the whole booking | no |
+
+The customer and the Admin find a payment again, also after a reload or on another device, through `payments` of the booking. Nobody has to remember an id or an address.
+
+## The attempt the server keeps
+
+Each payment is one attempt. When it is made, the server saves these values and never changes them afterwards:
+
+| Saved value | Rule |
+|---|---|
+| Merchant reference | Random, new for each attempt, never used again, also not after the seed was run again. It is not the payment id: the seed always starts at the same ids, and the gateway must never see one reference twice. |
+| Merchant, booking, customer, `kind` | From the server's configuration, the path, the token and the checked body. |
+| Amount and currency | The booking's `deposit` or `remainder`, a whole number of đồng, and `VND`. Never from the request. |
+| Schedule version | The number of the booking's schedule at that moment. Every accepted move of the booking, also a move back to an earlier time, gives it a new number that was never used before. |
+| Expiry | 15 minutes after the attempt was made, on the real clock. |
+
+The description that the gateway shows with a payment names the payment id, so that the studio can find a payment in the gateway's own records.
+
+### Amounts sent to the gateway
+
+The gateway's amount is the number of đồng multiplied by 100. The server multiplies whole numbers and compares the returned amount as a string of decimal digits: no sign, no separator, no decimal point, no leading zero.
+
+| Payment | đồng | Gateway amount |
+|---|---|---|
+| GS-1024, deposit (30% of 1800000) | 540000 | `54000000` |
+| GS-1024, remainder | 1260000 | `126000000` |
+| GS-1018, deposit (30% of 690000) | 207000 | `20700000` |
+| GS-1019, remainder | 1260000 | `126000000` |
+
+### What is known about the gateway
+
+The plan is the VNPay payment API 2.1.0. The team's notes come from the provider's [payment guide](https://sandbox.vnpayment.vn/apis/docs/thanh-toan-pay/pay.html), read on 2026-12-15, and its [signing guide](https://sandbox.vnpayment.vn/apis/docs/chuyen-doi-thuat-toan/changeTypeHash.html). They were not read again for this change. Everything marked "to check" must be read in the provider's guide before the server is written, and nothing here may be used instead of that guide.
+
+| Topic | What the plan uses | Source | To check before the server is written |
+|---|---|---|---|
+| Signature | HMAC-SHA512 over the sorted, URL-encoded parameters, made and verified on the server only | team's notes | Which returned parameters are included, how a space and an empty value are encoded, and the letter case of the signature |
+| Amount | `vnp_Amount`, đồng × 100 | team's notes for the unit | That the returned amount has the same unit and form |
+| Merchant | `vnp_TmnCode` | team's notes | That it is always returned |
+| Reference | `vnp_TxnRef`: letters and digits, at most 100, not repeated within a day | team's notes | Nothing more |
+| Expiry | `vnp_ExpireDate`, required, GMT+7, real clock | team's notes | The shortest and the longest time allowed; that a payment cannot be finished after it |
+| Success | `vnp_ResponseCode` and `vnp_TransactionStatus` are both `00` | team's notes | Nothing more |
+| Failure and cancellation | A signed result with other codes | the field names only | Which codes mean that no money was taken; whether `vnp_TransactionStatus` is present after a cancellation |
+| Transaction number | The gateway's own number of the transaction | assumed | The parameter's name; what it holds after a cancellation |
+| Currency | Stored as `VND`; compared only when the result names a currency | assumed | Whether the result names one |
+| Return address | `http://localhost:4173/payment-return.html` | the course's rule for the host and port | That the sandbox account accepts it |
+
+## Back from the gateway
+
+This part is work the front end still has to do. Today the client opens `redirectUrl` as a route inside the app and has a screen that lets the browser choose the result. Both must go.
+
+Two addresses must not be confused:
+
+| Address | What it is |
+|---|---|
+| `http://localhost:4173/payment-return.html` | A small static page of the front end. The gateway sends the browser here with `GET`. It has no rights and decides nothing. |
+| `POST /api/payments/confirm` | The endpoint. It needs the customer's token. The gateway never calls it. |
+
+Going out:
+
+- The front end checks that `redirectUrl` is an absolute `https` address on the sandbox host it expects, then leaves with a full page load in the same tab. It never treats it as a route of the app.
+- Before leaving it keeps the payment id in the tab's `sessionStorage`. This is only a hint for finding the payment again.
+
+Coming back:
+
+1. `payment-return.html` reads the text after `?` once, exactly as it came. It does not decode, sort or split it.
+2. It keeps that text in the tab's `sessionStorage`, with the time, and replaces its own address in the history at once, so that the query is no longer in the address bar or behind the Back button.
+3. It goes to `/#/payments/return` without the query. It loads nothing from another host, sends no referrer (`no-referrer`) and logs nothing.
+4. `/#/payments/return` is a screen for customers. It sends the kept text to `POST /api/payments/confirm`. After 200 it replaces itself with `/#/payments/<payment id>`.
+
+| Situation | What the front end does |
+|---|---|
+| The session has expired, or the answer is 401 | Keeps the text, goes to sign-in with a message and comes back to `/#/payments/return`. The same customer signs in, and the text is sent then. |
+| Another account signs in | The answer is 404 and nothing changes. The screen says that the payment was not found in this account. The text stays, so that the right customer can still sign in. |
+| No answer, or 500 | Keeps the text and offers `Thử lại`. Sending the same result again is safe. |
+| 200, 400 or 409 | The result has been dealt with. Deletes the text and the hint. After 400 or 409 it links to the payment (when the hint is there) and to the booking. |
+| Reload or Back before an answer | Sends the kept text again. |
+| Reload or Back after an answer, or the screen opened directly | There is no text. Sends nothing and links to `Lịch chụp của tôi`. |
+| The gateway sent no query, or the customer closed its page | Nothing is sent. The payment stays as it is, and the booking shows it. |
+
+The kept text is deleted after 30 minutes in any case, and is gone when the tab closes. It is never put in `localStorage`, an address, a message or a log. No address ever holds a token. The server must not log the body of `POST /api/payments/confirm`, and the static server that serves the page should not log queries.
+
+## What a result changes
+
+### Checking a returned result
+
+The server checks in this order and stops at the first failure:
+
+1. The caller: a token (401) and the role `customer` (403).
+2. The form of `gatewayResult` (400, `VALIDATION_ERROR`).
+3. The signature, over the original values as the gateway defines it, with a comparison that takes the same time for every wrong value; then the merchant (400, `PAYMENT_NOT_VERIFIED`). Until this step has passed, nothing in the text is believed or looked up.
+4. The reference: an attempt that belongs to the caller (404).
+5. The amount, and the currency when the result names one, against the saved attempt (400, `PAYMENT_NOT_VERIFIED`).
+6. What the result says: success, final failure or neither (409, `PAYMENT_PENDING`, when neither).
+7. Whether it is new, a repetition or a contradiction, and whether the booking can still take it.
+
+| Verified result | Read as |
+|---|---|
+| Both codes are `00`, and the gateway's transaction number is there and is not known from another attempt | Success |
+| Neither code is `00`, and the codes are on the list of final failures taken from the provider's guide. A cancelled result may lack a field that only a success has. | Final failure |
+| Anything else: one code `00` and the other not, a code that is not on the list, a success without a transaction number, a transaction number that belongs to another attempt | Not final. Nothing changes and the payment stays `Chờ thanh toán`. A code other than `00` alone does not prove that no money was taken. |
+
+### Every case
+
+"Occupancy" means busy people and rooms. Where the table says "nothing", the payment, the booking, its jobs, its reminder, its occupancy and the choice of photos are all as before.
+
+| Event | Payment | Booking and the rest | Answer |
+|---|---|---|---|
+| Payment started | new, `waiting` | nothing; no occupancy | 201 |
+| Started again, still valid, same schedule | the same one | nothing | 200, the same `payment.id` and `redirectUrl` |
+| Two starts at the same moment | one attempt | nothing | one 201, one 200 |
+| Deposit succeeds, same schedule, time still free | `applied` | `Đã đặt lịch`, `Đã cọc 30%`, one job per milestone, occupancy and one reminder, all together or not at all | 200 |
+| Remainder succeeds, shoot `Đã xong`, at least one photo chosen | `applied` | `Đã thanh toán đủ`; the status stays `Đã đặt lịch` | 200 |
+| Success that cannot be applied | `review`, one receipt | nothing | 200, with `needsReview` `true` and the reason |
+| Final failure or cancellation at the gateway | `failed` | nothing | 200 |
+| The same result again, once or many times, also at the same moment | as stored | nothing | 200, the stored payment and the booking as it is now |
+| Another failure for a payment that has `failed` | as stored | nothing | 200, the stored payment |
+| A failure for a payment that is `Thành công` | as stored | nothing | 409 `INVALID_STATE` |
+| A second, different transaction for an attempt that is `Thành công` | as stored, with a second receipt and `needsReview` `true` | nothing | 200, with the reason |
+| A success for a payment that had `failed` | `review`, one receipt | nothing | 200, with the reason |
+| Not final | as stored | nothing | 409 `PAYMENT_PENDING` |
+| Forged, changed, unsigned or for another merchant or amount | nothing | nothing | 400 `PAYMENT_NOT_VERIFIED` |
+| The customer never comes back | `waiting`, then `unknown` | nothing | |
+| Success after `expiresAt`, everything else still holds | `applied` | as for a success in time | 200 |
+
+- For GS-1024 an applied deposit makes the jobs `GS-1024-makeup` (Mai, 24/10/2026 13:00–14:00, Khu makeup) and `GS-1024-shoot` (Tuấn, 14:00–16:00, Phòng B), both `Chưa bắt đầu`, and the reminder `GS-1024-R1`, `Chờ gửi`, with `sendAt` 2026-10-23T13:00:00+07:00.
+- Results and starts for one booking are handled one after the other. Each reads the state the one before it left. The deposit also waits for changes of the calendar, such as another deposit, a move or new opening hours, so that two bookings never get the same person or room.
+- A receipt is one transaction of the gateway. It is stored once, whatever is sent again. At most one receipt is applied to each installment of a booking.
+- The receipt and the decision about it are stored together before the answer is sent. When the answer is lost, sending the same result again gives the stored one.
+- A repeated result is verified like the first one. A changed copy of a result that was applied is refused with 400.
+
+### Money that cannot be applied
+
+A verified success is always kept, because the customer has paid. It is not applied when one of these is true. The first one that applies gives the `message`:
+
+| # | Reason | `message` |
+|---|---|---|
+| 1 | The booking is `Đã hủy`. | `Đã nhận tiền nhưng booking đã hủy. Studio sẽ đối soát và liên hệ với bạn.` |
+| 2 | The installment is paid already. | `Đã nhận thêm một khoản tiền cho phần đã thanh toán. Studio sẽ đối soát và liên hệ với bạn.` |
+| 3 | The gateway had already reported this attempt as failed, or another payment of the booking has `needsReview` `true`. | `Đã nhận tiền nhưng cần kiểm tra lại các giao dịch của booking. Studio sẽ đối soát và liên hệ với bạn.` |
+| 4 | The booking has another schedule version than the attempt. | `Đã nhận tiền nhưng lịch chụp đã thay đổi sau khi bắt đầu thanh toán. Studio sẽ đối soát và liên hệ với bạn.` |
+| 5 | Deposit: a person or the room is no longer free. | `Giờ đã chốt không còn trống, vui lòng liên hệ studio để chọn giờ khác.` |
+| 6 | Remainder: the shoot job is not `Đã xong`, or no photo is chosen. | `Đã nhận tiền nhưng buổi chụp chưa hoàn thành hoặc chưa có ảnh được chọn. Studio sẽ đối soát và liên hệ với bạn.` |
+
+- The booking keeps its `status` and `paymentStatus`: `Chờ cọc 30%` stays `Chờ cọc 30%`, and `Đã hủy` stays `Đã hủy`. No job, occupancy or reminder is made, and existing ones stay. Nothing is applied later by itself, also not when the time becomes free again.
+- No further payment of the booking starts.
+- The answer is 200, not an error, because the request did something: it recorded money. A 4xx answer always means that nothing changed.
+
+### When the schedule changes
+
+An attempt pays for the schedule the customer saw. After a move, the attempt belongs to an earlier version for good.
+
+| What happened after the payment started | Starting again | A verified success |
+|---|---|---|
+| Nothing | gives the same attempt back | is applied when the other conditions hold |
+| The booking was moved | 409 `PAYMENT_PENDING`; the old `redirectUrl` is never given out again | `review`, reason 4 |
+| It was moved and moved back | the same as moved: the version is new | `review`, reason 4 |
+| It was moved, then the gateway returned a verified failure for the attempt | gives a new attempt for the new schedule | a success of the new attempt is applied |
+| It was cancelled | 409 `INVALID_STATE` | `review`, reason 1 |
+
+A move and a cancellation are never refused because of an open payment. They do not change the payment.
+
+### What the studio settles by hand
+
+The app has no endpoint for a refund, for asking the gateway about a payment, or for closing a review. The studio looks up the payment in the gateway's own records, and refunds or agrees a new time with the customer outside the app. Until a verified result arrives, an `unknown` payment therefore stays `unknown` and the booking takes no new payment. This is a known limit of this version.
+
+`APP_NOW` decides business dates and when a reminder is due. `expiresAt`, the gateway's times and the life of a token use the real clock.
 
 ## Endpoints
 
 ### POST /api/bookings/:id/payments
 
-Start a payment. Who may call: the booking's customer.
+Start a payment, or continue the open one. Who may call: the booking's customer.
 
 Path parameters: `id`, the booking id. No query parameters.
 
@@ -59,17 +248,19 @@ Body:
 |---|---|---|---|
 | `kind` | string | yes | `deposit` or `remainder`. |
 
-- `deposit`: the booking must be `Chờ cọc 30%` and `Chưa thanh toán`. A `Chờ cọc 30%` booking holds nothing, so the clash check (`04-schedule.md`) runs again for its milestones.
-- `remainder`: the booking must be `Đã đặt lịch` and `Đã cọc 30%`, its shoot job (`07-jobs.md`) must be `Đã xong`, and the customer must have saved a choice of at least one photo (`08-photos.md`). The same conditions are checked again when the payment is confirmed, because the job can be corrected and the choice cleared in between.
-- Each installment has at most one unfinished attempt. While it is still valid at the gateway, starting the payment again gives the same attempt back. Once it is no longer valid and no verified result has come, its outcome is unknown: it stays `Chờ thanh toán`, and a new attempt is refused until a verified result or the studio settles it. Time passing alone never makes it `Thất bại`.
-- Two requests at the same moment never make two attempts.
+An `amount`, a `price`, a currency or any other field is ignored and never stored.
 
-Success: `201 Created`.
+- `deposit`: the booking must be `Chờ cọc 30%` and `Chưa thanh toán`. Such a booking holds nothing, so the clash check (`04-schedule.md`) runs again for its milestones.
+- `remainder`: the booking must be `Đã đặt lịch` and `Đã cọc 30%`, its shoot job (`07-jobs.md`) must be `Đã xong`, and a choice of at least one photo must be saved (`08-photos.md`).
+- These conditions are checked every time, also before the open attempt is given back, and once more when the result is confirmed.
+- The server builds and signs `redirectUrl` itself. Starting a payment makes no request to the gateway.
+
+Success: `201 Created` with a new attempt, or `200 OK` with the attempt that is still open: made for the same installment and the same schedule, no result yet, `expiresAt` not passed. Both answers have the same fields.
 
 | Field | Type | Meaning |
 |---|---|---|
-| `payment` | object | The new payment, `Chờ thanh toán`, `message` `null`. |
-| `redirectUrl` | string | Where the front end goes next: `/#/test-payment/<payment id>` in PA#3; the gateway's own page in PA#4. |
+| `payment` | object | The payment, `waiting`. |
+| `redirectUrl` | string | The gateway's page for this attempt: an absolute `https` address on the sandbox host, never a route of the app. |
 
 Errors:
 
@@ -79,67 +270,27 @@ Errors:
 | 401 | `UNAUTHORIZED` | No token, or an unknown token. | `Bạn cần đăng nhập để tiếp tục.` |
 | 403 | `FORBIDDEN` | Admin, staff or Superadmin. | `Tài khoản của bạn không có quyền thực hiện thao tác này.` |
 | 404 | `NOT_FOUND` | No booking with this id, or another customer's booking. | `Không tìm thấy booking <id>.` |
-| 409 | `INVALID_STATE` | In this order: the booking is `Đã hủy`; the installment is paid already; a remainder before the deposit; a payment of the booking waits for the studio's review or its outcome is unknown; a remainder before the shoot is done; a remainder without a saved choice of photos. | `Booking <id> đã hủy.`; `Booking <id> đã thanh toán cọc.` or `Booking <id> đã thanh toán đủ.`; `Cần thanh toán cọc 30% trước khi thanh toán phần còn lại.`; `Booking <id> có khoản thanh toán đang chờ studio đối soát.`; `Cần hoàn thành buổi chụp trước khi thanh toán phần còn lại.`; `Cần chọn ảnh trước khi thanh toán phần còn lại.` |
-| 409 | `SCHEDULE_CLASH` | A deposit, and the agreed time is no longer free. | `Giờ đã chốt không còn trống, vui lòng liên hệ studio để chọn giờ khác.` |
+| 409 | see the next table | The booking cannot take this payment now. | see the next table |
+| 500 | `SERVER_ERROR` | The gateway's settings are missing on the server. Checked last, after the 409 answers. No attempt is made. | `Hệ thống đang gặp sự cố, vui lòng thử lại sau.` |
 
-#### Example: Linh starts the 30% deposit of GS-1024 (G7)
+The 409 answers, in the order they are checked:
 
-```http
-POST /api/bookings/GS-1024/payments
-Authorization: Bearer {{token:linh}}
-Content-Type: application/json
-
-{"kind": "deposit"}
-```
-
-```http
-HTTP/1.1 201 Created
-Content-Type: application/json
-
-{
-  "payment": {"id": "pay-1024-1", "bookingId": "GS-1024", "kind": "deposit", "amount": 540000, "status": "Chờ thanh toán", "message": null},
-  "redirectUrl": "/#/test-payment/pay-1024-1"
-}
-```
-
-#### Example: 409, the remainder before the deposit
-
-```http
-POST /api/bookings/GS-1024/payments
-Authorization: Bearer {{token:linh}}
-Content-Type: application/json
-
-{"kind": "remainder"}
-```
-
-```http
-HTTP/1.1 409 Conflict
-Content-Type: application/json
-
-{"error": {"code": "INVALID_STATE", "message": "Cần thanh toán cọc 30% trước khi thanh toán phần còn lại."}}
-```
-
-#### Example: 400, an unknown kind
-
-```http
-POST /api/bookings/GS-1024/payments
-Authorization: Bearer {{token:linh}}
-Content-Type: application/json
-
-{"kind": "full"}
-```
-
-```http
-HTTP/1.1 400 Bad Request
-Content-Type: application/json
-
-{"error": {"code": "VALIDATION_ERROR", "message": "Dữ liệu chưa hợp lệ, vui lòng kiểm tra lại các trường được đánh dấu.", "fields": {"kind": "Vui lòng chọn loại thanh toán: deposit hoặc remainder."}}}
-```
+| # | `code` | When | `message` |
+|---|---|---|---|
+| 1 | `INVALID_STATE` | The booking is `Đã hủy`. | `Booking <id> đã hủy.` |
+| 2 | `INVALID_STATE` | The installment is paid. | `Booking <id> đã thanh toán cọc.` or `Booking <id> đã thanh toán đủ.` |
+| 3 | `INVALID_STATE` | A remainder before the deposit. | `Cần thanh toán cọc 30% trước khi thanh toán phần còn lại.` |
+| 4 | `PAYMENT_IN_REVIEW` | Money was received that waits for the studio's review. | `Booking <id> có khoản thanh toán đang chờ studio đối soát.` |
+| 5 | `PAYMENT_PENDING` | An earlier attempt has expired without a result. | `Giao dịch <payment id> chưa có kết quả từ cổng thanh toán. Vui lòng không thanh toán lại, studio sẽ đối soát.` |
+| 6 | `PAYMENT_PENDING` | An earlier attempt has not expired and has no result, but the booking was moved after it was started. | `Lịch chụp đã thay đổi khi giao dịch <payment id> chưa có kết quả. Vui lòng liên hệ studio trước khi thanh toán lại.` |
+| 7 | `INVALID_STATE` | A remainder before the shoot is done. | `Cần hoàn thành buổi chụp trước khi thanh toán phần còn lại.` |
+| 8 | `INVALID_STATE` | A remainder without a saved choice of photos. | `Cần chọn ảnh trước khi thanh toán phần còn lại.` |
+| 9 | `SCHEDULE_CLASH` | A deposit, and the agreed time is no longer free. | `Giờ đã chốt không còn trống, vui lòng liên hệ studio để chọn giờ khác.` |
 
 #### Example: 401, no token
 
 ```http
-POST /api/bookings/GS-1024/payments
+POST /api/bookings/GS-1018/payments
 Content-Type: application/json
 
 {"kind": "deposit"}
@@ -155,7 +306,7 @@ Content-Type: application/json
 #### Example: 403, the Admin cannot pay for the customer
 
 ```http
-POST /api/bookings/GS-1024/payments
+POST /api/bookings/GS-1018/payments
 Authorization: Bearer {{token:thao}}
 Content-Type: application/json
 
@@ -169,10 +320,78 @@ Content-Type: application/json
 {"error": {"code": "FORBIDDEN", "message": "Tài khoản của bạn không có quyền thực hiện thao tác này."}}
 ```
 
-#### Example: 404, another customer's booking
+#### Example: 404, Khánh tries to pay Linh's deposit
 
 ```http
-POST /api/bookings/GS-1022/payments
+POST /api/bookings/GS-1018/payments
+Authorization: Bearer {{token:customer2}}
+Content-Type: application/json
+
+{"kind": "deposit"}
+```
+
+```http
+HTTP/1.1 404 Not Found
+Content-Type: application/json
+
+{"error": {"code": "NOT_FOUND", "message": "Không tìm thấy booking GS-1018."}}
+```
+
+#### Example: 404, unknown booking
+
+```http
+POST /api/bookings/GS-9999/payments
+Authorization: Bearer {{token:linh}}
+Content-Type: application/json
+
+{"kind": "deposit"}
+```
+
+```http
+HTTP/1.1 404 Not Found
+Content-Type: application/json
+
+{"error": {"code": "NOT_FOUND", "message": "Không tìm thấy booking GS-9999."}}
+```
+
+#### Example: 400, an unknown kind
+
+```http
+POST /api/bookings/GS-1018/payments
+Authorization: Bearer {{token:linh}}
+Content-Type: application/json
+
+{"kind": "full"}
+```
+
+```http
+HTTP/1.1 400 Bad Request
+Content-Type: application/json
+
+{"error": {"code": "VALIDATION_ERROR", "message": "Dữ liệu chưa hợp lệ, vui lòng kiểm tra lại các trường được đánh dấu.", "fields": {"kind": "Vui lòng chọn loại thanh toán: deposit hoặc remainder."}}}
+```
+
+#### Example: 400, an amount instead of a kind
+
+```http
+POST /api/bookings/GS-1018/payments
+Authorization: Bearer {{token:linh}}
+Content-Type: application/json
+
+{"amount": 1000}
+```
+
+```http
+HTTP/1.1 400 Bad Request
+Content-Type: application/json
+
+{"error": {"code": "VALIDATION_ERROR", "message": "Dữ liệu chưa hợp lệ, vui lòng kiểm tra lại các trường được đánh dấu.", "fields": {"kind": "Vui lòng chọn loại thanh toán: deposit hoặc remainder."}}}
+```
+
+#### Example: 409, the remainder before the deposit
+
+```http
+POST /api/bookings/GS-1018/payments
 Authorization: Bearer {{token:linh}}
 Content-Type: application/json
 
@@ -180,23 +399,213 @@ Content-Type: application/json
 ```
 
 ```http
-HTTP/1.1 404 Not Found
+HTTP/1.1 409 Conflict
 Content-Type: application/json
 
-{"error": {"code": "NOT_FOUND", "message": "Không tìm thấy booking GS-1022."}}
+{"error": {"code": "INVALID_STATE", "message": "Cần thanh toán cọc 30% trước khi thanh toán phần còn lại."}}
+```
+
+#### Example: Linh starts the deposit of GS-1018 (G7)
+
+The refusals above used up no number, so this is `pay-1018-1`. The address and the time are different on every run, so they are shown as `…`.
+
+```http
+POST /api/bookings/GS-1018/payments
+Authorization: Bearer {{token:linh}}
+Content-Type: application/json
+
+{"kind": "deposit"}
+```
+
+```http
+HTTP/1.1 201 Created
+Content-Type: application/json
+
+{
+  "payment": {"id": "pay-1018-1", "bookingId": "GS-1018", "kind": "deposit", "amount": 207000, "status": "Chờ thanh toán", "outcome": "waiting", "needsReview": false, "canRetry": true, "expiresAt": "…", "message": null},
+  "redirectUrl": "…"
+}
+```
+
+#### Example: Linh presses the button again, with an amount of her own
+
+The attempt is still open, so the same payment comes back. The sent amount, price and currency are ignored.
+
+```http
+POST /api/bookings/GS-1018/payments
+Authorization: Bearer {{token:linh}}
+Content-Type: application/json
+
+{"kind": "deposit", "amount": 1000, "price": 1000, "currency": "USD"}
+```
+
+```http
+HTTP/1.1 200 OK
+Content-Type: application/json
+
+{
+  "payment": {"id": "pay-1018-1", "bookingId": "GS-1018", "kind": "deposit", "amount": 207000, "status": "Chờ thanh toán", "outcome": "waiting", "needsReview": false, "canRetry": true, "expiresAt": "…", "message": null},
+  "redirectUrl": "…"
+}
+```
+
+#### Example: 409, the deposit of GS-1019 is paid already
+
+```http
+POST /api/bookings/GS-1019/payments
+Authorization: Bearer {{token:linh}}
+Content-Type: application/json
+
+{"kind": "deposit"}
+```
+
+```http
+HTTP/1.1 409 Conflict
+Content-Type: application/json
+
+{"error": {"code": "INVALID_STATE", "message": "Booking GS-1019 đã thanh toán cọc."}}
+```
+
+#### Example: 409, the shoot of GS-1022 is not done
+
+```http
+POST /api/bookings/GS-1022/payments
+Authorization: Bearer {{token:customer2}}
+Content-Type: application/json
+
+{"kind": "remainder"}
+```
+
+```http
+HTTP/1.1 409 Conflict
+Content-Type: application/json
+
+{"error": {"code": "INVALID_STATE", "message": "Cần hoàn thành buổi chụp trước khi thanh toán phần còn lại."}}
+```
+
+#### Example: 409, the shoot of GS-1019 is done, but no photo is chosen
+
+```http
+POST /api/bookings/GS-1019/payments
+Authorization: Bearer {{token:linh}}
+Content-Type: application/json
+
+{"kind": "remainder"}
+```
+
+```http
+HTTP/1.1 409 Conflict
+Content-Type: application/json
+
+{"error": {"code": "INVALID_STATE", "message": "Cần chọn ảnh trước khi thanh toán phần còn lại."}}
+```
+
+#### Example: setup, Linh chooses one photo of GS-1019
+
+This request belongs to `08-photos.md`. The answer lists all 31 previews of the seed; the first two are shown.
+
+```http
+PUT /api/bookings/GS-1019/selection
+Authorization: Bearer {{token:linh}}
+Content-Type: application/json
+
+{"photoIds": ["GS-1019-P01"]}
+```
+
+```http
+HTTP/1.1 200 OK
+Content-Type: application/json
+
+{
+  "bookingId": "GS-1019",
+  "limit": 30,
+  "selectedCount": 1,
+  "photos": [
+    {"id": "GS-1019-P01", "fileName": "linh-01.png", "url": "/api/photos/GS-1019-P01/file", "selected": true},
+    {"id": "GS-1019-P02", "fileName": "linh-02.png", "url": "/api/photos/GS-1019-P02/file", "selected": false},
+    …
+  ]
+}
+```
+
+#### Example: Linh starts the remaining 70% of GS-1019 (G9)
+
+`pay-1019-1` is the deposit in the seed, so this is `pay-1019-2`. The sent amount is ignored here too, when the attempt is new.
+
+```http
+POST /api/bookings/GS-1019/payments
+Authorization: Bearer {{token:linh}}
+Content-Type: application/json
+
+{"kind": "remainder", "amount": 1000}
+```
+
+```http
+HTTP/1.1 201 Created
+Content-Type: application/json
+
+{
+  "payment": {"id": "pay-1019-2", "bookingId": "GS-1019", "kind": "remainder", "amount": 1260000, "status": "Chờ thanh toán", "outcome": "waiting", "needsReview": false, "canRetry": true, "expiresAt": "…", "message": null},
+  "redirectUrl": "…"
+}
+```
+
+#### Example: Linh clears her choice again
+
+This request belongs to `08-photos.md`. It puts the choice back as the seed has it. The open payment stays.
+
+```http
+PUT /api/bookings/GS-1019/selection
+Authorization: Bearer {{token:linh}}
+Content-Type: application/json
+
+{"photoIds": []}
+```
+
+```http
+HTTP/1.1 200 OK
+Content-Type: application/json
+
+{
+  "bookingId": "GS-1019",
+  "limit": 30,
+  "selectedCount": 0,
+  "photos": [
+    {"id": "GS-1019-P01", "fileName": "linh-01.png", "url": "/api/photos/GS-1019-P01/file", "selected": false},
+    {"id": "GS-1019-P02", "fileName": "linh-02.png", "url": "/api/photos/GS-1019-P02/file", "selected": false},
+    …
+  ]
+}
+```
+
+#### Example: 409, without a choice the open payment is not given back
+
+```http
+POST /api/bookings/GS-1019/payments
+Authorization: Bearer {{token:linh}}
+Content-Type: application/json
+
+{"kind": "remainder"}
+```
+
+```http
+HTTP/1.1 409 Conflict
+Content-Type: application/json
+
+{"error": {"code": "INVALID_STATE", "message": "Cần chọn ảnh trước khi thanh toán phần còn lại."}}
 ```
 
 ### GET /api/payments/:id
 
-Read one payment: the result screen at `returnUrl`. Who may call: the payment's customer, and an Admin.
+Read one payment. Who may call: the payment's customer, and an Admin. This is the result screen, and the way to look at a payment again later. Reading changes nothing.
 
-Path parameters: `id`, the payment id. No query parameters.
+Path parameters: `id`, the payment id. No query parameters. Anything after `?` is ignored: a result in the address is never read here.
 
 Success: `200 OK`.
 
 | Field | Type | Meaning |
 |---|---|---|
-| `payment` | object | The payment. |
+| `payment` | object | The payment as it is now. |
 | `booking` | object | `id`, `status` and `paymentStatus` of its booking now. |
 
 Errors:
@@ -209,10 +618,10 @@ Errors:
 
 There is no 400 or 409 for this endpoint.
 
-#### Example: the payment is waiting for the test gateway
+#### Example: Linh reads the payment she started
 
 ```http
-GET /api/payments/pay-1024-1
+GET /api/payments/pay-1018-1
 Authorization: Bearer {{token:linh}}
 ```
 
@@ -221,15 +630,93 @@ HTTP/1.1 200 OK
 Content-Type: application/json
 
 {
-  "payment": {"id": "pay-1024-1", "bookingId": "GS-1024", "kind": "deposit", "amount": 540000, "status": "Chờ thanh toán", "message": null},
-  "booking": {"id": "GS-1024", "status": "Chờ cọc 30%", "paymentStatus": "Chưa thanh toán"}
+  "payment": {"id": "pay-1018-1", "bookingId": "GS-1018", "kind": "deposit", "amount": 207000, "status": "Chờ thanh toán", "outcome": "waiting", "needsReview": false, "canRetry": true, "expiresAt": "…", "message": null},
+  "booking": {"id": "GS-1018", "status": "Chờ cọc 30%", "paymentStatus": "Chưa thanh toán"}
+}
+```
+
+#### Example: Thảo reads the same payment (G10)
+
+```http
+GET /api/payments/pay-1018-1
+Authorization: Bearer {{token:thao}}
+```
+
+```http
+HTTP/1.1 200 OK
+Content-Type: application/json
+
+{
+  "payment": {"id": "pay-1018-1", "bookingId": "GS-1018", "kind": "deposit", "amount": 207000, "status": "Chờ thanh toán", "outcome": "waiting", "needsReview": false, "canRetry": true, "expiresAt": "…", "message": null},
+  "booking": {"id": "GS-1018", "status": "Chờ cọc 30%", "paymentStatus": "Chưa thanh toán"}
+}
+```
+
+#### Example: Thảo finds the payment through its booking (G10)
+
+This request belongs to `05-bookings.md`. `payments` gives the Admin and the customer the id of every payment of the booking.
+
+```http
+GET /api/bookings/GS-1018
+Authorization: Bearer {{token:thao}}
+```
+
+```http
+HTTP/1.1 200 OK
+Content-Type: application/json
+
+{
+  "id": "GS-1018",
+  "status": "Chờ cọc 30%",
+  "paymentStatus": "Chưa thanh toán",
+  "customerId": "u-linh",
+  "customerName": "Linh",
+  "conversationId": null,
+  "packageId": "pk-portrait-cv-basic",
+  "packageName": "Gói Chân dung/CV Cơ bản",
+  "shootType": "Chân dung/CV",
+  "durationMinutes": 60,
+  "editedPhotos": 10,
+  "groupSize": null,
+  "extras": [],
+  "date": "2026-10-30",
+  "milestones": [
+    {"kind": "shoot", "from": "10:00", "to": "11:00", "staffId": "u-tuan", "staffName": "Tuấn", "roomId": "room-b", "place": "Phòng B"}
+  ],
+  "price": 690000,
+  "deposit": 207000,
+  "remainder": 483000,
+  "note": "Ảnh thẻ và ảnh CV nền xanh nhạt.",
+  "finalLink": null,
+  "payments": [
+    {"id": "pay-1018-1", "bookingId": "GS-1018", "kind": "deposit", "amount": 207000, "status": "Chờ thanh toán", "outcome": "waiting", "needsReview": false, "canRetry": true, "expiresAt": "…", "message": null}
+  ]
+}
+```
+
+#### Example: Linh reads the paid deposit of GS-1019
+
+A made-up payment of the seed, so it has no `expiresAt`.
+
+```http
+GET /api/payments/pay-1019-1
+Authorization: Bearer {{token:linh}}
+```
+
+```http
+HTTP/1.1 200 OK
+Content-Type: application/json
+
+{
+  "payment": {"id": "pay-1019-1", "bookingId": "GS-1019", "kind": "deposit", "amount": 540000, "status": "Thành công", "outcome": "applied", "needsReview": false, "canRetry": false, "expiresAt": null, "message": "Thanh toán cọc thành công. Studio đã giữ lịch cho bạn."},
+  "booking": {"id": "GS-1019", "status": "Đã đặt lịch", "paymentStatus": "Đã cọc 30%"}
 }
 ```
 
 #### Example: 401, no token
 
 ```http
-GET /api/payments/pay-1024-1
+GET /api/payments/pay-1018-1
 ```
 
 ```http
@@ -242,7 +729,7 @@ Content-Type: application/json
 #### Example: 403, staff cannot read payments
 
 ```http
-GET /api/payments/pay-1024-1
+GET /api/payments/pay-1018-1
 Authorization: Bearer {{token:tuan}}
 ```
 
@@ -253,114 +740,81 @@ Content-Type: application/json
 {"error": {"code": "FORBIDDEN", "message": "Tài khoản của bạn không có quyền thực hiện thao tác này."}}
 ```
 
-#### Example: 404, another customer's payment
+#### Example: 404, Khánh asks for Linh's payment
 
 ```http
-GET /api/payments/pay-1022-1
-Authorization: Bearer {{token:linh}}
+GET /api/payments/pay-1018-1
+Authorization: Bearer {{token:customer2}}
 ```
 
 ```http
 HTTP/1.1 404 Not Found
 Content-Type: application/json
 
-{"error": {"code": "NOT_FOUND", "message": "Không tìm thấy giao dịch pay-1022-1."}}
+{"error": {"code": "NOT_FOUND", "message": "Không tìm thấy giao dịch pay-1018-1."}}
 ```
 
-### POST /api/payments/:id/complete
+#### Example: 404, unknown payment
 
-The PA#3 test gateway's answer. Who may call: the payment's customer, from the test gateway route. The `result` is an unsigned word from the browser, so a server that takes real payments must not accept it as a confirmation. An endpoint that checks the gateway's signed result is to take its place.
+```http
+GET /api/payments/pay-9999-1
+Authorization: Bearer {{token:thao}}
+```
 
-Path parameters: `id`, the payment id. No query parameters.
+```http
+HTTP/1.1 404 Not Found
+Content-Type: application/json
+
+{"error": {"code": "NOT_FOUND", "message": "Không tìm thấy giao dịch pay-9999-1."}}
+```
+
+### POST /api/payments/confirm
+
+Send the gateway's signed result. Who may call: the customer who started the payment.
+
+Path and query parameters: none. The payment is found through the signed reference, so the request does not name it.
 
 Body:
 
 | Field | Type | Required | Limits |
 |---|---|---|---|
-| `result` | string | yes | `success` or `failed`. |
+| `gatewayResult` | string | yes | The whole query the gateway put in the return address, without the leading `?`, exactly as it came: same order, same encoding. 1–4096 characters, printable ASCII without spaces. `name=value` pairs joined with `&`, every `%` followed by two hexadecimal digits, no empty name, and no name twice after decoding. |
 
-The payment must be `Chờ thanh toán`. Cancelling a booking does not change its payments: one still in `Chờ thanh toán` keeps that status and its reference, because the customer may already have paid at the gateway. A verified failure that comes later makes it `Thất bại`. A verified success that comes later is kept as a receipt for the studio's review, and the booking stays `Đã hủy`. What each result changes is in "What a finished payment changes" above. A successful deposit runs the clash check once more; if the agreed time was taken meanwhile, the booking does not change, the payment carries its own message, and the receipt is kept for the studio's review. A successful remainder checks the shoot job and the choice of photos once more in the same way.
+The server never trims, sorts or repairs the text. A name that appears twice is refused instead of using one of the values. Any other field, such as `result`, `status` or `amount`, is ignored: there is no way to confirm a payment without the signed text.
 
-Success: `200 OK`.
+Success: `200 OK`. The result was verified, and its effect is stored, now or earlier. This includes a failed payment and money that needs review, so the front end shows `payment` and does not take 200 for a confirmed booking.
 
 | Field | Type | Meaning |
 |---|---|---|
-| `payment` | object | The finished payment, `Thành công` or `Thất bại`, with its `message`. |
-| `booking` | object | `id`, `status` and `paymentStatus` of the booking after the payment. |
-| `returnUrl` | string | Where the test gateway sends the customer: `/#/payments/<payment id>`. |
+| `payment` | object | The payment after the result. |
+| `booking` | object | `id`, `status` and `paymentStatus` of the booking after the result. |
 
-Errors:
+Errors. None of them changes anything:
 
 | Status | `code` | When | `message` and `fields` |
 |---|---|---|---|
-| 400 | `VALIDATION_ERROR` | `result` is missing or another value. | `fields.result`: `Vui lòng chọn kết quả: success hoặc failed.` |
+| 400 | `VALIDATION_ERROR` | `gatewayResult` is missing, of another type, too long or malformed. | `fields.gatewayResult`: `Thiếu kết quả từ cổng thanh toán.`, `Giá trị không đúng kiểu dữ liệu.`, `Kết quả từ cổng thanh toán quá dài.` or `Kết quả từ cổng thanh toán không đúng định dạng.` |
+| 400 | `PAYMENT_NOT_VERIFIED` | The text is well formed, but its signature is missing or wrong, a field the check needs is missing, or the merchant, the amount or the currency does not fit. | `Không xác minh được kết quả thanh toán.`; `fields.gatewayResult`: `Kết quả không có chữ ký hợp lệ hoặc không khớp với giao dịch.` |
 | 401 | `UNAUTHORIZED` | No token, or an unknown token. | `Bạn cần đăng nhập để tiếp tục.` |
 | 403 | `FORBIDDEN` | Admin, staff or Superadmin. | `Tài khoản của bạn không có quyền thực hiện thao tác này.` |
-| 404 | `NOT_FOUND` | No payment with this id, or another customer's payment. | `Không tìm thấy giao dịch <id>.` |
-| 409 | `INVALID_STATE` | The payment is already `Thành công` or `Thất bại`. | `Giao dịch này đã kết thúc.` |
+| 404 | `NOT_FOUND` | The signature is valid, but the reference belongs to no payment or to another customer's payment. | `Không tìm thấy giao dịch này trong tài khoản của bạn.` |
+| 409 | `INVALID_STATE` | A verified failure for a payment that is `Thành công`. | `Giao dịch này đã kết thúc.` |
+| 409 | `PAYMENT_PENDING` | A verified result that is neither a success nor a final failure. | `Cổng thanh toán chưa trả kết quả cuối cùng cho giao dịch này. Vui lòng không thanh toán lại, studio sẽ đối soát.` |
+| 500 | `SERVER_ERROR` | The gateway's settings are missing on the server, so no signature can be checked. | `Hệ thống đang gặp sự cố, vui lòng thử lại sau.` |
 
-#### Example: the test gateway answers failed (G7)
+- **400 comes before 404 here.** The reference is inside the text, so it can be looked up only when the signature is proven. A wrong signature therefore always gives the same 400, whether or not the reference exists, and nobody learns about another customer's payment.
+- One sentence covers every reason of `PAYMENT_NOT_VERIFIED`, so the answer does not say which part to change.
+- A text without a signature, or with a signature that is not 128 hexadecimal digits, is refused before the gateway's settings are needed.
 
-```http
-POST /api/payments/pay-1024-1/complete
-Authorization: Bearer {{token:linh}}
-Content-Type: application/json
-
-{"result": "failed"}
-```
-
-```http
-HTTP/1.1 200 OK
-Content-Type: application/json
-
-{
-  "payment": {"id": "pay-1024-1", "bookingId": "GS-1024", "kind": "deposit", "amount": 540000, "status": "Thất bại", "message": "Thanh toán chưa thành công, bạn có thể thử lại."},
-  "booking": {"id": "GS-1024", "status": "Chờ cọc 30%", "paymentStatus": "Chưa thanh toán"},
-  "returnUrl": "/#/payments/pay-1024-1"
-}
-```
-
-#### Example: 409, the payment has already ended
-
-```http
-POST /api/payments/pay-1024-1/complete
-Authorization: Bearer {{token:linh}}
-Content-Type: application/json
-
-{"result": "success"}
-```
-
-```http
-HTTP/1.1 409 Conflict
-Content-Type: application/json
-
-{"error": {"code": "INVALID_STATE", "message": "Giao dịch này đã kết thúc."}}
-```
-
-#### Example: 400, an unknown result
-
-```http
-POST /api/payments/pay-1024-1/complete
-Authorization: Bearer {{token:linh}}
-Content-Type: application/json
-
-{"result": "ok"}
-```
-
-```http
-HTTP/1.1 400 Bad Request
-Content-Type: application/json
-
-{"error": {"code": "VALIDATION_ERROR", "message": "Dữ liệu chưa hợp lệ, vui lòng kiểm tra lại các trường được đánh dấu.", "fields": {"result": "Vui lòng chọn kết quả: success hoặc failed."}}}
-```
+The examples below send made-up texts that cannot belong to a payment. They show that unsigned and malformed input is refused. They do not prove that a changed copy of a genuine result is refused: that needs a genuine result (see "Checks that need the gateway").
 
 #### Example: 401, no token
 
 ```http
-POST /api/payments/pay-1024-1/complete
+POST /api/payments/confirm
 Content-Type: application/json
 
-{"result": "success"}
+{"gatewayResult": "vnp_TxnRef=khong-co-that"}
 ```
 
 ```http
@@ -370,14 +824,14 @@ Content-Type: application/json
 {"error": {"code": "UNAUTHORIZED", "message": "Bạn cần đăng nhập để tiếp tục."}}
 ```
 
-#### Example: 403, the Admin cannot answer for the gateway
+#### Example: 403, the Admin cannot confirm a payment
 
 ```http
-POST /api/payments/pay-1024-1/complete
+POST /api/payments/confirm
 Authorization: Bearer {{token:thao}}
 Content-Type: application/json
 
-{"result": "success"}
+{"gatewayResult": "vnp_TxnRef=khong-co-that"}
 ```
 
 ```http
@@ -387,31 +841,112 @@ Content-Type: application/json
 {"error": {"code": "FORBIDDEN", "message": "Tài khoản của bạn không có quyền thực hiện thao tác này."}}
 ```
 
-#### Example: 404, another customer's payment
+#### Example: 400, the browser's own word is not a result
 
 ```http
-POST /api/payments/pay-1021-1/complete
+POST /api/payments/confirm
 Authorization: Bearer {{token:linh}}
 Content-Type: application/json
 
-{"result": "success"}
+{"result": "success", "paymentId": "pay-1018-1"}
 ```
 
 ```http
-HTTP/1.1 404 Not Found
+HTTP/1.1 400 Bad Request
 Content-Type: application/json
 
-{"error": {"code": "NOT_FOUND", "message": "Không tìm thấy giao dịch pay-1021-1."}}
+{"error": {"code": "VALIDATION_ERROR", "message": "Dữ liệu chưa hợp lệ, vui lòng kiểm tra lại các trường được đánh dấu.", "fields": {"gatewayResult": "Thiếu kết quả từ cổng thanh toán."}}}
 ```
 
-## The rest of G7 and G9, in run order
-
-These examples follow the failed deposit above (README, Example run order, rows 11–14).
-
-#### Example: the result screen after the failed deposit
+#### Example: 400, an object instead of the text
 
 ```http
-GET /api/payments/pay-1024-1
+POST /api/payments/confirm
+Authorization: Bearer {{token:linh}}
+Content-Type: application/json
+
+{"gatewayResult": {"vnp_ResponseCode": "00"}}
+```
+
+```http
+HTTP/1.1 400 Bad Request
+Content-Type: application/json
+
+{"error": {"code": "VALIDATION_ERROR", "message": "Dữ liệu chưa hợp lệ, vui lòng kiểm tra lại các trường được đánh dấu.", "fields": {"gatewayResult": "Giá trị không đúng kiểu dữ liệu."}}}
+```
+
+#### Example: 400, a broken encoding
+
+```http
+POST /api/payments/confirm
+Authorization: Bearer {{token:linh}}
+Content-Type: application/json
+
+{"gatewayResult": "vnp_TxnRef=khong-co-that&vnp_ResponseCode=%ZZ"}
+```
+
+```http
+HTTP/1.1 400 Bad Request
+Content-Type: application/json
+
+{"error": {"code": "VALIDATION_ERROR", "message": "Dữ liệu chưa hợp lệ, vui lòng kiểm tra lại các trường được đánh dấu.", "fields": {"gatewayResult": "Kết quả từ cổng thanh toán không đúng định dạng."}}}
+```
+
+#### Example: 400, the same name twice
+
+```http
+POST /api/payments/confirm
+Authorization: Bearer {{token:linh}}
+Content-Type: application/json
+
+{"gatewayResult": "vnp_TxnRef=khong-co-that&vnp_ResponseCode=01&vnp_ResponseCode=00"}
+```
+
+```http
+HTTP/1.1 400 Bad Request
+Content-Type: application/json
+
+{"error": {"code": "VALIDATION_ERROR", "message": "Dữ liệu chưa hợp lệ, vui lòng kiểm tra lại các trường được đánh dấu.", "fields": {"gatewayResult": "Kết quả từ cổng thanh toán không đúng định dạng."}}}
+```
+
+#### Example: 400, a success without a signature
+
+```http
+POST /api/payments/confirm
+Authorization: Bearer {{token:linh}}
+Content-Type: application/json
+
+{"gatewayResult": "vnp_TxnRef=khong-co-that&vnp_Amount=20700000&vnp_ResponseCode=00&vnp_TransactionStatus=00"}
+```
+
+```http
+HTTP/1.1 400 Bad Request
+Content-Type: application/json
+
+{"error": {"code": "PAYMENT_NOT_VERIFIED", "message": "Không xác minh được kết quả thanh toán.", "fields": {"gatewayResult": "Kết quả không có chữ ký hợp lệ hoặc không khớp với giao dịch."}}}
+```
+
+#### Example: 400, a success with a word instead of a signature
+
+```http
+POST /api/payments/confirm
+Authorization: Bearer {{token:linh}}
+Content-Type: application/json
+
+{"gatewayResult": "vnp_TxnRef=khong-co-that&vnp_Amount=20700000&vnp_ResponseCode=00&vnp_TransactionStatus=00&vnp_SecureHash=khong-phai-chu-ky"}
+```
+
+```http
+HTTP/1.1 400 Bad Request
+Content-Type: application/json
+
+{"error": {"code": "PAYMENT_NOT_VERIFIED", "message": "Không xác minh được kết quả thanh toán.", "fields": {"gatewayResult": "Kết quả không có chữ ký hợp lệ hoặc không khớp với giao dịch."}}}
+```
+
+#### Example: the refused results changed nothing
+
+```http
+GET /api/payments/pay-1018-1
 Authorization: Bearer {{token:linh}}
 ```
 
@@ -420,145 +955,39 @@ HTTP/1.1 200 OK
 Content-Type: application/json
 
 {
-  "payment": {"id": "pay-1024-1", "bookingId": "GS-1024", "kind": "deposit", "amount": 540000, "status": "Thất bại", "message": "Thanh toán chưa thành công, bạn có thể thử lại."},
-  "booking": {"id": "GS-1024", "status": "Chờ cọc 30%", "paymentStatus": "Chưa thanh toán"}
+  "payment": {"id": "pay-1018-1", "bookingId": "GS-1018", "kind": "deposit", "amount": 207000, "status": "Chờ thanh toán", "outcome": "waiting", "needsReview": false, "canRetry": true, "expiresAt": "…", "message": null},
+  "booking": {"id": "GS-1018", "status": "Chờ cọc 30%", "paymentStatus": "Chưa thanh toán"}
 }
 ```
 
-#### Example: Linh starts the deposit again
+## Checks that need the gateway
 
-```http
-POST /api/bookings/GS-1024/payments
-Authorization: Bearer {{token:linh}}
-Content-Type: application/json
+An example cannot take a reference or a signature out of an earlier answer, so none of these is written as a request above. None of them has been run.
 
-{"kind": "deposit"}
-```
+**In the sandbox**, by a person, for the deposit and for the remainder separately:
 
-```http
-HTTP/1.1 201 Created
-Content-Type: application/json
+| Check | Expected |
+|---|---|
+| Pay GS-1024's deposit, then its remainder | `applied` each time; amounts 540000 and 1260000; the effects in "Every case" |
+| Send the same returned text again | 200, and the same bookings, payments, receipts, jobs and reminders as before |
+| Change the amount, change the signature, remove the signature in a returned text | 400 `PAYMENT_NOT_VERIFIED`, and nothing changes |
+| Cancel on the gateway's page, and pay with a card that is refused | `failed`, and only the payment changes; the pay button works again |
+| Sign in again on the way back; send the result as another customer | the same customer's result is applied; the other customer gets 404 |
 
-{
-  "payment": {"id": "pay-1024-2", "bookingId": "GS-1024", "kind": "deposit", "amount": 540000, "status": "Chờ thanh toán", "message": null},
-  "redirectUrl": "/#/test-payment/pay-1024-2"
-}
-```
+**In the server's own tests**, over HTTP and without the network, with results that the test signs with a key made for that test. The server itself holds no signer for results and no way around the check:
 
-#### Example: the test gateway answers success: GS-1024 becomes Đã đặt lịch (G7)
+| Group | Cases, each comparing the counts of payments, receipts, jobs, reminders and busy times before and after |
+|---|---|
+| Not genuine | changed, missing and wrongly keyed signature; changed amount; a validly signed wrong amount, reference or merchant; another customer; one code `00` and the other not; duplicate names |
+| Repeated | the same result one after the other and at the same moment; a second transaction; a failure after a success; a success after a failure; a repetition after a restart |
+| Late or missing | no result until `expiresAt`, then a refused start; a success after `expiresAt` |
+| Changed meanwhile | time taken; moved; moved and moved back; cancelled; shoot put back; choice cleared; choice replaced by another photo, which is still applied |
+| Competing | two starts at once; two bookings that want the same person or the same room; a result against a move, a cancellation and new opening hours |
 
-```http
-POST /api/payments/pay-1024-2/complete
-Authorization: Bearer {{token:linh}}
-Content-Type: application/json
-
-{"result": "success"}
-```
-
-```http
-HTTP/1.1 200 OK
-Content-Type: application/json
-
-{
-  "payment": {"id": "pay-1024-2", "bookingId": "GS-1024", "kind": "deposit", "amount": 540000, "status": "Thành công", "message": "Thanh toán cọc thành công. Studio đã giữ lịch cho bạn."},
-  "booking": {"id": "GS-1024", "status": "Đã đặt lịch", "paymentStatus": "Đã cọc 30%"},
-  "returnUrl": "/#/payments/pay-1024-2"
-}
-```
-
-#### Example: the result screen after the successful deposit
-
-```http
-GET /api/payments/pay-1024-2
-Authorization: Bearer {{token:linh}}
-```
-
-```http
-HTTP/1.1 200 OK
-Content-Type: application/json
-
-{
-  "payment": {"id": "pay-1024-2", "bookingId": "GS-1024", "kind": "deposit", "amount": 540000, "status": "Thành công", "message": "Thanh toán cọc thành công. Studio đã giữ lịch cho bạn."},
-  "booking": {"id": "GS-1024", "status": "Đã đặt lịch", "paymentStatus": "Đã cọc 30%"}
-}
-```
-
-#### Example: 409, the deposit is paid already
-
-```http
-POST /api/bookings/GS-1024/payments
-Authorization: Bearer {{token:linh}}
-Content-Type: application/json
-
-{"kind": "deposit"}
-```
-
-```http
-HTTP/1.1 409 Conflict
-Content-Type: application/json
-
-{"error": {"code": "INVALID_STATE", "message": "Booking GS-1024 đã thanh toán cọc."}}
-```
-
-#### Example: Linh starts the remaining 70% (G9)
-
-```http
-POST /api/bookings/GS-1024/payments
-Authorization: Bearer {{token:linh}}
-Content-Type: application/json
-
-{"kind": "remainder"}
-```
-
-```http
-HTTP/1.1 201 Created
-Content-Type: application/json
-
-{
-  "payment": {"id": "pay-1024-3", "bookingId": "GS-1024", "kind": "remainder", "amount": 1260000, "status": "Chờ thanh toán", "message": null},
-  "redirectUrl": "/#/test-payment/pay-1024-3"
-}
-```
-
-#### Example: the test gateway answers success: GS-1024 is fully paid (G9)
-
-```http
-POST /api/payments/pay-1024-3/complete
-Authorization: Bearer {{token:linh}}
-Content-Type: application/json
-
-{"result": "success"}
-```
-
-```http
-HTTP/1.1 200 OK
-Content-Type: application/json
-
-{
-  "payment": {"id": "pay-1024-3", "bookingId": "GS-1024", "kind": "remainder", "amount": 1260000, "status": "Thành công", "message": "Thanh toán phần còn lại thành công."},
-  "booking": {"id": "GS-1024", "status": "Đã đặt lịch", "paymentStatus": "Đã thanh toán đủ"},
-  "returnUrl": "/#/payments/pay-1024-3"
-}
-```
-
-#### Example: Thảo reads the remainder payment
-
-```http
-GET /api/payments/pay-1024-3
-Authorization: Bearer {{token:thao}}
-```
-
-```http
-HTTP/1.1 200 OK
-Content-Type: application/json
-
-{
-  "payment": {"id": "pay-1024-3", "bookingId": "GS-1024", "kind": "remainder", "amount": 1260000, "status": "Thành công", "message": "Thanh toán phần còn lại thành công."},
-  "booking": {"id": "GS-1024", "status": "Đã đặt lịch", "paymentStatus": "Đã thanh toán đủ"}
-}
-```
+Passing these offline tests does not replace the sandbox checks of both amounts.
 
 ## Changes
 
 - 2026-12-02: first version, written before any front-end code calls these endpoints.
 - 2026-12-22: changed the shared payment rules only: the remainder needs a finished shoot and a saved choice of photos, when it starts and when it is confirmed, because the studio collects it after both; cancelling a booking, starting again or time passing no longer turns an unknown payment into a failed one, and money that arrives too late is kept for review, so that nobody is charged twice or loses a receipt. Setup: the examples have not been changed and do not work alone yet. They need GS-1024 from `05-bookings.md` and the PA#3 test gateway, and those that start or complete the remainder of GS-1024 straight after the deposit do not follow the new rule. The gateway's own change of this file replaces them and gives it its own setup.
+- 2026-12-22: replaced `POST /api/payments/:id/complete`, where the browser itself said `success` or `failed`, by `POST /api/payments/confirm`, which accepts only the gateway's signed result, because an unsigned word from the browser must never confirm a payment. A payment now also says its `outcome`, `needsReview`, `canRetry` and `expiresAt`, so that the customer and the Admin see an unknown or unusable payment after a reload; starting again gives the open attempt back with 200; `redirectUrl` is the gateway's own page; an attempt belongs to the schedule it was started for. Setup: a fresh seed. The file starts the deposit of GS-1018 itself, and chooses one photo of GS-1019 before it starts that remainder and clears the choice afterwards, so `pay-1018-1` and `pay-1019-2` stay `Chờ thanh toán`. The server needs the gateway's settings to start a payment. Only the gateway can produce a signed result, so the file shows `POST /api/payments/confirm` through its refusals; the successful, failed, cancelled and repeated results are listed in "Checks that need the gateway".
