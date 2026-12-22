@@ -1,8 +1,17 @@
 import express from 'express';
 import { createListAdmins } from './admins.js';
 import { createAuthenticate, createSignIn, readJsonObject, requireRole } from './auth.js';
+import { createReadCatalog } from './catalog.js';
 import { requireJwtSecret } from './config.js';
+import {
+  CONVERSATION_MESSAGES_PATH,
+  CONVERSATION_PATH,
+  createListConversations,
+  createReadConversation,
+  createRequireConversation,
+} from './conversations.js';
 import { handleError, handleUnknownPath } from './errors.js';
+import { createSendMessage } from './messages.js';
 
 // Builds the app without listening, reading settings or opening a connection.
 // It refuses to be built without a JWT_SECRET. The caller owns the pool.
@@ -10,7 +19,7 @@ import { handleError, handleUnknownPath } from './errors.js';
 // has checked the caller, and uploads are not JSON.
 export function createApp({ config, pool }) {
   requireJwtSecret(config);
-  const { jwtSecret } = config;
+  const { appNow, jwtSecret } = config;
   const authenticate = createAuthenticate({ jwtSecret, pool });
 
   const app = express();
@@ -18,6 +27,20 @@ export function createApp({ config, pool }) {
 
   app.post('/api/auth/login', readJsonObject, createSignIn({ jwtSecret, pool }));
   app.get('/api/admins', authenticate, requireRole('superadmin'), createListAdmins({ pool }));
+
+  app.get('/api/catalog', createReadCatalog({ pool }));
+
+  const requireChatRole = requireRole('customer', 'admin');
+  app.get('/api/conversations', authenticate, requireChatRole, createListConversations({ pool }));
+  app.get(CONVERSATION_PATH, authenticate, requireChatRole, createReadConversation({ pool }));
+  app.post(
+    CONVERSATION_MESSAGES_PATH,
+    authenticate,
+    requireChatRole,
+    createRequireConversation({ pool }),
+    readJsonObject,
+    createSendMessage({ appNow, pool }),
+  );
 
   app.use(handleUnknownPath);
   app.use(handleError);
