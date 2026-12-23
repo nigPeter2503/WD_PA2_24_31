@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Navigate, useLocation } from 'react-router-dom';
 import { getSignInTarget } from '../auth/roles.js';
 import useAuth from '../auth/useAuth.js';
@@ -26,9 +26,10 @@ function validate({ email, password }) {
 }
 
 function SignInPage() {
-  const { user, signIn } = useAuth();
+  const { user, hasExpired, signIn } = useAuth();
   const location = useLocation();
   usePageTitle('Đăng nhập');
+  const expiredRef = useRef(null);
   const emailRef = useRef(null);
   const passwordRef = useRef(null);
   const [values, setValues] = useState({ email: '', password: '' });
@@ -36,6 +37,11 @@ function SignInPage() {
   const [apiFieldErrors, setApiFieldErrors] = useState({});
   const [formError, setFormError] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
+
+  // The page the user was on is gone, and focus with it: put it on the reason, before the form.
+  useEffect(() => {
+    expiredRef.current?.focus();
+  }, []);
 
   const from = typeof location.state?.from === 'string' ? location.state.from : null;
 
@@ -88,6 +94,11 @@ function SignInPage() {
   return (
     <div className='page'>
       <h1>Đăng nhập</h1>
+      {hasExpired && (
+        <p ref={expiredRef} className='form-alert' role='status' tabIndex={-1}>
+          Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại.
+        </p>
+      )}
       <p className='page-lead'>
         {from ? 'Bạn cần đăng nhập để mở trang này.' : 'Đăng nhập để vào trang của bạn tại GradStudio.'}
       </p>

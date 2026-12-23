@@ -1,4 +1,5 @@
 import { Navigate, Outlet, useLocation } from 'react-router-dom';
+import { getReturnPath } from '../auth/roles.js';
 import useAuth from '../auth/useAuth.js';
 import NoAccessPage from '../pages/NoAccessPage.jsx';
 
@@ -9,7 +10,7 @@ function RequireRole({ role }) {
   const { pathname, search } = useLocation();
 
   if (!user) {
-    return <Navigate to='/sign-in' replace state={{ from: `${pathname}${search}` }} />;
+    return <Navigate to='/sign-in' replace state={{ from: getReturnPath(`${pathname}${search}`) }} />;
   }
   if (user.role !== role) {
     return <NoAccessPage />;

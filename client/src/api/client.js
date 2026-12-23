@@ -1,6 +1,8 @@
 // The one module that talks to the API. Every request goes through apiRequest.
 // Paths are relative ('/api/...'): Vite forwards /api to the mock (vite.config.js).
 
+import { readSession } from '../auth/session.js';
+
 const LOGIN_PATH = '/api/auth/login';
 const NETWORK_MESSAGE = 'Không kết nối được máy chủ. Vui lòng kiểm tra kết nối và thử lại.';
 const UNKNOWN_MESSAGE = 'Hệ thống đang gặp sự cố, vui lòng thử lại sau.';
@@ -19,7 +21,8 @@ export class ApiError extends Error {
 }
 
 /**
- * Registers a function called after a 401 from any request except sign-in.
+ * Registers a function called after a 401 from a request sent with the token of the session that
+ * was current at that moment. It gets that session, which may have ended or been replaced since.
  * Returns a function that removes it (for an effect's cleanup).
  */
 export function onUnauthorized(listener) {
@@ -51,6 +54,9 @@ async function readJson(response) {
 export async function apiRequest(path, { method = 'GET', body, signal, token } = {}) {
   const headers = {};
   let requestBody;
+  // Taken before the request leaves, because another session may be current when the answer arrives.
+  const session = readSession();
+  const requestSession = token && session?.token === token ? session : null;
 
   if (token) {
     headers.Authorization = `Bearer ${token}`;
@@ -78,8 +84,8 @@ export async function apiRequest(path, { method = 'GET', body, signal, token } =
     return payload;
   }
 
-  if (response.status === 401 && path !== LOGIN_PATH) {
-    unauthorizedListeners.forEach((listener) => listener());
+  if (response.status === 401 && path !== LOGIN_PATH && requestSession) {
+    unauthorizedListeners.forEach((listener) => listener(requestSession));
   }
 
   const apiError = payload?.error;

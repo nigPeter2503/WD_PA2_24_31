@@ -1,16 +1,20 @@
 import { useEffect, useState } from 'react';
 import { apiRequest, onUnauthorized } from '../api/client.js';
 import AuthContext from './AuthContext.js';
-import { clearSession, readSession, saveSession } from './session.js';
+import { clearSession, expireSession, readSession, saveSession } from './session.js';
 
 function AuthProvider({ children }) {
   const [session, setSession] = useState(readSession);
+  // True from the 401 that ended the session until the next sign-in. Never stored.
+  const [hasExpired, setHasExpired] = useState(false);
 
   useEffect(() => {
-    // Only a 401 (outside sign-in) or signing out ends the session; a 500 never does.
-    const removeListener = onUnauthorized(() => {
-      clearSession();
-      setSession(null);
+    // Only a 401 for the current session or signing out ends it; a 500 never does.
+    const removeListener = onUnauthorized((refusedSession) => {
+      if (expireSession(refusedSession)) {
+        setSession(null);
+        setHasExpired(true);
+      }
     });
     return removeListener;
   }, []);
@@ -26,17 +30,20 @@ function AuthProvider({ children }) {
     };
     saveSession(nextSession);
     setSession(nextSession);
+    setHasExpired(false);
     return nextSession.user;
   };
 
   const signOut = () => {
     clearSession();
     setSession(null);
+    setHasExpired(false);
   };
 
   const value = {
     user: session?.user ?? null,
     token: session?.token ?? null,
+    hasExpired,
     signIn,
     signOut,
   };
