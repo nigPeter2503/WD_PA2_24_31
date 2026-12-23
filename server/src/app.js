@@ -2,6 +2,7 @@ import express from 'express';
 import { createCreateAdmin, createListAdmins } from './admins.js';
 import { createAnswerProposal, createRequireProposal, PROPOSAL_ANSWER_PATH } from './answers.js';
 import { createAuthenticate, createSignIn, readJsonObject, requireRole } from './auth.js';
+import { BOOKING_PATH, createCreateBooking, createListBookings, createReadBooking } from './bookings.js';
 import { createReadCatalog } from './catalog.js';
 import { requireJwtSecret } from './config.js';
 import {
@@ -73,6 +74,11 @@ export function createApp({ config, pool }) {
   );
   app.get('/api/resources', authenticate, requireAdmin, createReadResources({ pool }));
   app.post('/api/schedule/check', authenticate, requireAdmin, readJsonObject, createCheckSchedule({ pool }));
+
+  const requireBookingReader = requireRole('customer', 'admin');
+  app.post('/api/bookings', authenticate, requireAdmin, readJsonObject, createCreateBooking({ pool }));
+  app.get('/api/bookings', authenticate, requireBookingReader, createListBookings({ pool }));
+  app.get(BOOKING_PATH, authenticate, requireBookingReader, createReadBooking({ pool }));
 
   app.use(handleUnknownPath);
   app.use(handleError);
