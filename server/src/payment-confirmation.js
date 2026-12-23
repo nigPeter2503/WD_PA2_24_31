@@ -2,7 +2,7 @@ import { createHash, createHmac, timingSafeEqual } from 'node:crypto';
 import { findBookingWithPayments, findPaymentBooking } from './booking-reads.js';
 import { withTransaction } from './db.js';
 import { ApiError, invalidFields } from './errors.js';
-import { depositSlotClashes } from './payments.js';
+import { depositSlotClashes, missingRemainderPrerequisite } from './payments.js';
 
 const FINAL_FAILURES = new Set(['09', '10', '11', '12', '13', '24', '51', '65', '75', '79']);
 const TWO_DIGITS = /^[0-9]{2}$/;
@@ -83,24 +83,26 @@ async function recordResult(client, paymentId, type, digest) {
 
 async function receiptReviewReason(client, booking, attempt, scheduleVersion) {
   if (booking.status === 'Đã hủy') return 'booking_cancelled';
-  if (booking.paymentStatus !== 'Chưa thanh toán') return 'already_paid';
+  const deposit = attempt.kind === 'deposit';
+  if (deposit ? booking.paymentStatus !== 'Chưa thanh toán' : booking.paymentStatus === 'Đã thanh toán đủ') {
+    return 'already_paid';
+  }
   const otherHold = booking.payments.some(({ id, needsReview, outcome }) => needsReview
     && (id !== attempt.id || outcome === 'review'));
   if (booking.status === 'Hoàn thành' || attempt.status === 'Thất bại' || attempt.has_warning || otherHold) return 'needs_check';
   if (attempt.schedule_version !== scheduleVersion) return 'schedule_changed';
-  if (await depositSlotClashes(client, booking.id)) return 'slot_taken';
+  if (deposit) return await depositSlotClashes(client, booking.id) ? 'slot_taken' : null;
+  if (booking.status !== 'Đã đặt lịch' || booking.paymentStatus !== 'Đã cọc 30%'
+    || await missingRemainderPrerequisite(client, booking.id)) return 'not_ready';
   return null;
 }
 
-async function applyDeposit(client, booking, paymentId, receiptId) {
+async function applyDeposit(client, booking) {
   await client.query(
     "UPDATE gradstudio.bookings SET status = 'Đã đặt lịch', payment_status = 'Đã cọc 30%' WHERE id = $1",
     [booking.id],
   );
-  await client.query(
-    "INSERT INTO gradstudio.payment_applications (payment_id, booking_id, kind, receipt_id, applied_at) VALUES ($1, $2, 'deposit', $3, now())",
-    [paymentId, booking.id, receiptId],
-  );
+
   await client.query(`INSERT INTO gradstudio.jobs
        (id, booking_id, staff_id, kind, title, work_date, starts_at, ends_at, room_id, place, status)
      SELECT b.id || '-' || m.kind, b.id, m.staff_id, m.kind, $2, b.shoot_date, m.starts_at, m.ends_at,
@@ -125,14 +127,26 @@ async function applyDeposit(client, booking, paymentId, receiptId) {
        ) slot WHERE b.id = $1 AND s.id = 1`, [booking.id, text, ['Email', 'Trong tài khoản']]);
 }
 
-async function settleDeposit(client, result, user) {
+async function applyReceipt(client, booking, attempt, receiptId) {
+  await client.query(
+    'INSERT INTO gradstudio.payment_applications (payment_id, booking_id, kind, receipt_id, applied_at) VALUES ($1, $2, $3, $4, now())',
+    [attempt.id, booking.id, attempt.kind, receiptId],
+  );
+  if (attempt.kind === 'deposit') {
+    await applyDeposit(client, booking);
+  } else {
+    await client.query("UPDATE gradstudio.bookings SET payment_status = 'Đã thanh toán đủ' WHERE id = $1", [booking.id]);
+  }
+}
+
+async function settlePayment(client, result, user) {
   // Calendar writers lock settings before bookings. Taking the exclusive
   // lock also serializes transaction-number ownership across bookings.
   await client.query('SELECT id FROM gradstudio.settings WHERE id = 1 FOR UPDATE');
   const { rows: [attempt] } = await client.query(`SELECT p.*, b.schedule_version AS booking_version,
             EXISTS (SELECT 1 FROM gradstudio.payment_results r WHERE r.payment_id = p.id AND r.result = 'warning') AS has_warning
        FROM gradstudio.payments p JOIN gradstudio.bookings b ON b.id = p.booking_id
-      WHERE p.merchant_reference = $1 AND p.customer_id = $2 AND b.customer_id = $2 AND p.kind = 'deposit'
+      WHERE p.merchant_reference = $1 AND p.customer_id = $2 AND b.customer_id = $2
         FOR UPDATE OF b`, [result.reference, user.id]);
   if (!attempt) throw new ApiError(404, 'NOT_FOUND', 'Không tìm thấy giao dịch này trong tài khoản của bạn.');
   if (attempt.merchant_code !== result.merchant || String(attempt.amount * 100) !== result.amount
@@ -169,14 +183,14 @@ async function settleDeposit(client, result, user) {
        (result_id, payment_id, transaction_number, amount, currency, review_reason)
      VALUES ($1, $2, $3, $4, $5, $6)`, [receiptId, attempt.id, result.transaction, attempt.amount, attempt.currency, reason]);
   await client.query("UPDATE gradstudio.payments SET status = 'Thành công' WHERE id = $1", [attempt.id]);
-  if (reason === null) await applyDeposit(client, booking, attempt.id, receiptId);
+  if (reason === null) await applyReceipt(client, booking, attempt, receiptId);
   return reply();
 }
 
-export function createConfirmDeposit({ pool, vnpay }) {
+export function createConfirmPayment({ pool, vnpay }) {
   return async (req, res) => {
     // Parse, authenticate the gateway text and hash signed values before acquiring locks.
     const result = verifyResult(readResult(req.body.gatewayResult), vnpay);
-    return res.json(await withTransaction(pool, (client) => settleDeposit(client, result, req.user)));
+    return res.json(await withTransaction(pool, (client) => settlePayment(client, result, req.user)));
   };
 }

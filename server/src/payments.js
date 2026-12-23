@@ -30,14 +30,14 @@ function conflict(code, message) {
 
 // This check precedes the body parser. The transaction checks ownership again
 // once it has locked the booking, before working out any payment state.
-export function createRequireDepositBooking({ pool }) {
+export function createRequirePaymentBooking({ pool }) {
   return async (req, res, next) => {
     const id = pathId(req);
     const owned = isText(id) && (await pool.query(
       'SELECT 1 FROM gradstudio.bookings WHERE id = $1 AND customer_id = $2', [id, req.user.id],
     )).rowCount === 1;
     if (!owned) throw bookingMissing(id);
-    req.depositBookingId = id;
+    req.paymentBookingId = id;
     next();
   };
 }
@@ -89,16 +89,26 @@ function prepareAttempt(draft, gateway) {
   };
 }
 
-function checkDepositState(booking, open) {
+function checkStartState(booking, kind, open) {
   if (booking.status === 'Đã hủy') {
     conflict('INVALID_STATE', 'Booking ' + booking.id + ' đã hủy.');
   }
   if (booking.status === 'Hoàn thành') {
     conflict('INVALID_STATE', 'Booking ' + booking.id + ' đã hoàn thành.');
   }
-  if (booking.status !== 'Chờ cọc 30%' || booking.paymentStatus !== 'Chưa thanh toán'
-    || booking.payments.some(({ kind, outcome }) => kind === 'deposit' && outcome === 'applied')) {
-    conflict('INVALID_STATE', 'Booking ' + booking.id + ' đã thanh toán cọc.');
+  if (kind === 'deposit') {
+    if (booking.status !== 'Chờ cọc 30%' || booking.paymentStatus !== 'Chưa thanh toán'
+      || booking.payments.some((payment) => payment.kind === 'deposit' && payment.outcome === 'applied')) {
+      conflict('INVALID_STATE', 'Booking ' + booking.id + ' đã thanh toán cọc.');
+    }
+  } else {
+    if (booking.paymentStatus === 'Đã thanh toán đủ'
+      || booking.payments.some((payment) => payment.kind === 'remainder' && payment.outcome === 'applied')) {
+      conflict('INVALID_STATE', 'Booking ' + booking.id + ' đã thanh toán đủ.');
+    }
+    if (booking.status !== 'Đã đặt lịch' || booking.paymentStatus !== 'Đã cọc 30%') {
+      conflict('INVALID_STATE', 'Cần thanh toán cọc 30% trước khi thanh toán phần còn lại.');
+    }
   }
   if (booking.hasWarning || booking.payments.some(({ needsReview, outcome }) => needsReview && outcome !== 'unknown')) {
     conflict('PAYMENT_IN_REVIEW', 'Booking ' + booking.id + ' có khoản thanh toán đang chờ studio đối soát.');
@@ -112,6 +122,26 @@ function checkDepositState(booking, open) {
     conflict('PAYMENT_PENDING', 'Lịch chụp đã thay đổi khi giao dịch ' + open.id
       + ' chưa có kết quả. Chưa thể bắt đầu thanh toán mới, vui lòng liên hệ studio.');
   }
+}
+
+const REMAINDER_PREREQUISITE_MESSAGES = {
+  shoot: 'Cần hoàn thành buổi chụp trước khi thanh toán phần còn lại.',
+  choice: 'Cần chọn ảnh trước khi thanh toán phần còn lại.',
+};
+
+// Both callers hold the booking lock, which orders this read with changes
+// to the shoot job and photo choice.
+export async function missingRemainderPrerequisite(client, bookingId) {
+  const { rows: [state] } = await client.query(
+    `SELECT EXISTS (
+       SELECT 1 FROM gradstudio.jobs WHERE booking_id = $1 AND kind = 'shoot' AND status = 'Đã xong'
+     ) AS shoot_done, EXISTS (
+       SELECT 1 FROM gradstudio.photos WHERE booking_id = $1 AND selected
+     ) AS has_choice`,
+    [bookingId],
+  );
+  if (!state.shoot_done) return 'shoot';
+  return state.has_choice ? null : 'choice';
 }
 
 export async function depositSlotClashes(client, bookingId) {
@@ -143,20 +173,20 @@ async function nextAttemptNumber(client, bookingId) {
   return attempt.number;
 }
 
-async function insertDeposit(client, booking, attempt) {
+async function insertAttempt(client, booking, attempt) {
   await client.query(
     `INSERT INTO gradstudio.payments (
        id, booking_id, number, customer_id, kind, amount, status, schedule_version,
        merchant_code, merchant_reference, started_at, expires_at, redirect_url
-     ) VALUES ($1, $2, $3, $4, 'deposit', $5, 'Chờ thanh toán', $6, $7, $8, $9, $10, $11)`,
+     ) VALUES ($1, $2, $3, $4, $12, $5, 'Chờ thanh toán', $6, $7, $8, $9, $10, $11)`,
     [
       attempt.id, booking.id, attempt.number, booking.customerId, attempt.amount, attempt.scheduleVersion,
-      attempt.merchant, attempt.reference, new Date(attempt.startedAt), new Date(attempt.expiresAt), attempt.redirectUrl,
+      attempt.merchant, attempt.reference, new Date(attempt.startedAt), new Date(attempt.expiresAt), attempt.redirectUrl, attempt.kind,
     ],
   );
 }
 
-async function decideDeposit(client, user, bookingId, config, prepared) {
+async function decideStart(client, user, bookingId, kind, config, prepared) {
   // Calendar writers take this settings row before the booking. Starts only
   // read the calendar, so different bookings can share the settings row lock.
   await client.query('SELECT id FROM gradstudio.settings WHERE id = 1 FOR SHARE');
@@ -171,11 +201,14 @@ async function decideDeposit(client, user, bookingId, config, prepared) {
   const booking = { ...await findBookingWithPayments(client, bookingId, user), ...locked };
   const { rows: [open] } = await client.query(
     `SELECT id, schedule_version AS "scheduleVersion", redirect_url AS "redirectUrl"
-       FROM gradstudio.payments WHERE booking_id = $1 AND kind = 'deposit' AND status = 'Chờ thanh toán'`,
-    [bookingId],
+       FROM gradstudio.payments WHERE booking_id = $1 AND kind = $2 AND status = 'Chờ thanh toán'`,
+    [bookingId, kind],
   );
-  checkDepositState(booking, open);
-  if (await depositSlotClashes(client, bookingId)) {
+  checkStartState(booking, kind, open);
+  if (kind === 'remainder') {
+    const missing = await missingRemainderPrerequisite(client, bookingId);
+    if (missing) conflict('INVALID_STATE', REMAINDER_PREREQUISITE_MESSAGES[missing]);
+  } else if (await depositSlotClashes(client, bookingId)) {
     conflict('SCHEDULE_CLASH', 'Giờ đã chốt không còn trống, vui lòng liên hệ studio để chọn giờ khác.');
   }
   const gateway = gatewaySettings(config);
@@ -186,30 +219,32 @@ async function decideDeposit(client, user, bookingId, config, prepared) {
   }
 
   const number = await nextAttemptNumber(client, bookingId);
-  const draft = { id: 'pay-' + booking.number + '-' + number, number, amount: booking.deposit,
-    scheduleVersion: booking.scheduleVersion };
+  const draft = {
+    id: 'pay-' + booking.number + '-' + number, number, kind,
+    amount: kind === 'deposit' ? booking.deposit : booking.remainder,
+    scheduleVersion: booking.scheduleVersion,
+  };
   if (prepared?.id !== draft.id || prepared.amount !== draft.amount
     || prepared.scheduleVersion !== draft.scheduleVersion || prepared.expiresAt <= Date.now()) {
     return { draft, gateway };
   }
-  await insertDeposit(client, booking, prepared);
+  await insertAttempt(client, booking, prepared);
   const saved = await findBookingWithPayments(client, bookingId, user);
   const payment = saved.payments.find(({ id }) => id === prepared.id);
   return { reply: { status: 201, payment, redirectUrl: prepared.redirectUrl } };
 }
 
-export function createStartDeposit({ pool, vnpay }) {
-  return async (req, res, next) => {
+export function createStartPayment({ pool, vnpay }) {
+  return async (req, res) => {
     const { kind } = req.body;
-    if (kind === 'remainder') return next();
-    if (kind !== 'deposit') {
+    if (kind !== 'deposit' && kind !== 'remainder') {
       throw invalidFields({ kind: 'Vui lòng chọn loại thanh toán: deposit hoặc remainder.' });
     }
 
     let prepared;
     for (let round = 0; round < 3; round += 1) {
       const decision = await withTransaction(pool, (client) => (
-        decideDeposit(client, req.user, req.depositBookingId, vnpay, prepared)
+        decideStart(client, req.user, req.paymentBookingId, kind, vnpay, prepared)
       ));
       if (decision.reply) {
         const { status, payment, redirectUrl } = decision.reply;

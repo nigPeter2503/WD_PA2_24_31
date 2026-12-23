@@ -23,12 +23,12 @@ import {
 import { handleError, handleUnknownPath } from './errors.js';
 import { createListJobs, createRequireJob, createUpdateJob, JOB_PATH } from './jobs.js';
 import { createSendMessage } from './messages.js';
-import { createReadPayment, createRequireDepositBooking, createStartDeposit, PAYMENT_PATH, START_PAYMENT_PATH } from './payments.js';
+import { createReadPayment, createRequirePaymentBooking, createStartPayment, PAYMENT_PATH, START_PAYMENT_PATH } from './payments.js';
 import { createChoosePhotos, SELECTION_PATH } from './photo-selection.js';
 import { createReadGallery, createReadPhotoFile, createRequirePhotoBooking, createUploadPhotos, GALLERY_PATH, PHOTO_FILE_PATH } from './photos.js';
 import { createProposeTime } from './proposals.js';
 import { createReadResources } from './resources.js';
-import { createConfirmDeposit } from './payment-confirmation.js';
+import { createConfirmPayment } from './payment-confirmation.js';
 import { createListReminders } from './reminders.js';
 import { createCheckSchedule } from './schedule.js';
 import { createReadSettings, createReplaceSettings } from './settings.js';
@@ -98,16 +98,16 @@ export function createApp({ config, pool }) {
     authenticate,
     requireRole('customer'),
     readJsonObject,
-    createConfirmDeposit({ pool, vnpay: config.vnpay }),
+    createConfirmPayment({ pool, vnpay: config.vnpay }),
   );
   app.get(PAYMENT_PATH, authenticate, requireBookingReader, createReadPayment({ pool }));
   app.post(
     START_PAYMENT_PATH,
     authenticate,
     requireRole('customer'),
-    createRequireDepositBooking({ pool }),
+    createRequirePaymentBooking({ pool }),
     readJsonObject,
-    createStartDeposit({ pool, vnpay: config.vnpay }),
+    createStartPayment({ pool, vnpay: config.vnpay }),
   );
   app.put(
     FINAL_LINK_PATH,
