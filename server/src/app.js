@@ -2,6 +2,13 @@ import express from 'express';
 import { createCreateAdmin, createListAdmins } from './admins.js';
 import { createAnswerProposal, createRequireProposal, PROPOSAL_ANSWER_PATH } from './answers.js';
 import { createAuthenticate, createSignIn, readJsonObject, requireRole } from './auth.js';
+import {
+  createReceivePhotos,
+  createRequireBooking,
+  createSetFinalLink,
+  FINAL_LINK_PATH,
+  RECEIVE_PATH,
+} from './booking-delivery.js';
 import { BOOKING_PATH, createCreateBooking, createListBookings, createReadBooking } from './bookings.js';
 import { createReadCatalog } from './catalog.js';
 import { requireJwtSecret } from './config.js';
@@ -80,6 +87,21 @@ export function createApp({ config, pool }) {
   app.post('/api/bookings', authenticate, requireAdmin, readJsonObject, createCreateBooking({ pool }));
   app.get('/api/bookings', authenticate, requireBookingReader, createListBookings({ pool }));
   app.get(BOOKING_PATH, authenticate, requireBookingReader, createReadBooking({ pool }));
+  app.put(
+    FINAL_LINK_PATH,
+    authenticate,
+    requireAdmin,
+    createRequireBooking({ pool }),
+    readJsonObject,
+    createSetFinalLink({ pool }),
+  );
+  app.post(
+    RECEIVE_PATH,
+    authenticate,
+    requireRole('customer'),
+    createRequireBooking({ pool }),
+    createReceivePhotos({ pool }),
+  );
 
   const requireStaff = requireRole('staff');
   app.get('/api/jobs', authenticate, requireStaff, createListJobs({ pool }));
