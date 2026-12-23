@@ -14,6 +14,7 @@ import {
   createRequireConversation,
 } from './conversations.js';
 import { handleError, handleUnknownPath } from './errors.js';
+import { createListJobs, createRequireJob, createUpdateJob, JOB_PATH } from './jobs.js';
 import { createSendMessage } from './messages.js';
 import { createProposeTime } from './proposals.js';
 import { createReadResources } from './resources.js';
@@ -79,6 +80,10 @@ export function createApp({ config, pool }) {
   app.post('/api/bookings', authenticate, requireAdmin, readJsonObject, createCreateBooking({ pool }));
   app.get('/api/bookings', authenticate, requireBookingReader, createListBookings({ pool }));
   app.get(BOOKING_PATH, authenticate, requireBookingReader, createReadBooking({ pool }));
+
+  const requireStaff = requireRole('staff');
+  app.get('/api/jobs', authenticate, requireStaff, createListJobs({ pool }));
+  app.patch(JOB_PATH, authenticate, requireStaff, createRequireJob({ pool }), readJsonObject, createUpdateJob({ pool }));
 
   app.use(handleUnknownPath);
   app.use(handleError);
