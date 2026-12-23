@@ -6,12 +6,16 @@ import { requireJwtSecret } from './config.js';
 import {
   CONVERSATION_MESSAGES_PATH,
   CONVERSATION_PATH,
+  CONVERSATION_PROPOSALS_PATH,
   createListConversations,
   createReadConversation,
   createRequireConversation,
 } from './conversations.js';
 import { handleError, handleUnknownPath } from './errors.js';
 import { createSendMessage } from './messages.js';
+import { createProposeTime } from './proposals.js';
+import { createReadResources } from './resources.js';
+import { createCheckSchedule } from './schedule.js';
 import { createReadSettings, createReplaceSettings } from './settings.js';
 
 // Builds the app without listening, reading settings or opening a connection.
@@ -47,6 +51,18 @@ export function createApp({ config, pool }) {
     readJsonObject,
     createSendMessage({ appNow, pool }),
   );
+
+  const requireAdmin = requireRole('admin');
+  app.post(
+    CONVERSATION_PROPOSALS_PATH,
+    authenticate,
+    requireAdmin,
+    createRequireConversation({ pool }),
+    readJsonObject,
+    createProposeTime({ appNow, pool }),
+  );
+  app.get('/api/resources', authenticate, requireAdmin, createReadResources({ pool }));
+  app.post('/api/schedule/check', authenticate, requireAdmin, readJsonObject, createCheckSchedule({ pool }));
 
   app.use(handleUnknownPath);
   app.use(handleError);

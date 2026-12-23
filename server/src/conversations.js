@@ -14,6 +14,7 @@ import { ApiError } from './errors.js';
 // have no parameter: readConversationId decodes the id after those checks.
 export const CONVERSATION_PATH = /^\/api\/conversations\/[^/]+\/?$/i;
 export const CONVERSATION_MESSAGES_PATH = /^\/api\/conversations\/[^/]+\/messages\/?$/i;
+export const CONVERSATION_PROPOSALS_PATH = /^\/api\/conversations\/[^/]+\/proposals\/?$/i;
 
 // An id that cannot be decoded names no conversation, so it stays as it was sent.
 function readConversationId(req) {
@@ -174,4 +175,18 @@ export function createRequireConversation({ pool }) {
     req.conversationId = id;
     next();
   };
+}
+
+// Locks the conversation until the transaction ends, or answers 404. The lock
+// lets one writer in at a time, so that each new message or proposal gets the
+// next number. Whether the caller may write is checked again under the lock.
+export async function lockConversation(client, id, user) {
+  const { rowCount } = await client.query(
+    `SELECT 1 FROM gradstudio.conversations
+      WHERE id = $1 AND ($2::boolean OR customer_id = $3) FOR UPDATE`,
+    [id, isAdmin(user), user.id],
+  );
+  if (rowCount === 0) {
+    throw conversationNotFound(id);
+  }
 }

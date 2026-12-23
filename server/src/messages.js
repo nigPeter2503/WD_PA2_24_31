@@ -1,9 +1,10 @@
-import { conversationNotFound, findConversation, isAdmin } from './conversations.js';
+import { findConversation, isAdmin, lockConversation } from './conversations.js';
 import { withTransaction } from './db.js';
 import { invalidFields } from './errors.js';
 
 // Sending a text or a booking request in a conversation. A booking request is
-// only a message: it holds no time and has no price.
+// only a message: it holds no time and has no price. Other modules that write to
+// a conversation or read a date use the checks and addMessage from here.
 
 const TEXT_MAX = 1000;
 const EXTRAS_MAX = 3;
@@ -49,8 +50,9 @@ function checkText(value) {
   return countCharacters(value.trim()) > TEXT_MAX ? TEXT_TOO_LONG : undefined;
 }
 
-// The note of a request is optional, and counted with the spaces at its ends.
-function checkNote(value) {
+// The note of a request or a proposal is optional, and counted with the spaces
+// at its ends.
+export function checkNote(value) {
   if (value === undefined || value === null) {
     return undefined;
   }
@@ -58,6 +60,11 @@ function checkNote(value) {
     return WRONG_TYPE;
   }
   return countCharacters(value) > TEXT_MAX ? TEXT_TOO_LONG : undefined;
+}
+
+// What is stored of a valid note: null when nothing is left.
+export function trimNote(value) {
+  return value?.trim() || null;
 }
 
 function checkShootType(value, shootTypes) {
@@ -69,7 +76,7 @@ function checkShootType(value, shootTypes) {
 
 // The day has to come back unchanged from a UTC date, which has no clock
 // changes. setUTCFullYear reads the year 96 as written, not as 1996.
-function isCalendarDate(value) {
+export function isCalendarDate(value) {
   const match = typeof value === 'string' && /^(\d{4})-(\d{2})-(\d{2})$/.exec(value);
   if (!match) {
     return false;
@@ -80,9 +87,13 @@ function isCalendarDate(value) {
   return year >= 1 && date.getUTCFullYear() === year && date.getUTCMonth() === month - 1 && date.getUTCDate() === day;
 }
 
+export function isTime(value) {
+  return typeof value === 'string' && /^([01]\d|2[0-3]):(00|30)$/.test(value);
+}
+
 // Times of the form HH:MM are in the order of their text.
 function checkTime(value, { openTime, closeTime }) {
-  if (typeof value !== 'string' || !/^([01]\d|2[0-3]):(00|30)$/.test(value)) {
+  if (!isTime(value)) {
     return 'Giờ không hợp lệ (dạng HH:MM, phút là 00 hoặc 30).';
   }
   return value < openTime || value >= closeTime
@@ -106,7 +117,7 @@ function checkExtraIds(value, extraIds) {
   return new Set(value).size < value.length ? 'Mỗi dịch vụ thêm chỉ được chọn một lần.' : undefined;
 }
 
-function refuseInvalid(errors) {
+export function refuseInvalid(errors) {
   const fields = Object.fromEntries(Object.entries(errors).filter(([, message]) => message !== undefined));
   if (Object.keys(fields).length > 0) {
     throw invalidFields(fields);
@@ -145,17 +156,17 @@ async function readMessage(body, user, pool) {
     time: checkTime(time, choices),
     extraIds: checkExtraIds(extraIds, choices.extraIds),
   });
-  return { kind, text: text?.trim() || null, request: { shootType, date, time, extraIds: extraIds ?? [] } };
+  return { kind, text: trimNote(text), request: { shootType, date, time, extraIds: extraIds ?? [] } };
 }
 
 // --- Writing -----------------------------------------------------------------
 
 async function storeMessage(client, { id, conversationId, number, senderId, sentAt, message }) {
-  const { kind, text, request } = message;
+  const { kind, text, request, proposalId = null } = message;
   await client.query(
-    `INSERT INTO gradstudio.messages (id, conversation_id, number, kind, sender_id, text, sent_at)
-     VALUES ($1, $2, $3, $4, $5, $6, $7)`,
-    [id, conversationId, number, kind, senderId, text, sentAt],
+    `INSERT INTO gradstudio.messages (id, conversation_id, number, kind, sender_id, text, sent_at, proposal_id)
+     VALUES ($1, $2, $3, $4, $5, $6, $7, $8)`,
+    [id, conversationId, number, kind, senderId, text, sentAt, proposalId],
   );
   if (!request) {
     return;
@@ -173,6 +184,31 @@ async function storeMessage(client, { id, conversationId, number, senderId, sent
   );
 }
 
+// Adds the message of the verified user with the next number, and updates the
+// status. The client must hold the lock of lockConversation.
+export async function addMessage(client, { appNow, conversationId, user, message }) {
+  // A statement of its own: it has to see what the holder of the lock before
+  // this one has written.
+  const { rows: [{ number }] } = await client.query(
+    'SELECT coalesce(max(number), 0) + 1 AS number FROM gradstudio.messages WHERE conversation_id = $1',
+    [conversationId],
+  );
+  await storeMessage(client, {
+    id: `${conversationId}-m${number}`,
+    conversationId,
+    number,
+    senderId: user.id,
+    sentAt: (appNow === undefined ? new Date() : new Date(appNow)).toISOString(),
+    message,
+  });
+  // An agreed or finished conversation keeps its status.
+  await client.query(
+    `UPDATE gradstudio.conversations SET status = $2
+      WHERE id = $1 AND status IN ('Chưa trả lời', 'Đang tư vấn')`,
+    [conversationId, isAdmin(user) ? 'Đang tư vấn' : 'Chưa trả lời'],
+  );
+}
+
 // POST /api/conversations/:id/messages. Mount it after the check of the
 // conversation and the reading of the body, so that no lock waits for the caller.
 //
@@ -183,36 +219,8 @@ export function createSendMessage({ appNow, pool }) {
     const message = await readMessage(req.body, user, pool);
 
     const conversation = await withTransaction(pool, async (client) => {
-      // The lock lets one message in at a time, so each one gets the next number.
-      // Whether the caller may write is checked again under the lock.
-      const { rowCount } = await client.query(
-        `SELECT 1 FROM gradstudio.conversations
-          WHERE id = $1 AND ($2::boolean OR customer_id = $3) FOR UPDATE`,
-        [conversationId, isAdmin(user), user.id],
-      );
-      if (rowCount === 0) {
-        throw conversationNotFound(conversationId);
-      }
-      // A statement of its own: it has to see what the holder of the lock before
-      // this one has written.
-      const { rows: [{ number }] } = await client.query(
-        'SELECT coalesce(max(number), 0) + 1 AS number FROM gradstudio.messages WHERE conversation_id = $1',
-        [conversationId],
-      );
-      await storeMessage(client, {
-        id: `${conversationId}-m${number}`,
-        conversationId,
-        number,
-        senderId: user.id,
-        sentAt: (appNow === undefined ? new Date() : new Date(appNow)).toISOString(),
-        message,
-      });
-      // An agreed or finished conversation keeps its status.
-      await client.query(
-        `UPDATE gradstudio.conversations SET status = $2
-          WHERE id = $1 AND status IN ('Chưa trả lời', 'Đang tư vấn')`,
-        [conversationId, isAdmin(user) ? 'Đang tư vấn' : 'Chưa trả lời'],
-      );
+      await lockConversation(client, conversationId, user);
+      await addMessage(client, { appNow, conversationId, user, message });
       return findConversation(client, conversationId, user);
     });
     // The transaction is committed.
