@@ -23,6 +23,7 @@ import {
 import { handleError, handleUnknownPath } from './errors.js';
 import { createListJobs, createRequireJob, createUpdateJob, JOB_PATH } from './jobs.js';
 import { createSendMessage } from './messages.js';
+import { createChoosePhotos, SELECTION_PATH } from './photo-selection.js';
 import { createReadGallery, createReadPhotoFile, createRequirePhotoBooking, createUploadPhotos, GALLERY_PATH, PHOTO_FILE_PATH } from './photos.js';
 import { createProposeTime } from './proposals.js';
 import { createReadResources } from './resources.js';
@@ -112,6 +113,7 @@ export function createApp({ config, pool }) {
   app.get(GALLERY_PATH, authenticate, requireGalleryReader, createRequirePhotoBooking({ pool }), createReadGallery({ pool }));
   app.post(GALLERY_PATH, authenticate, requireStaff, createRequirePhotoBooking({ pool }), createUploadPhotos({ pool, uploadDir: config.uploadDir }));
   app.get(PHOTO_FILE_PATH, authenticate, requireGalleryReader, createReadPhotoFile({ pool, uploadDir: config.uploadDir }));
+  app.put(SELECTION_PATH, authenticate, requireRole('customer'), createRequirePhotoBooking({ pool }), readJsonObject, createChoosePhotos({ pool }));
 
   app.use(handleUnknownPath);
   app.use(handleError);

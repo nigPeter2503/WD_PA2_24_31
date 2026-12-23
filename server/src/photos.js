@@ -44,7 +44,7 @@ async function visibleBooking(db, id, user, lock = false) {
   return user.role === 'admin' ? booking : undefined;
 }
 
-async function gallery(db, id) {
+export async function readGallery(db, id) {
   const { rows: [result] } = await db.query(
     `SELECT b.id AS "bookingId", p.edited_photos AS "limit",
             (SELECT count(*)::int FROM gradstudio.photos ph WHERE ph.booking_id = b.id AND ph.selected) AS "selectedCount",
@@ -74,7 +74,7 @@ export function createReadGallery({ pool }) {
     if (!await visibleBooking(pool, req.photoBookingId, req.user)) {
       throw notFound(req.photoBookingId);
     }
-    res.json(await gallery(pool, req.photoBookingId));
+    res.json(await readGallery(pool, req.photoBookingId));
   };
 }
 
@@ -112,7 +112,7 @@ export function createUploadPhotos({ pool, uploadDir }) {
       if (!await visibleBooking(client, id, req.user, true)) {
         throw notFound(id);
       }
-      const answer = await gallery(client, id);
+      const answer = await readGallery(client, id);
       outcome = 'commit-unknown';
       const committed = await client.query('COMMIT');
       if (committed.command !== 'COMMIT') {
