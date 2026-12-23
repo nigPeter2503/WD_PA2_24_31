@@ -8,19 +8,39 @@ export const roleHomes = {
   superadmin: { path: '/superadmin', title: 'Quản trị hệ thống', label: 'Superadmin' },
 };
 
+const PAYMENT_PATHS = ['/test-payment', '/payments'];
+
+// The router ignores letter case in paths, so this does too.
 function isUnder(pathname, base) {
-  return pathname === base || pathname.startsWith(`${base}/`);
+  const path = pathname.toLowerCase();
+  return path === base || path.startsWith(`${base}/`);
 }
 
-/** Where a user goes after signing in: the route asked for if their role may open it, else their home. */
+/**
+ * The route to come back to after signing in, or null when it is not a path of this app.
+ * The query is kept, except one that may hold a payment gateway's signed result.
+ */
+export function getReturnPath(route) {
+  if (typeof route !== 'string' || !/^\/(?![/\\])[^\t\n\r]*$/.test(route)) {
+    return null;
+  }
+  // The base only lets URL resolve dot segments; it is never opened.
+  const { pathname, search, searchParams } = new URL(route, 'http://localhost');
+  const hasGatewayResult = PAYMENT_PATHS.some((base) => isUnder(pathname, base))
+    || [...searchParams.keys()].some((key) => key.toLowerCase().startsWith('vnp_'));
+  return hasGatewayResult ? pathname : `${pathname}${search}`;
+}
+
+/** Where a user goes after signing in: the route asked for if it belongs to their role, else their home. */
 export function getSignInTarget(role, from) {
   const home = roleHomes[role].path;
-  if (!from) {
+  const target = getReturnPath(from);
+  if (!target) {
     return home;
   }
-  const pathname = from.split('?')[0];
-  const owner = ['/test-payment', '/payments'].some((base) => isUnder(pathname, base))
+  const pathname = target.split('?')[0];
+  const owner = PAYMENT_PATHS.some((base) => isUnder(pathname, base))
     ? 'customer'
     : Object.keys(roleHomes).find((key) => isUnder(pathname, roleHomes[key].path));
-  return owner && owner !== role ? home : from;
+  return owner === role ? target : home;
 }
