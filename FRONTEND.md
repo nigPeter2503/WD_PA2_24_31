@@ -85,3 +85,23 @@ No product-owner decision is relied on yet.
 
 - A customer without an existing conversation cannot start one. The API has no endpoint to create a conversation.
 - The customer booking request cannot show current opening hours or validate against them before sending. The API checks these hours and returns the field message.
+
+## 8. PA4 demonstration checklist
+
+Build the client with `npm ci --ignore-scripts` and `npm run build` in `client/`. Start the API against a disposable seeded database as described in `BACKEND.md`. Use `npm run preview -- --port 4173 --strictPort` to serve the build.
+
+| Step | Demonstration |
+|---|---|
+| G1 | Open the home page and catalogue. |
+| G2 | Sign in with each demo role and sign out. |
+| G3 | As Linh, open chat and send a booking request. |
+| G4 | As Thảo, open the conversation and reply. |
+| G5 | Check the 24 October clash and propose a free time. |
+| G6 | As Linh, agree to the proposal, then create the booking as Thảo. |
+| G7 | Open the booking and reminders. Use the sandbox only with authorized settings. |
+| G8 | As assigned staff, open jobs and upload a preview. |
+| G9 | As the customer, choose photos. Check remainder prerequisites before payment. |
+| G10 | Open the admin booking and inspect payment and final-link controls. Booking changes remain incomplete. |
+| G11 | As superadmin, inspect admin accounts and settings. |
+
+This is a walkthrough plan. A complete run against the real API has not been recorded for this copy. The production build succeeded on this computer.

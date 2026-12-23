@@ -338,3 +338,137 @@ Kept: F1, a new tieResourceErrors in client/src/utils/schedule.js: while the peo
 Changed: One value stays off the scale: padding-top calc(var(--space-8) * 2) in tokens.css, because the nearest step put the hero heading under the header from 1280 px; it carries a comment, as AGENTS.md asks. A date typed in the clash-check form reaches the calendar when the field loses focus, not on every key, so a half-typed year sends no request. Checks run by the assistant: npm run lint and npm run build exit 0; on c-quoc-bao each message tied to its control with focus on the date; G5 on c-linh unchanged (09:00 refused with "Mai bận 08:00–12:00, trùng giờ makeup 08:00–09:00."); document.activeElement after each error in the four forms; home-page positions at 360, 768, 1280 and 1920 px moved at most 8 px; no horizontal scroll and one h1 on seven routes at the three widths; slow, error and empty modes on c-linh; 64 mock requests, all in the contract. Checks run by the team: npm run lint and npm run build exit 0 again; in the in-app browser on a fresh mock, an empty clash check on c-quoc-bao tied the three messages to the date, time and package fields with focus on the date; choosing 24/10 at the calendar and pressing Xem lịch set the form's date and showed the five selects; an empty create-Admin form put focus on Họ tên, and thao's e-mail gave the 409 with focus on the message and the typed values kept.
 
 Rejected: In empty mode the message "Vui lòng chọn gói chụp." is tied to no control, because the package select is replaced by "Danh mục chưa có gói chụp nào."; it happens only with an empty catalogue, outside the main flow, so it is left. The favicon stays the Vite logo already in client/public/.
+
+## PA#4
+
+### 2026-12-23 — C8b-R reminder tests
+
+Tool: Codex (GPT-6.2-Sol)
+
+Asked for: Add two C8b-R files on e5806db, run RED on a disposable database, and stop for review. The handoff reference is PA4_C8b_Tests_Only_v1.md. The exact chat prompts await filing and numbering in brief.md.
+
+Kept: The user reviewed and approved C8b-R, then explicitly authorized staging and committing only server/test/c8b-reminders.test.js and server/test/support/c8b-fixtures.js. The approved commit is b8762baea23df0ddd07abe6d60dad3089e1954de. The user separately authorized this log entry and directed the assistant to stop before implementation.
+
+Changed: No test changes were requested after review. Assistant checks on Node 22.24.0 and PostgreSQL 17.12 found all 14 new tests RED at the authenticated GET /api/reminders positive control, which returned 404 instead of 200. The full run had 169 passes and the same 14 expected failures. The assistant checked the staged and unstaged server/test diffs before staging and verified that the commit adds only the two approved paths. SMTP listener preflight covered acceptance, refusal, and disconnect after DATA.
+
+Rejected: The review did not identify a rejected change. The RED run did not reach the reminder worker assertions. No implementation, Mailpit, or end-to-end delivery result was claimed.
+
+### 2026-12-23 — C8b-G reminder implementation
+
+Tool: Codex (GPT-6.2-Sol)
+
+Asked for: Implement GET /api/reminders and npm run reminders from the approved C8b-R commit, preserve tests, contract and seed, and run GREEN on a disposable database. The exact chat prompts await filing and numbering in brief.md.
+
+Kept: The user reviewed and approved C8b-G and authorized staging and committing only server/package.json, server/src/app.js, server/src/reminders.js and server/src/send-reminders.js. The approved commit is d8c30cd6dfda8801aa0b33cb310042a92da686fa. The user directed the assistant to keep this log unstaged and stop before C5a.
+
+Changed: The committed R9 test for disconnect after DATA caught a delivery incorrectly treated as retryable. A loopback probe showed that Nodemailer used CONN for both an initial connection error and a disconnect after DATA. The assistant narrowed the retryable classification to positive evidence of refusal or a pre-delivery failure. The rerun passed all 14 C8b tests and all 183 tests on Node 22.24.0 and PostgreSQL 17.12. The assistant checked staged and unstaged test diffs and compared all 23 tracked test and helper blobs with their first committed versions.
+
+Rejected: No change was rejected during the user review. The initial classification based on CONN alone was removed after the failed test. Mailpit and reminder creation or updates through the payment and booking-change flows were outside this check.
+
+### 2026-12-23 — C5a-F1 reproduction and blocked disposition
+
+Tool: Codex (GPT-6.2-Sol)
+
+Asked for: Restore the original C5a RED commit and frozen production candidate in an isolated checkout, reproduce C5a-F1 on a disposable database, and stop before repairs. The user then requested this record and a review of the payment contract before edits. The exact chat prompts await filing and numbering in brief.md.
+
+Kept: The original RED commit 551d7dc0225fac038c5f136e741940e4040bf7c6, its 15 test and helper blobs, the contract and seed, and the exact five-file candidate were preserved. The user decided to keep C5a blocked and preserve the original test and candidate. Neither the candidate nor any repair was staged, committed or integrated.
+
+Changed: No candidate or test source was changed. Assistant execution on Node 22.24.0 and PostgreSQL 17.12 reproduced the original line 633 assertion. The standalone C5a run passed 15 of 16 tests, with GS-1019 winning 200 and the competing request receiving 409 after both requests were observed waiting for a lock. The date-only move changed bookings and jobs. The control changing the shoot time also changed booking_milestones. Both controls returned 200, advanced the schedule version from 1 to 2, and preserved the sent reminder. The full suite passed 122 of 122 when GS-1022 won in both launch orders.
+
+Rejected: The passing full run was rejected as evidence that C5a-F1 was resolved. That run did not exercise the failing winner, and the standalone assertion interrupted its remaining post-race checks. No test adjustment, artificial write, winner selection or production fix was attempted. The disposable runtime was cleaned up. These are assistant checks.
+
+### 2026-12-23 — Payment contract review and approval
+
+Tool: Codex (GPT-6.2-Sol)
+
+Asked for: Review the payment contract before edits, update only docs/api/06-payments.md and docs/api/README.md, and present the diff. After review, the user approved the contract and authorized staging and committing exactly those two paths. The exact chat prompts await filing and numbering in brief.md.
+
+Kept: The approved contract commit is 5d259b4a24d5ca0c7d5a3ac556e5bd9e50ee776b. The decision on C5a is unchanged. C5a remains blocked with the original candidate and tests preserved separately. The user directed the assistant to record this approval and stop before C6a-R.
+
+Changed: The contract now distinguishes verified possible debits from final failures and inconclusive results. It defines a durable booking-wide review hold without creating a receipt, clarifies terminal bookings and additional receipts, and describes repeat-start inputs and provisional same-machine sandbox defaults. Both files have dated Changes entries and setup notes. The assistant checked that existing fenced examples were preserved and that the staged diff contained only the approved contract paths.
+
+Rejected: No post-review correction was requested. The review did not accept treating a verified possible debit as an ordinary unchanged response that could leave a retry available. No tests, implementation, seed, sandbox payment or provider acceptance check was run for this contract change.
+
+### 2026-12-23 — C6a-R deposit start and payment read tests
+
+Tool: Codex (GPT-6.2-Sol)
+
+Asked for: Write tests for the E16 deposit start and E17 payment read cases independent of C5a, starting at contract commit 5d259b4a24d5ca0c7d5a3ac556e5bd9e50ee776b. Run RED on a disposable database and stop for review. The exact chat prompts await filing and numbering in brief.md.
+
+Kept: The user reviewed and approved C6a-R and authorized staging and committing only server/test/c6a-payments.test.js and server/test/support/c6a-fixtures.js. The approved test commit is 0f077aa8f13d7a1a3f558d2699c5cc2d79a2e6e1. The user directed the assistant to keep this log unstaged, keep C5a blocked with its original test and candidate preserved, and stop before C6a-G.
+
+Changed: No edits to the reviewed tests were requested. On Node 22.24.0 and PostgreSQL 17.12 all 11 new tests reached their positive HTTP control and failed as expected. E16 returned 404 where the test expected 201. E17 returned 404 where the test expected 200. The GS-1024 case first completed proposal, agreement and booking creation. The full run recorded 183 existing passes and the same 11 RED failures, with no skips, cancellations or todos. The assistant verified the original 23 test and helper blobs and the exact two staged additions.
+
+Rejected: No review change was rejected. Move and cancellation cases, E18 confirmation and remainder processing were outside this slice. Assertions after the positive control and live sandbox behavior remain unverified. No production, contract or seed changes were included.
+
+### 2026-12-23 — C6a-G deposit start and payment reads
+
+Tool: Codex (GPT-6.2-Sol)
+
+Asked for: Implement the C6a-R deposit start and payment read cases on 0f077aa8f13d7a1a3f558d2699c5cc2d79a2e6e1, preserve tests, contract and seed, and run GREEN on a disposable database. The exact chat prompts await filing and numbering in brief.md.
+
+Kept: The user reviewed and approved C6a-G and authorized staging and committing only server/db/schema.sql, server/src/app.js, server/src/booking-reads.js, server/src/payment-view.js and server/src/payments.js. The approved commit is 7a051c2667f1e750c678a0dbe1e0d44da88393ac. The user directed the assistant to leave the log unstaged, keep C5a blocked, and stop before C6b-R.
+
+Changed: E16 starts or continues a deposit and holds no calendar slot. E17 reads payments with role and ownership checks. The schema stores a private signed redirect so a continuation can reuse the original address. On Node 22.24.0 and PostgreSQL 17.12 the assistant ran 11 of 11 C6a tests and 194 of 194 total tests successfully. An offline probe checked the outgoing signature with a synthetic key, stable redirect after a configuration change, and refusal when opening hours make the slot unavailable. The assistant verified that all 25 test and helper blobs still matched their first committed versions and that only the five approved files were staged.
+
+Rejected: No review change was rejected. E18, remainder payments, migration of existing databases and acceptance by the live sandbox were outside this check. No C5a candidate or test was changed.
+
+### 2026-12-23 — C6b-R deposit confirmation tests
+
+Tool: Codex (GPT-6.2-Sol)
+
+Asked for: Write E18 deposit confirmation tests for cases independent of C5a from 7a051c2667f1e750c678a0dbe1e0d44da88393ac, run RED on a disposable database, and stop for review. The exact chat prompts await filing and numbering in brief.md.
+
+Kept: The user reviewed and approved C6b-R and authorized staging and committing only server/test/c6b-deposit-confirm.test.js and server/test/support/c6b-fixtures.js. The approved commit is 765e6b7c098453ca33ef92baf688c542391044cb. The user directed the assistant to leave this log unstaged, keep C5a blocked with its original test and candidate preserved, and stop before C6b-G.
+
+Changed: No edits to the reviewed tests were requested. On Node 22.24.0 and PostgreSQL 17.12, all 18 new tests successfully started a deposit via E16 and failed at the E18 positive HTTP control with 404 instead of 200. The full suite recorded 194 existing passes and the same 18 expected RED failures, with no skips, cancellations or todos. The assistant verified the original 25 test and helper blobs and the exact two staged additions.
+
+Rejected: No change was rejected during review. E18 assertions after the positive control remain unverified. Move and cancellation flows through C5a, live sandbox acceptance and production implementation were outside this check.
+
+### 2026-12-23 — C6b-G deposit confirmation
+
+Tool: Codex (GPT-6.2-Sol)
+
+Asked for: Implement E18 deposit confirmation from 765e6b7, keep tests, contract, seed and the C5a candidate intact, and run GREEN on a disposable database. The exact chat prompts await filing and numbering in brief.md.
+
+Kept: The user reviewed and approved C6b-G and authorized staging and committing only server/db/schema.sql, server/src/app.js, server/src/booking-reads.js, server/src/payment-confirmation.js, server/src/payment-view.js and server/src/payments.js. The approved commit is 9a9f9f2d466021dbcb824a32771ba14e87d1c492. The user requested that this log remain unstaged.
+
+Changed: E18 verifies gateway results and records receipts or review warnings. It rechecks the calendar and applies an eligible deposit with its jobs and reminder in one transaction. On Node 22.24.0 and PostgreSQL 17.12, 18 of 18 C6b tests passed in 5.64 seconds and 212 of 212 tests passed in 90.26 seconds. The assistant verified the 27 first-committed test and helper blobs, checked both test diffs and removed the disposable runtime.
+
+Rejected: No change was rejected during review. The offline run used synthetic gateway settings. Live sandbox acceptance, C6c and C5a integration were outside the check. The existing submission ZIP was not regenerated for this checkpoint.
+
+### 2026-12-23 — C6c-R remainder payment tests
+
+Tool: Codex (GPT-6.2-Sol)
+
+Asked for: Add C6c-R HTTP tests and a fixture from 9a9f9f2, run the focused RED and full suite on a disposable database, and preserve existing tests, contract, seed and the C5a candidate. The exact chat prompts await filing and numbering in brief.md.
+
+Kept: The user reviewed and approved C6c-R and authorized staging and committing only server/test/c6c-remainder.test.js and server/test/support/c6c-fixtures.js. The approved commit is b948c5513295a7bffcd6ab2db5abd1a62aea475a. The user directed the assistant to leave this log unstaged and stop before C6c-G.
+
+Changed: No post-review edits to the tests were requested. On Node 22.24.0 and PostgreSQL 17.12, all 11 new tests read the seeded deposit and saved a photo selection successfully, then received 404 at the authorized E16 remainder start where 201 was expected. The focused run took 1.95 seconds. The full run took 83.55 seconds with 212 existing passes and 11 expected RED failures, with no skips, cancellations or todos. The assistant verified the 27 original test and helper blobs, the five candidate C5a blobs and the exact two staged paths. The disposable runtime was removed.
+
+Rejected: No change was rejected during review. Assertions after the E16 positive control, including E18 confirmation, review and photo receipt, were not reached. No implementation, sandbox payment or C5a integration result was claimed.
+
+### 2026-12-23 — C6c-G remainder payment implementation
+
+Tool: Codex (GPT-6.2-Sol)
+
+Asked for: Implement initiation and confirmation of the remaining 70 percent from b948c55, preserve tests, contract, seed and the C5a candidate, and verify the change on a disposable database. The exact chat prompts await filing and numbering in brief.md.
+
+Kept: The user reviewed and approved C6c-G and authorized staging and committing only server/src/app.js, server/src/payments.js and server/src/payment-confirmation.js. The approved commit is 30105f38fe92288e3a15d3fbf5fb70bd4927cc7a. The user directed the assistant to leave this log unstaged and stop after the checkpoint.
+
+Changed: The API takes the remainder from the booking and checks the completed shoot and saved nonempty selection at initiation, continuation and confirmation. A verified receipt that can no longer be applied is kept for review. On Node 22.24.0 and PostgreSQL 17.12, the assistant verified 11 of 11 C6c tests in 2.41 seconds and 223 of 223 tests in 84.44 seconds. The assistant checked index and worktree test diffs, the 29 first-committed test and helper blobs and the five pinned C5a candidate blobs. The disposable runtime was removed.
+
+Rejected: No change was rejected during review. The suite used synthetic gateway results. Live sandbox acceptance and the browser return flow were outside this check. The existing submission archive was not regenerated.
+
+### 2026-12-23 — F1b VNPay browser return
+
+Tool: Codex (GPT-6.2-Sol)
+
+Asked for: Implement the signed VNPay browser return from 30105f3, keep C5a blocked, build the frontend, verify the return and stop for review. The exact chat prompts await filing and numbering in brief.md.
+
+Kept: The user approved F1b and authorized committing only its nine frontend files and FRONTEND.md. The approved commit is fe87b0019865bfa9dfe9937b60a505be53b876fd. The user requested that this log remain unstaged and directed the assistant to stop before F1c.
+
+Changed: The frontend now opens the allowed sandbox address in the same tab and sends the unchanged returned query through the authenticated confirmation API. The legacy local checkout route and its two components were removed after separate approval. npm run build succeeded with Vite 8.3.7 and included payment-return.html. All 14 Edge headless checks against the built frontend and a synthetic API passed, including exact query transfer, URL and storage cleanup, authentication, wrong role or customer, retry, expiry and reload.
+
+Rejected: Automatic review initially held the deletion of two tracked demo files and the FRONTEND.md edit pending path-specific approval. The user provided that approval before those changes. No live gateway transaction or C5a integration was run. The existing submission archive was not regenerated.

@@ -1,8 +1,10 @@
 import { useId, useRef, useState } from 'react';
 import useApiAction from '../hooks/useApiAction.js';
-import { previewUrl } from '../utils/photos.js';
+import { getPaymentOffer } from '../utils/payment.js';
 import EmptyState from './EmptyState.jsx';
 import StartPaymentForm from './StartPaymentForm.jsx';
+import PrivatePreview from './PrivatePreview.jsx';
+import ReadOnlyGallery from './ReadOnlyGallery.jsx';
 
 function validateSelection(photoIds, { photos, limit }) {
   if (photoIds.length > limit) {
@@ -18,7 +20,7 @@ function validateSelection(photoIds, { photos, limit }) {
   return '';
 }
 
-function BookingPhotoSelection({ booking, gallery, onSaved, onRefresh }) {
+function BookingPhotoSelection({ booking, gallery, onSaved, onRefresh, onPreviewFailure, isBookingRefreshing }) {
   const { send, isSending, error, clearError } = useApiAction();
   const [draft, setDraft] = useState(null);
   const [clientError, setClientError] = useState('');
@@ -30,6 +32,7 @@ function BookingPhotoSelection({ booking, gallery, onSaved, onRefresh }) {
   const photoIds = draft ?? savedIds;
   const canChoose = booking.status === 'Đã đặt lịch';
   const needsRemainder = canChoose && booking.paymentStatus === 'Đã cọc 30%';
+  const remainder = getPaymentOffer(booking, 'remainder');
   const hasChanges = photoIds.length !== savedIds.length || photoIds.some((id) => !savedIds.includes(id));
   const fieldError = clientError || (error?.status === 400 ? error.fields.photoIds : '');
   const countId = `${groupId}-count`;
@@ -93,7 +96,7 @@ function BookingPhotoSelection({ booking, gallery, onSaved, onRefresh }) {
                 const inputId = `${groupId}-${photo.id}`;
                 return (
                   <li className='customer-gallery-item' key={photo.id}>
-                    <img alt={`Ảnh xem trước ${photo.fileName}`} loading='lazy' src={previewUrl(photo.url)} />
+                    <PrivatePreview onFailure={onPreviewFailure} photo={photo} />
                     <div className='customer-gallery-choice'>
                       <input
                         aria-describedby={fieldError ? `${countId} ${errorId}` : countId}
@@ -124,23 +127,16 @@ function BookingPhotoSelection({ booking, gallery, onSaved, onRefresh }) {
       ) : (
         <>
           <p>Đã chọn {selectedCount}/{limit} ảnh</p>
-          <ul className='customer-gallery-grid'>
-            {photos.map((photo) => (
-              <li className='customer-gallery-item' key={photo.id}>
-                <img alt={`Ảnh xem trước ${photo.fileName}`} loading='lazy' src={previewUrl(photo.url)} />
-                <p>{photo.fileName}{photo.selected && ' · Đã chọn'}</p>
-              </li>
-            ))}
-          </ul>
+          <ReadOnlyGallery onPreviewFailure={onPreviewFailure} photos={photos} />
         </>
       )}
 
       {needsRemainder && (
-        selectedCount > 0 && !hasChanges ? (
-          <StartPaymentForm bookingId={booking.id} kind='remainder' />
-        ) : (
-          <p>Chọn và lưu ảnh trước khi thanh toán phần còn lại 70%.</p>
-        )
+        isBookingRefreshing ? <p role='status'>Đang kiểm tra trạng thái thanh toán…</p>
+          : remainder.message ? <p>{remainder.message}</p>
+            : selectedCount > 0 && !hasChanges ? (
+              <StartPaymentForm bookingId={booking.id} kind='remainder' onRefresh={onRefresh} />
+            ) : <p>Chọn và lưu ảnh trước khi thanh toán phần còn lại 70%.</p>
       )}
     </>
   );

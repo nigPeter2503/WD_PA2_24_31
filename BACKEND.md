@@ -1,5 +1,34 @@
 # GradStudio back end (PA#4)
 
+## 1. Team
+
+| Name | Student ID |
+|---|---|
+| Nguyễn Đức Đạt | 24120037 |
+| Ngô Gia Minh | 24120095 |
+| Tô Lãng Nghị | 24120101 |
+
+## 2. Run locally
+
+Use Node 22 and PostgreSQL 17. From `server/`, run `npm ci --ignore-scripts`, copy `.env.example` to `.env`, and set the local database URL and a random JWT secret. Use a disposable database for tests and seeding. Run `npm run seed`, `npm start`, or `npm test` as needed. The API listens on `PORT`.
+
+| Variable | Purpose |
+|---|---|
+| PORT | HTTP listener port |
+| DATABASE_URL | PostgreSQL connection URL |
+| JWT_SECRET | Token signing secret |
+| APP_NOW | Story clock for business dates |
+| UPLOAD_DIR | Private preview storage directory |
+| SMTP_HOST | Mail server host |
+| SMTP_PORT | Mail server port |
+| SMTP_USER | SMTP account |
+| SMTP_PASS | SMTP password |
+| MAIL_FROM | Reminder sender |
+| VNP_TMN_CODE | Sandbox merchant code |
+| VNP_HASH_SECRET | Sandbox signing key |
+| VNP_PAY_URL | Sandbox payment page |
+| VNP_RETURN_URL | Browser return URL |
+
 ## 3. Demo accounts
 
 These accounts and passwords are invented for the course demo and open nothing else. The first column is the name the contract examples use in `{{token:<name>}}`. The five accounts that `FRONTEND.md` also lists have the same values there.
@@ -15,3 +44,70 @@ These accounts and passwords are invented for the course demo and open nothing e
 | `superadmin` | superadmin | `superadmin@gradstudio.test` | `superadmin-demo` |
 
 `customer2` is Khánh, a customer with bookings and a conversation separate from Linh's. `staff3` is Hà, a photographer who is not assigned to GS-1024.
+
+## 4. Data model
+
+`server/db/schema.sql` defines the schema. Users have credentials and roles. Settings and daily breaks describe operating hours. Services, packages and extras describe pricing. Conversations contain messages and proposals with milestones. Bookings link agreed proposals to customers, extras and milestones. Jobs assign staff to bookings. Photos belong to bookings and retain selection state. Payments belong to bookings, with results, receipts and applications tracked separately. Reminders link to bookings.
+
+## 5. Rules and checks
+
+The following are starting points for the HTTP tests. Independent manual checks still need a fresh seed and the setup described in `docs/api/`.
+
+| Rule | Implementation | Test file |
+|---|---|---|
+| R1 | `schedule.js` | `c3-schedule.test.js` |
+| R2 | `answers.js`, `bookings.js` | `c4-bookings.test.js` |
+| R3 | `pricing.js`, `payments.js` | `c6a-payments.test.js` |
+| R4 | `payment-confirmation.js` | `c6b-deposit-confirm.test.js` |
+| R5 | `photo-selection.js` | `c7c-selection.test.js` |
+| R6 | `payments.js`, `booking-delivery.js` | `c6c-remainder.test.js` |
+| R7 | Booking changes remain incomplete | No integrated check |
+| R8 | `payment-confirmation.js` | `c6b-deposit-confirm.test.js` |
+| R9 | `reminders.js` | `c8b-reminders.test.js` |
+| S1 | Data access modules | `c3-schedule.test.js` |
+| S2 | `config.js`, `auth.js` | `c1-auth.test.js` |
+| S3 | `app.js` | `c1-auth.test.js` |
+| S4 | Route ownership checks | `c7b-photos.test.js` |
+| S5 | `photo-upload.js` | `c7b-photos.test.js` |
+
+## 6. Uploads
+
+Staff upload preview photos to assigned bookings. Files are stored under generated names in `UPLOAD_DIR`. See `docs/api/08-photos.md` for accepted formats, limits and access rules.
+
+## 7. Sign-in
+
+The client keeps the session in local storage so it survives reloads. Signing out clears the session. The server issues an eight-hour JWT.
+
+## 8. Payments and reminders
+
+VNPay sandbox is the configured gateway. The browser returns the signed result to the API for verification. The owner must provide sandbox settings privately in `marking.env`. Live sandbox acceptance remains unverified. Run `npm run reminders` in `server/` to process due reminders using SMTP. Uncertain deliveries require review.
+
+## 9. Product owner decisions
+
+No independently linked decision is included here.
+
+## 10. Not done
+
+Booking changes and cancellation remain incomplete. Live sandbox transactions, Mailpit acceptance and the complete real-API browser walk remain to be verified. Independent contract checks remain outstanding.
+
+## Manual business checks
+
+Run each sequence on a fresh disposable seed. These are instructions for a reviewer and have not been executed as part of this documentation update. Obtain a session through `POST /api/auth/login` using the demo account table. The `{{token:...}}` notation follows the API contract.
+
+### Catalogue and scheduling
+
+1. Send `GET /api/catalog` and compare the package prices with the catalogue contract.
+2. Sign in as `thao` and follow the examples in `docs/api/04-schedule.md` for 24 October. Check the busy make-up artist and the suggested free time.
+3. Follow the proposal and answer examples in `docs/api/03-conversations.md` and `docs/api/04-schedule.md` as the respective demo users. Create the booking using `POST /api/bookings` as `thao` after agreement.
+4. Read the new booking with `GET /api/bookings/:id`. For the standard GS-1024 example, compare the price 1,800,000đ, deposit 540,000đ and remainder 1,260,000đ.
+
+### Photos and delivery
+
+1. On a fresh seed, follow `docs/api/08-photos.md` for GS-1019 to read the gallery as `linh`.
+2. Save a selection with `PUT /api/bookings/GS-1019/selection` using photo IDs from that response. Read the gallery again and compare the selected count with the package limit.
+3. Follow the final-link and receipt examples in `docs/api/05-bookings.md` on a suitable fully paid booking. Record any unavailable prerequisite instead of changing the seed.
+
+### Reminders
+
+1. Read `GET /api/reminders` as `customer2` on a fresh seed and compare the order and text with `docs/api/09-reminders.md`.
+2. With a local mail catcher configured, run `npm run reminders` twice. Compare message counts after each run. Record the actual result and any failure.
