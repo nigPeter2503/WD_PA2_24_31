@@ -42,7 +42,8 @@ function canRetry(kind, booking, payments) {
   const isPaid = payments.some((payment) => payment.kind === kind && payment.outcome === 'applied');
   const hasOldAttempt = payments.some((payment) => payment.kind === kind && payment.status === 'Chờ thanh toán'
     && payment.scheduleVersion !== booking.scheduleVersion);
-  return booking.status !== 'Đã hủy' && !isPaid && !hasOldAttempt && !payments.some(needsReview);
+  return booking.status !== 'Đã hủy' && booking.status !== 'Hoàn thành'
+    && !isPaid && !hasOldAttempt && !payments.some(needsReview);
 }
 
 // The order of the reasons is the contract's: cancelled, under review, moved.
@@ -65,7 +66,7 @@ function describe(payment, isRetryable, booking, payments) {
     case 'unknown':
       return 'Chưa có kết quả từ cổng thanh toán. Vui lòng không thanh toán lại, studio sẽ đối soát.';
     case 'applied':
-      return needsReview(payment) ? SECOND_RECEIPT : APPLIED_MESSAGES[payment.kind];
+      return APPLIED_MESSAGES[payment.kind];
     case 'failed':
       return isRetryable
         ? 'Thanh toán chưa thành công, bạn có thể thử lại.'

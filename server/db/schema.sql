@@ -265,8 +265,8 @@ CREATE INDEX jobs_room_date_idx ON gradstudio.jobs (room_id, work_date);
 -- Payments: the attempt, what the gateway reported, the money received, and the
 -- one payment that was applied to an installment.
 
--- The made-up history of the seed never met the gateway, so its last four
--- columns are null. Every real attempt has all four.
+-- The seed's history never met the gateway, so its gateway fields are null.
+-- Store the signed address privately so an eligible continuation returns the same URL.
 CREATE TABLE gradstudio.payments (
   id text PRIMARY KEY,
   booking_id text NOT NULL REFERENCES gradstudio.bookings (id),
@@ -281,6 +281,7 @@ CREATE TABLE gradstudio.payments (
   merchant_reference text UNIQUE,
   started_at timestamptz,
   expires_at timestamptz,
+  redirect_url text,
   UNIQUE (booking_id, number),
   UNIQUE (id, booking_id, kind),
   CHECK (num_nulls(merchant_code, merchant_reference, started_at, expires_at) IN (0, 4))

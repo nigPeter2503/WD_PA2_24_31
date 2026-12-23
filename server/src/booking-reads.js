@@ -11,7 +11,7 @@ import { showPayments } from './payment-view.js';
 // Extras, milestones and payments are lists of their own inside one statement, so
 // they never multiply a booking and all show the same moment. db is the pool or
 // the client of a transaction.
-async function findBookings(db, user, id = null) {
+async function findBookings(db, user, id = null, paymentId = null) {
   const { rows } = await db.query(
     `SELECT b.id,
             b.status,
@@ -70,8 +70,13 @@ async function findBookings(db, user, id = null) {
        JOIN gradstudio.users customer ON customer.id = b.customer_id
        JOIN gradstudio.packages package ON package.id = b.package_id
       WHERE ($1::boolean OR b.customer_id = $2) AND ($3::text IS NULL OR b.id = $3)
+        AND ($4::text IS NULL OR EXISTS (
+              SELECT 1 FROM gradstudio.payments requested
+               WHERE requested.id = $4 AND requested.booking_id = b.id
+                 AND ($1::boolean OR requested.customer_id = $2)
+            ))
       ORDER BY b.number DESC`,
-    [isAdmin(user), user.id, id],
+    [isAdmin(user), user.id, id, paymentId],
   );
   return rows;
 }
@@ -99,4 +104,14 @@ export async function findBookingWithPayments(db, id, user) {
 export async function findBooking(db, id, user) {
   const [stored] = await findBookings(db, user, id);
   return stored && showBooking(stored);
+}
+
+// Read the requested payment and all its booking's attempts in one snapshot,
+// because another attempt can affect the requested payment's retry state.
+export async function findPaymentBooking(db, paymentId, user) {
+  const [stored] = await findBookings(db, user, null, paymentId);
+  if (!stored) return undefined;
+  const { id, status, paymentStatus } = stored;
+  const payment = showPayments(stored, stored.payments, Date.now()).find((item) => item.id === paymentId);
+  return { payment, booking: { id, status, paymentStatus } };
 }
