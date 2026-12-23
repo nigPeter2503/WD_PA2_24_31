@@ -27,6 +27,7 @@ import { createChoosePhotos, SELECTION_PATH } from './photo-selection.js';
 import { createReadGallery, createReadPhotoFile, createRequirePhotoBooking, createUploadPhotos, GALLERY_PATH, PHOTO_FILE_PATH } from './photos.js';
 import { createProposeTime } from './proposals.js';
 import { createReadResources } from './resources.js';
+import { createListReminders } from './reminders.js';
 import { createCheckSchedule } from './schedule.js';
 import { createReadSettings, createReplaceSettings } from './settings.js';
 
@@ -51,6 +52,7 @@ export function createApp({ config, pool }) {
   app.put('/api/settings', authenticate, requireSuperadmin, readJsonObject, createReplaceSettings({ pool }));
 
   app.get('/api/catalog', createReadCatalog({ pool }));
+  app.get('/api/reminders', authenticate, requireRole('customer'), createListReminders({ pool }));
 
   const requireChatRole = requireRole('customer', 'admin');
   app.get('/api/conversations', authenticate, requireChatRole, createListConversations({ pool }));
