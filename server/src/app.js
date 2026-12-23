@@ -16,6 +16,7 @@ import {
 import { handleError, handleUnknownPath } from './errors.js';
 import { createListJobs, createRequireJob, createUpdateJob, JOB_PATH } from './jobs.js';
 import { createSendMessage } from './messages.js';
+import { createReadGallery, createReadPhotoFile, createRequirePhotoBooking, createUploadPhotos, GALLERY_PATH, PHOTO_FILE_PATH } from './photos.js';
 import { createProposeTime } from './proposals.js';
 import { createReadResources } from './resources.js';
 import { createCheckSchedule } from './schedule.js';
@@ -84,6 +85,11 @@ export function createApp({ config, pool }) {
   const requireStaff = requireRole('staff');
   app.get('/api/jobs', authenticate, requireStaff, createListJobs({ pool }));
   app.patch(JOB_PATH, authenticate, requireStaff, createRequireJob({ pool }), readJsonObject, createUpdateJob({ pool }));
+
+  const requireGalleryReader = requireRole('customer', 'staff', 'admin');
+  app.get(GALLERY_PATH, authenticate, requireGalleryReader, createRequirePhotoBooking({ pool }), createReadGallery({ pool }));
+  app.post(GALLERY_PATH, authenticate, requireStaff, createRequirePhotoBooking({ pool }), createUploadPhotos({ pool, uploadDir: config.uploadDir }));
+  app.get(PHOTO_FILE_PATH, authenticate, requireGalleryReader, createReadPhotoFile({ pool, uploadDir: config.uploadDir }));
 
   app.use(handleUnknownPath);
   app.use(handleError);
