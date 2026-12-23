@@ -14,7 +14,7 @@ The examples run in order on a fresh seed and need no payment. They use three bo
 4. The front end sends that signed text, unchanged, to `POST /api/payments/confirm`. The server verifies it and decides. The browser never says whether a payment succeeded.
 5. The front end opens `/#/payments/<payment id>`, which reads the payment with `GET /api/payments/:id`. That screen shows what the server has stored, never something taken from an address.
 
-The lecturer confirmed that verifying the signed result returned through the browser is enough. The API has no endpoint that the gateway calls and none that asks the gateway for a payment's state.
+The lecturer confirmed that verifying the signed result returned through the browser is enough. The API has no endpoint that the gateway calls and none that asks the gateway for a payment's state. A public address that the gateway calls with results (IPN) is outside what the course asks. This is a decision for the course and the sandbox, not a production integration. The provider's page for registering a merchant account is not part of a payment and never confirms one.
 
 ## The payment object
 
@@ -39,7 +39,7 @@ The same object, with the same fields, is in every answer that holds a payment: 
 | `unknown` | `Chờ thanh toán` | `true` | No result, and `expiresAt` has passed. The customer may or may not have been charged. |
 | `applied` | `Thành công` | `false`, or `true` after a second receipt | The money was received and the booking changed. |
 | `review` | `Thành công` | `true` | The money was received, but the booking did not change. |
-| `failed` | `Thất bại` | `false` | The gateway's verified result says that the payment failed or was cancelled. |
+| `failed` | `Thất bại` | `false` | The gateway's verified result is a final failure, as "Checking a returned result" defines it. A cancellation counts only when its codes are on that list. |
 
 - `outcome`, `needsReview`, `canRetry` and `message` are worked out when the answer is made, so a payment turns from `waiting` to `unknown` without any request.
 - `canRetry` is about the installment as it is now, not about how this one payment ended, so an old payment changes with its booking. It is `false` when at least one of these is true, whatever the `outcome`: the booking is `Đã hủy`; this installment is paid; any payment of the booking has `needsReview` `true`; the open attempt belongs to an earlier schedule. Only when none of them is true it is `true`.
@@ -91,6 +91,10 @@ Each payment is one attempt. When it is made, the server saves these values and 
 
 The description that the gateway shows with a payment names the payment id, so that the studio can find a payment in the gateway's own records.
 
+While an attempt can be continued and the gateway's settings stay the same, starting again gives back exactly the same `redirectUrl`. The server builds it from the saved values, the moment the attempt was made among them, from its settings and from fixed values. It never uses the current time or anything of the repeated request.
+
+The provider also asks for the customer's IP address (`vnp_IpAddr`). The server always sends `127.0.0.1`. This is a proposed limit of the sandbox setup, in which the customer's browser and the app run on one computer and the gateway returns to `localhost`. It must not be assumed to meet the provider's rule for a customer on another computer: serving one needs a new decision and a change of this file first. The server takes no address from the connection or from a header.
+
 ### Amounts sent to the gateway
 
 The gateway's amount is the number of đồng multiplied by 100. The server multiplies whole numbers and compares the returned amount as a string of decimal digits: no sign, no separator, no decimal point, no leading zero.
@@ -106,6 +110,13 @@ The gateway's amount is the number of đồng multiplied by 100. The server mult
 
 The plan is the VNPay payment API 2.1.0. The team's notes come from the provider's [payment guide](https://sandbox.vnpayment.vn/apis/docs/thanh-toan-pay/pay.html), read on 2026-12-15, and its [signing guide](https://sandbox.vnpayment.vn/apis/docs/chuyen-doi-thuat-toan/changeTypeHash.html). They were not read again for this change. Everything marked "to check" must be read in the provider's guide before the server is written, and nothing here may be used instead of that guide.
 
+Added on 2026-12-23, from what the team was given. No page of the provider was opened for this addition:
+
+- The payment page assigned to the team is `https://sandbox.vnpaytest.vn/paymentv2/vpcpay.html`. The server reads it from `VNP_PAY_URL` and never falls back on another address: without the setting, a start is answered with 500, as the errors of that endpoint say.
+- The reference for that address is the [payment guide on the assigned host](https://sandbox.vnpaytest.vn/apis/docs/thanh-toan-pay/pay.html). Its examples still show `sandbox.vnpayment.vn`, the host of the two guides above. Those are the provider's illustrations and the earlier sources of this file, not the address the server uses. The team has not checked whether the two hosts behave alike, or whether its account works on the assigned one.
+- `VNP_RETURN_URL` is proposed as `http://localhost:4173/payment-return.html`, until a real return shows that the gateway accepts it.
+- `VNP_TMN_CODE` and `VNP_HASH_SECRET` name the merchant code and the signing secret. Their values are never written in this file.
+
 | Topic | What the plan uses | Source | To check before the server is written |
 |---|---|---|---|
 | Signature | HMAC-SHA512 over the sorted, URL-encoded parameters, made and verified on the server only | team's notes | Which returned parameters are included, how a space and an empty value are encoded, and the letter case of the signature |
@@ -114,11 +125,13 @@ The plan is the VNPay payment API 2.1.0. The team's notes come from the provider
 | Reference | `vnp_TxnRef`: letters and digits, at most 100, not repeated within a day | team's notes | Nothing more |
 | Expiry | `vnp_ExpireDate`, required, GMT+7, real clock | team's notes | The shortest and the longest time allowed; that a payment cannot be finished after it |
 | Success | `vnp_ResponseCode` and `vnp_TransactionStatus` are both `00` | team's notes | Nothing more |
-| Failure and cancellation | A signed result with other codes | the field names only | Which codes mean that no money was taken; whether `vnp_TransactionStatus` is present after a cancellation |
+| Failure and cancellation | Only the pairs listed in "Checking a returned result": certain values of `vnp_ResponseCode`, each with `vnp_TransactionStatus` `02` | team's notes for the codes; the pairing with `02` is assumed | That these pairs mean that no money was taken; which pair a cancellation returns, and whether `vnp_TransactionStatus` is present then |
 | Transaction number | The gateway's own number of the transaction | assumed | The parameter's name; what it holds after a cancellation |
 | Currency | Stored as `VND`; compared only when the result names a currency | assumed | Whether the result names one |
 | Length of the returned text | At most 4096 characters, a provisional limit of the team | assumed | The longest text the gateway can return |
 | Return address | `http://localhost:4173/payment-return.html` | the course's rule for the host and port | That the sandbox account accepts it |
+| Payment page | The address in `VNP_PAY_URL`, see above | assigned to the team | That the team's account works there; which other hosts the page needs |
+| Customer's address | `vnp_IpAddr`, required, always `127.0.0.1` | team's notes for the field; the fixed value is the team's proposal | That the sandbox accepts a loopback address |
 
 ## Back from the gateway
 
@@ -133,7 +146,7 @@ Two addresses must not be confused:
 
 Going out:
 
-- The front end checks that `redirectUrl` is an absolute `https` address on the sandbox host it expects, then leaves with a full page load in the same tab. It never treats it as a route of the app.
+- The front end checks that `redirectUrl` is an absolute `https` address on the host of the assigned payment page, then leaves with a full page load in the same tab. It never treats it as a route of the app.
 - Before leaving it keeps the payment id in the tab's `sessionStorage`. This is only a hint for finding the payment again.
 
 Coming back:
@@ -179,8 +192,10 @@ The status of the booking is not a step of this list. `Đã hủy` and `Hoàn th
 | Verified result | Read as |
 |---|---|
 | Both codes are `00`, and the gateway's transaction number is there and is not known from another attempt | Success |
-| Neither code is `00`, and the codes are on the list of final failures taken from the provider's guide. A cancelled result may lack a field that only a success has. | Final failure |
-| Anything else: one code `00` and the other not, a code that is not on the list, a success without a transaction number, a transaction number that belongs to another attempt | Not final. Nothing changes: an open payment stays open, and one that is `Thành công` or `Thất bại` stays exactly as it is. A code other than `00` alone does not prove that no money was taken. |
+| `vnp_ResponseCode` is `09`, `10`, `11`, `12`, `13`, `24`, `51`, `65`, `75` or `79`, and `vnp_TransactionStatus` is `02`. A cancelled result may lack a field that only a success has, so no transaction number is needed. | Final failure |
+| Anything else: one code `00` and the other not; a listed response code with another `vnp_TransactionStatus` or none; any other response code, `07` (money taken, fraud suspected) and `99` among them; a transaction that is unfinished, reversed, suspected or being refunded; a success without a transaction number; a transaction number that belongs to another attempt | Not final. Nothing changes: an open payment stays open, and one that is `Thành công` or `Thất bại` stays exactly as it is. A code other than `00` alone does not prove that no money was taken. |
+
+The table is read only after steps 1 to 6 have passed, so malformed, unverified and repeated results keep the answers given above. The list of final failures is a cautious proposal of the team, not a promise of the provider: that these codes come with `02`, also the cancellation `24`, has not been seen in a real result. If a real cancellation returns another pair, its payment stays open, becomes `unknown` after `expiresAt` and blocks a new one, until this list is changed here first.
 
 ### Every case
 
@@ -194,14 +209,14 @@ The status of the booking is not a step of this list. `Đã hủy` and `Hoàn th
 | Deposit succeeds, same schedule, time still free | `applied` | `Đã đặt lịch`, `Đã cọc 30%`, one job per milestone, occupancy and one reminder, all together or not at all | 200 |
 | Remainder succeeds, shoot `Đã xong`, at least one photo chosen | `applied` | `Đã thanh toán đủ`; the status stays `Đã đặt lịch` | 200 |
 | Success that cannot be applied, also when the booking is `Đã hủy` | `review`, one receipt | nothing | 200, with `needsReview` `true`, `canRetry` `false` and the reason |
-| Final failure or cancellation at the gateway | `failed` | nothing | 200 |
+| Final failure for an open attempt, also a cancellation at the gateway whose codes are on the list | `failed` | nothing | 200 |
 | An exact repetition of a recorded result, once or many times, also at the same moment, also when the booking is `Hoàn thành` or `Đã hủy` by now | as stored | nothing | 200, the payment and the booking as they are now |
 | A failure, then a success for the same attempt, then the same failure again | stays `review`, one receipt | nothing | 200, with `needsReview` `true` and `canRetry` `false` |
 | A different failure for a payment that has `failed` | as stored | nothing | 200, the stored payment |
 | A new failure, not a repetition, for a payment that is `Thành công` | as stored | nothing | 409 `INVALID_STATE` |
-| A second, different transaction for an attempt that is `Thành công` | `outcome` as stored (`applied` stays `applied`), with a second receipt, `needsReview` `true` and `canRetry` `false` | nothing | 200, with the reason |
+| Another, different transaction for an attempt that is `Thành công`, also when the time is free again by now | `outcome` as stored (`applied` stays `applied`, `review` stays `review`), with one more receipt that is never applied, `needsReview` `true` and `canRetry` `false` | nothing | 200, with the reason |
 | A success for a payment that had `failed` | `review`, one receipt | nothing | 200, with `needsReview` `true`, `canRetry` `false` and the reason |
-| Not final, whatever the state of the payment | as stored | nothing | 409 `PAYMENT_PENDING` |
+| Not final, whatever the state of the payment, also a cancellation whose codes are not on the list | as stored | nothing | 409 `PAYMENT_PENDING` |
 | Forged, changed, unsigned or for another merchant or amount | nothing | nothing | 400 `PAYMENT_NOT_VERIFIED` |
 | The customer never comes back | `waiting`, then `unknown` | nothing | |
 | Success after `expiresAt`, everything else still holds | `applied` | as for a success in time | 200 |
@@ -220,7 +235,7 @@ A verified success is always kept, because the customer has paid. It is not appl
 |---|---|---|
 | 1 | The booking is `Đã hủy`. | `Đã nhận tiền nhưng booking đã hủy. Studio sẽ đối soát và liên hệ với bạn.` |
 | 2 | The installment is paid already. | `Đã nhận thêm một khoản tiền cho phần đã thanh toán. Studio sẽ đối soát và liên hệ với bạn.` |
-| 3 | The gateway had already reported this attempt as failed, or another payment of the booking has `needsReview` `true`. | `Đã nhận tiền nhưng cần kiểm tra lại các giao dịch của booking. Studio sẽ đối soát và liên hệ với bạn.` |
+| 3 | The gateway had already reported this attempt as failed, this attempt already has a receipt under review, or another payment of the booking has `needsReview` `true`. | `Đã nhận tiền nhưng cần kiểm tra lại các giao dịch của booking. Studio sẽ đối soát và liên hệ với bạn.` |
 | 4 | The booking has another schedule version than the attempt. | `Đã nhận tiền nhưng lịch chụp đã thay đổi sau khi bắt đầu thanh toán. Studio sẽ đối soát và liên hệ với bạn.` |
 | 5 | Deposit: a person or the room is no longer free. | `Giờ đã chốt không còn trống, vui lòng liên hệ studio để chọn giờ khác.` |
 | 6 | Remainder: the shoot job is not `Đã xong`, or no photo is chosen. | `Đã nhận tiền nhưng buổi chụp chưa hoàn thành hoặc chưa có ảnh được chọn. Studio sẽ đối soát và liên hệ với bạn.` |
@@ -228,6 +243,7 @@ A verified success is always kept, because the customer has paid. It is not appl
 - The payment gets `outcome` `review`, `needsReview` `true` and `canRetry` `false`. The booking keeps its `status` and `paymentStatus`: `Chờ cọc 30%` stays `Chờ cọc 30%`, and `Đã hủy` stays `Đã hủy`. No job, occupancy or reminder is made, and existing ones stay, as does the choice of photos. Nothing is applied later by itself, also not when the time becomes free again.
 - No further payment of the booking starts, also not after the studio and the customer have settled the matter outside the app.
 - A second receipt for an attempt that is already `applied` is the one exception to `review`: what was applied stays, `outcome` stays `applied`, and `needsReview` becomes `true`.
+- A different transaction for an attempt that is already under `review` is recorded as one more receipt and is never applied, also when the reason of the earlier receipt is gone, for example because the time is free again. `outcome` stays `review`, and `message` gives the reason of the latest receipt: reason 1 or 2 when it is true at that moment, otherwise reason 3.
 - The answer is 200, not an error, because the request did something: it recorded money. A 4xx answer always means that nothing changed.
 
 ### When the schedule changes
@@ -993,7 +1009,7 @@ An example cannot take a reference or a signature out of an earlier answer, so n
 | Pay GS-1024's deposit, then its remainder | `applied` each time; amounts 540000 and 1260000; the effects in "Every case" |
 | Send the same returned text again | 200, and the same bookings, payments, receipts, jobs and reminders as before |
 | Change the amount, change the signature, remove the signature in a returned text | 400 `PAYMENT_NOT_VERIFIED`, and nothing changes |
-| Cancel on the gateway's page, and pay with a card that is refused | `failed`, and only the payment changes; `canRetry` is `true` and the customer can pay again, unless the booking was cancelled or a payment is under review |
+| Cancel on the gateway's page, and pay with a card that is refused; write down the two codes each time | When the codes are on the list of final failures: `failed`, and only the payment changes; `canRetry` is `true` and the customer can pay again, unless the booking was cancelled or a payment is under review. Otherwise: 409 `PAYMENT_PENDING`, nothing changes, and the list has to be looked at again |
 | Sign in again on the way back; send the result as another customer, and as the Admin | the same customer's result is applied; the other customer gets 404; the Admin gets 403 |
 
 **In the server's own tests**, over HTTP and without the network, with results that the test signs with a key made for that test. The server itself holds no signer for results and no way around the check:
@@ -1001,7 +1017,8 @@ An example cannot take a reference or a signature out of an earlier answer, so n
 | Group | Cases, each comparing the counts of payments, receipts, jobs, reminders and busy times before and after |
 |---|---|
 | Not genuine | changed, missing and wrongly keyed signature; changed amount; a validly signed wrong amount, reference or merchant; another customer; one code `00` and the other not; duplicate names |
-| Repeated | the same result one after the other and at the same moment; a second transaction; a new failure after a success; a success after a failure, then the first failure again; a result that is not final for a payment that is open, applied, under review or failed; a repetition after a restart, after `Hoàn thành` and after a cancellation |
+| Result codes | every listed response code with `02`; `24` with another status and without one; `07`, `99`, a refund and a suspected transaction; a success with a transaction number of another attempt |
+| Repeated | the same result one after the other and at the same moment; a second transaction, for an attempt that is applied and for one under review, also after the time is free again; a new failure after a success; a success after a failure, then the first failure again; a result that is not final for a payment that is open, applied, under review or failed; a repetition after a restart, after `Hoàn thành` and after a cancellation |
 | Late or missing | no result until `expiresAt`, then a refused start; a success after `expiresAt`; a verified failure after `expiresAt`, then an allowed start |
 | Retry | `canRetry` and `message` of an old failure after its replacement was paid, after a cancellation and while another payment is under review |
 | Changed meanwhile | time taken; moved; moved and moved back; cancelled; cancelled, then a success, its repetition and a refused start; cancelled, then a failure; shoot put back; choice cleared; choice replaced by another photo, which is still applied |
@@ -1016,3 +1033,4 @@ Passing these offline tests does not replace the sandbox checks of both amounts.
 - 2026-12-22: replaced `POST /api/payments/:id/complete`, where the browser itself said `success` or `failed`, by `POST /api/payments/confirm`, which accepts only the gateway's signed result, because an unsigned word from the browser must never confirm a payment. A payment now also says its `outcome`, `needsReview`, `canRetry` and `expiresAt`, so that the customer and the Admin see an unknown or unusable payment after a reload; starting again gives the open attempt back with 200; `redirectUrl` is the gateway's own page; an attempt belongs to the schedule it was started for. Setup: a fresh seed. The file starts the deposit of GS-1018 itself, and chooses one photo of GS-1019 before it starts that remainder and clears the choice afterwards, so `pay-1018-1` and `pay-1019-2` stay `Chờ thanh toán`. The server needs the gateway's settings to start a payment. Only the gateway can produce a signed result, so the file shows `POST /api/payments/confirm` through its refusals; the successful, failed, cancelled and repeated results are listed in "Checks that need the gateway".
 - 2026-12-22: made the rules for late, repeated and refused payments agree with each other, because some cases had two answers. A cancelled or finished booking refuses new payments but never the result of an earlier attempt; an exact repetition is recognised before a contradiction; a result that is not final never changes a payment; `canRetry` decides for old payments too, and a failed payment that cannot be repeated has its own message; settling a payment outside the app does not open the booking for a new one; the signed `redirectUrl` is the only place where the merchant reference leaves the server; another customer gets 404 and another role 403. No endpoint, field or example changed. Setup: as before, a fresh seed and the gateway's settings; only the gateway can produce a signed result, so these cases are listed in "Checks that need the gateway".
 - 2026-12-22: said that `canRetry` speaks only about an installment that already has a payment, because the earlier sentence could hide the button for a first deposit, or for a first remainder after a paid deposit. The first payment of a kind follows the booking and the conditions of that installment. No endpoint, field, message or example changed. Setup: unchanged, a fresh seed and the gateway's settings; only the gateway can produce a signed result, so those cases stay in "Checks that need the gateway".
+- 2026-12-23: closed three gaps in the payment rules, because each could be read in two ways. `POST /api/payments/confirm`: the final failures are now a written list of code pairs, and every other verified result that is not a success stays 409 `PAYMENT_PENDING`; a different transaction for an attempt already under review is one more receipt for review and is never applied, also when the time is free again, and the latest receipt gives the `message`, which `GET /api/payments/:id` shows too. `POST /api/bookings/:id/payments`: a repeated start builds the same `redirectUrl` from saved and fixed values, with `127.0.0.1` as the customer's address, a limit of the local sandbox setup. Named the payment page assigned to the team and its guide, next to the earlier sources. The list of codes, the fixed address and the return address are proposals that no real payment has confirmed. No endpoint, field, error code, message or example changed. Setup: unchanged, a fresh seed and the gateway's settings; only the gateway can produce a signed result, so those cases are listed in "Checks that need the gateway".
