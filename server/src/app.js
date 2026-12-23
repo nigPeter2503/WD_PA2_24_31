@@ -1,5 +1,6 @@
 import express from 'express';
 import { createCreateAdmin, createListAdmins } from './admins.js';
+import { createAnswerProposal, createRequireProposal, PROPOSAL_ANSWER_PATH } from './answers.js';
 import { createAuthenticate, createSignIn, readJsonObject, requireRole } from './auth.js';
 import { createReadCatalog } from './catalog.js';
 import { requireJwtSecret } from './config.js';
@@ -50,6 +51,15 @@ export function createApp({ config, pool }) {
     createRequireConversation({ pool }),
     readJsonObject,
     createSendMessage({ appNow, pool }),
+  );
+
+  app.post(
+    PROPOSAL_ANSWER_PATH,
+    authenticate,
+    requireRole('customer'),
+    createRequireProposal({ pool }),
+    readJsonObject,
+    createAnswerProposal({ appNow, pool }),
   );
 
   const requireAdmin = requireRole('admin');
