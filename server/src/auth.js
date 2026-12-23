@@ -1,4 +1,4 @@
-import { scrypt, timingSafeEqual } from 'node:crypto';
+import { randomBytes, scrypt, timingSafeEqual } from 'node:crypto';
 import { promisify } from 'node:util';
 import express from 'express';
 import jwt from 'jsonwebtoken';
@@ -12,18 +12,22 @@ const ROLES = ['customer', 'admin', 'staff', 'superadmin'];
 
 const EMAIL_MAX = 254;
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+$/;
-const PASSWORD_MAX = 64;
+export const PASSWORD_MAX = 64;
 
 const deriveKey = promisify(scrypt);
+
+// The settings of new password hashes. Each hash is stored with its own, so old
+// accounts still sign in after a change here.
+const NEW_HASH = { scrypt_n: 16_384, scrypt_r: 8, scrypt_p: 5 };
+const SALT_BYTES = 16;
+const HASH_BYTES = 64;
 
 // Checked when an address has no password to compare with, so that the time of
 // the answer does not tell which addresses exist. Same cost as a stored one.
 const NO_CREDENTIALS = {
-  scrypt_n: 16_384,
-  scrypt_r: 8,
-  scrypt_p: 5,
-  salt: Buffer.alloc(16),
-  password_hash: Buffer.alloc(64),
+  ...NEW_HASH,
+  salt: Buffer.alloc(SALT_BYTES),
+  password_hash: Buffer.alloc(HASH_BYTES),
 };
 
 function unauthorized() {
@@ -53,20 +57,20 @@ export function readJsonObject(req, res, next) {
   });
 }
 
-function isMissing(value) {
+export function isMissing(value) {
   return value === undefined || value === null || (typeof value === 'string' && value.trim() === '');
 }
 
-function isText(value) {
+export function isText(value) {
   return typeof value === 'string' && !value.includes('\u0000');
 }
 
 // A string counts its characters in code points when it is spread.
-function countCharacters(text) {
+export function countCharacters(text) {
   return [...text].length;
 }
 
-function checkEmail(value) {
+export function checkEmail(value) {
   if (isMissing(value)) {
     return 'Vui lòng nhập e-mail.';
   }
@@ -107,15 +111,27 @@ function readCredentials(body) {
   return { email: body.email.trim(), password: body.password };
 }
 
-// --- Sign-in -----------------------------------------------------------------
+// --- Passwords ---------------------------------------------------------------
 
-async function matchesPassword(password, stored) {
-  const { scrypt_n: N, scrypt_r: r, scrypt_p: p, salt, password_hash: expected } = stored;
+function deriveHash(password, salt, length, { scrypt_n: N, scrypt_r: r, scrypt_p: p }) {
   // What these settings need. Node's fixed limit would refuse higher ones.
   const maxmem = 128 * r * (N + p + 2);
-  const actual = await deriveKey(password, salt, expected.length, { N, r, p, maxmem });
+  return deriveKey(password, salt, length, { N, r, p, maxmem });
+}
+
+// The columns of user_credentials for a new password, with a salt of its own.
+export async function hashPassword(password) {
+  const salt = randomBytes(SALT_BYTES);
+  return { ...NEW_HASH, salt, password_hash: await deriveHash(password, salt, HASH_BYTES, NEW_HASH) };
+}
+
+async function matchesPassword(password, stored) {
+  const { salt, password_hash: expected } = stored;
+  const actual = await deriveHash(password, salt, expected.length, stored);
   return timingSafeEqual(actual, expected);
 }
+
+// --- Sign-in -----------------------------------------------------------------
 
 // POST /api/auth/login
 export function createSignIn({ jwtSecret, pool }) {

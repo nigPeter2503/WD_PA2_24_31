@@ -1,5 +1,5 @@
 import express from 'express';
-import { createListAdmins } from './admins.js';
+import { createCreateAdmin, createListAdmins } from './admins.js';
 import { createAuthenticate, createSignIn, readJsonObject, requireRole } from './auth.js';
 import { createReadCatalog } from './catalog.js';
 import { requireJwtSecret } from './config.js';
@@ -12,6 +12,7 @@ import {
 } from './conversations.js';
 import { handleError, handleUnknownPath } from './errors.js';
 import { createSendMessage } from './messages.js';
+import { createReadSettings, createReplaceSettings } from './settings.js';
 
 // Builds the app without listening, reading settings or opening a connection.
 // It refuses to be built without a JWT_SECRET. The caller owns the pool.
@@ -26,7 +27,12 @@ export function createApp({ config, pool }) {
   app.disable('x-powered-by');
 
   app.post('/api/auth/login', readJsonObject, createSignIn({ jwtSecret, pool }));
-  app.get('/api/admins', authenticate, requireRole('superadmin'), createListAdmins({ pool }));
+
+  const requireSuperadmin = requireRole('superadmin');
+  app.get('/api/admins', authenticate, requireSuperadmin, createListAdmins({ pool }));
+  app.post('/api/admins', authenticate, requireSuperadmin, readJsonObject, createCreateAdmin({ pool }));
+  app.get('/api/settings', authenticate, requireSuperadmin, createReadSettings({ pool }));
+  app.put('/api/settings', authenticate, requireSuperadmin, readJsonObject, createReplaceSettings({ pool }));
 
   app.get('/api/catalog', createReadCatalog({ pool }));
 
