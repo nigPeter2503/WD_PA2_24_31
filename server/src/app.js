@@ -28,6 +28,7 @@ import { createChoosePhotos, SELECTION_PATH } from './photo-selection.js';
 import { createReadGallery, createReadPhotoFile, createRequirePhotoBooking, createUploadPhotos, GALLERY_PATH, PHOTO_FILE_PATH } from './photos.js';
 import { createProposeTime } from './proposals.js';
 import { createReadResources } from './resources.js';
+import { createConfirmDeposit } from './payment-confirmation.js';
 import { createListReminders } from './reminders.js';
 import { createCheckSchedule } from './schedule.js';
 import { createReadSettings, createReplaceSettings } from './settings.js';
@@ -92,6 +93,13 @@ export function createApp({ config, pool }) {
   app.post('/api/bookings', authenticate, requireAdmin, readJsonObject, createCreateBooking({ pool }));
   app.get('/api/bookings', authenticate, requireBookingReader, createListBookings({ pool }));
   app.get(BOOKING_PATH, authenticate, requireBookingReader, createReadBooking({ pool }));
+  app.post(
+    '/api/payments/confirm',
+    authenticate,
+    requireRole('customer'),
+    readJsonObject,
+    createConfirmDeposit({ pool, vnpay: config.vnpay }),
+  );
   app.get(PAYMENT_PATH, authenticate, requireBookingReader, createReadPayment({ pool }));
   app.post(
     START_PAYMENT_PATH,

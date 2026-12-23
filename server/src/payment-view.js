@@ -32,8 +32,11 @@ function readOutcome({ status, isApplied, expiresAt }, now) {
   return expiresAt !== null && now <= Date.parse(expiresAt) ? 'waiting' : 'unknown';
 }
 
-function needsReview({ outcome, reviewReasons }) {
-  return outcome === 'unknown' || outcome === 'review' || (outcome === 'applied' && reviewReasons.length > 0);
+const WARNING_MESSAGE = 'Kết quả thanh toán đang chờ studio đối soát. Vui lòng không thanh toán lại.';
+
+function needsReview({ outcome, reviewReasons, hasWarning }) {
+  return hasWarning || outcome === 'unknown' || outcome === 'review'
+    || (outcome === 'applied' && reviewReasons.length > 0);
 }
 
 // Whether the pay button of this kind may be pressed again. It is about the
@@ -47,10 +50,11 @@ function canRetry(kind, booking, payments) {
 }
 
 // The order of the reasons is the contract's: cancelled, under review, moved.
-function describeWaiting({ scheduleVersion }, booking, payments) {
+function describeWaiting({ scheduleVersion, hasWarning }, booking, payments) {
   if (booking.status === 'Đã hủy') {
     return 'Booking đã hủy nên không thể tiếp tục giao dịch này. Nếu bạn đã thanh toán, vui lòng liên hệ studio.';
   }
+  if (hasWarning) return WARNING_MESSAGE;
   if (payments.some(needsReview)) {
     return 'Booking đang có khoản thanh toán chờ studio đối soát. Vui lòng không tiếp tục giao dịch này.';
   }
@@ -64,10 +68,12 @@ function describe(payment, isRetryable, booking, payments) {
     case 'waiting':
       return describeWaiting(payment, booking, payments);
     case 'unknown':
+      if (payment.hasWarning) return WARNING_MESSAGE;
       return 'Chưa có kết quả từ cổng thanh toán. Vui lòng không thanh toán lại, studio sẽ đối soát.';
     case 'applied':
       return APPLIED_MESSAGES[payment.kind];
     case 'failed':
+      if (payment.hasWarning) return WARNING_MESSAGE;
       return isRetryable
         ? 'Thanh toán chưa thành công, bạn có thể thử lại.'
         : 'Thanh toán chưa thành công. Hiện không thể bắt đầu thanh toán mới cho khoản này.';

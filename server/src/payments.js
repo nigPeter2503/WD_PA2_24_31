@@ -100,7 +100,7 @@ function checkDepositState(booking, open) {
     || booking.payments.some(({ kind, outcome }) => kind === 'deposit' && outcome === 'applied')) {
     conflict('INVALID_STATE', 'Booking ' + booking.id + ' đã thanh toán cọc.');
   }
-  if (booking.payments.some(({ needsReview, outcome }) => needsReview && outcome !== 'unknown')) {
+  if (booking.hasWarning || booking.payments.some(({ needsReview, outcome }) => needsReview && outcome !== 'unknown')) {
     conflict('PAYMENT_IN_REVIEW', 'Booking ' + booking.id + ' có khoản thanh toán đang chờ studio đối soát.');
   }
   const unresolved = booking.payments.find(({ outcome }) => outcome === 'unknown');
@@ -114,7 +114,7 @@ function checkDepositState(booking, open) {
   }
 }
 
-async function checkDepositSlot(client, bookingId) {
+export async function depositSlotClashes(client, bookingId) {
   const { rows: [calendar] } = await client.query(
     `SELECT EXISTS (
        SELECT 1 FROM gradstudio.bookings b
@@ -132,9 +132,7 @@ async function checkDepositSlot(client, bookingId) {
      ) AS clashes`,
     [bookingId],
   );
-  if (calendar.clashes) {
-    conflict('SCHEDULE_CLASH', 'Giờ đã chốt không còn trống, vui lòng liên hệ studio để chọn giờ khác.');
-  }
+  return calendar.clashes;
 }
 
 async function nextAttemptNumber(client, bookingId) {
@@ -163,7 +161,9 @@ async function decideDeposit(client, user, bookingId, config, prepared) {
   // read the calendar, so different bookings can share the settings row lock.
   await client.query('SELECT id FROM gradstudio.settings WHERE id = 1 FOR SHARE');
   const { rows: [locked] } = await client.query(
-    `SELECT number, schedule_version AS "scheduleVersion"
+    `SELECT number, schedule_version AS "scheduleVersion",
+            EXISTS (SELECT 1 FROM gradstudio.payment_results r JOIN gradstudio.payments p ON p.id = r.payment_id
+                     WHERE p.booking_id = bookings.id AND r.result = 'warning') AS "hasWarning"
        FROM gradstudio.bookings WHERE id = $1 AND customer_id = $2 FOR UPDATE`,
     [bookingId, user.id],
   );
@@ -175,7 +175,9 @@ async function decideDeposit(client, user, bookingId, config, prepared) {
     [bookingId],
   );
   checkDepositState(booking, open);
-  await checkDepositSlot(client, bookingId);
+  if (await depositSlotClashes(client, bookingId)) {
+    conflict('SCHEDULE_CLASH', 'Giờ đã chốt không còn trống, vui lòng liên hệ studio để chọn giờ khác.');
+  }
   const gateway = gatewaySettings(config);
   if (open) {
     const payment = booking.payments.find(({ id }) => id === open.id);
