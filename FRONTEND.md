@@ -32,6 +32,8 @@
    npx vite preview
    ```
 
+For the VNPay return flow, run the Express API on port 3001 and preview the built client on port 4173 with `npm run preview -- --port 4173 --strictPort`. The sandbox return address is `http://localhost:4173/payment-return.html`. The PA#3 mock does not implement signed payment confirmation.
+
 ## 3. Demo accounts
 
 | Name in examples | Role | E-mail | Password |
@@ -52,7 +54,8 @@
 | `/#/customer/chat` | customer | G3 (chat message and booking request), G6 (Đồng ý or Từ chối on a waiting proposal; on a fresh mock Linh has none until Thảo proposes in G5), G7 (link to the booking after G6) | `GET /api/conversations`, `GET /api/conversations/:id` (the customer's own, `c-linh` for `linh`), `POST /api/conversations/:id/messages`, `GET /api/catalog`, `POST /api/proposals/:id/answer` |
 | `/#/customer/bookings` | customer | G7 (Lịch chụp của tôi, booking and payment statuses, reminders) | `GET /api/bookings`, `GET /api/reminders` |
 | `/#/customer/bookings/GS-1024` | customer | G7 (booking detail and deposit), G9 (choose photos, pay the remainder, Nhận ảnh). Setup: not in the seed; on a fresh mock, sign in as `linh` after Thảo creates `GS-1024` in G6 (the first booking created). Shows the package, agreed times and deposit; before G6, shows the API's 404 | `GET /api/bookings/:id`, `POST /api/bookings/:id/payments`, `GET /api/bookings/:id/photos`, `PUT /api/bookings/:id/selection`, `POST /api/bookings/:id/receive` |
-| `/#/test-payment/pay-1024-1` | customer | G7, G9 (Thanh toán thử nghiệm). Setup: not in the seed; as `linh`, after starting the first deposit of `GS-1024` in G7 and before completing it. Shows the pending test checkout; before that, shows the API's 404 | `GET /api/payments/:id`, `POST /api/payments/:id/complete` |
+| `/payment-return.html` | gateway return | G7, G9. VNPay returns the browser here. The page transfers the unchanged query to tab storage and replaces its address. | none |
+| `/#/payments/return` | customer | G7, G9. Opens after the gateway return or after signing in again. Without a stored result, links back to the booking list. | `POST /api/payments/confirm` |
 | `/#/payments/pay-1024-1` | customer | G7, G9 (payment result and link back to the booking). Setup: not in the seed; as `linh`, after starting the first deposit of `GS-1024` in G7. Shows the payment's current status; before that, shows the API's 404 | `GET /api/payments/:id` |
 | `/#/admin` | admin | G2 (admin home, links to conversations and bookings) | none |
 | `/#/admin/conversations` | admin | G4 (conversation list with customer, topic, last message and status) | `GET /api/conversations` |
