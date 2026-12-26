@@ -3,6 +3,21 @@ export const paymentKindLabels = {
   remainder: 'Phần còn lại 70%',
 };
 
+export function getPaymentOffer(booking, kind) {
+  if (!Array.isArray(booking.payments)) {
+    return { message: 'Chưa có trạng thái giao dịch mới nhất. Vui lòng kiểm tra lại booking.' };
+  }
+  const review = booking.payments.find((payment) => payment.needsReview);
+  if (review) {
+    return { message: 'Booking có khoản thanh toán đang chờ studio đối soát. Vui lòng không thanh toán lại.' };
+  }
+  const latest = booking.payments.findLast((payment) => payment.kind === kind);
+  if (latest && latest.canRetry !== true) {
+    return { message: latest.message ?? 'Hiện không thể bắt đầu thanh toán mới cho khoản này.' };
+  }
+  return { message: null };
+}
+
 const SANDBOX_HOSTS = new Set(['sandbox.vnpaytest.vn', 'sandbox.vnpayment.vn']);
 const RETURN_KEY = 'gradstudio.payment-return';
 const HINT_KEY = 'gradstudio.payment-hint';

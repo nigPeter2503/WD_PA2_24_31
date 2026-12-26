@@ -1,4 +1,4 @@
-import { formatMoney, statusClass } from '../utils/format.js';
+import { formatMoney, formatMoment, statusClass } from '../utils/format.js';
 import { paymentKindLabels } from '../utils/payment.js';
 
 function PaymentSummary({ payment, booking }) {
@@ -15,6 +15,10 @@ function PaymentSummary({ payment, booking }) {
         <div><dt>Trạng thái booking</dt><dd>{booking.status}</dd></div>
         <div><dt>Trạng thái thanh toán</dt><dd>{booking.paymentStatus}</dd></div>
       </dl>
+      {payment.needsReview && <p role='status'>Đang chờ studio đối soát giao dịch.</p>}
+      {payment.expiresAt && payment.outcome === 'waiting' && (
+        <p>Hạn tiếp tục giao dịch: <time dateTime={payment.expiresAt}>{formatMoment(payment.expiresAt)}</time></p>
+      )}
       {payment.message && <p>{payment.message}</p>}
     </>
   );

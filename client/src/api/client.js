@@ -1,5 +1,5 @@
 // The one module that talks to the API. Every request goes through apiRequest.
-// Paths are relative ('/api/...'): Vite forwards /api to the mock (vite.config.js).
+// Paths are relative ('/api/...'): Vite forwards /api to the server (vite.config.js).
 
 import { readSession } from '../auth/session.js';
 
@@ -47,11 +47,11 @@ async function readJson(response) {
 /**
  * Sends one request to the API.
  * @param {string} path a path under /api, for example '/api/bookings'
- * @param {{ method?: string, body?: object | FormData, signal?: AbortSignal, token?: string | null }} options
+ * @param {{ method?: string, body?: object | FormData, signal?: AbortSignal, token?: string | null, responseType?: 'json' | 'image' }} options
  * @returns the parsed JSON answer on 2xx; throws ApiError otherwise.
  * An aborted request rethrows the browser's AbortError, which callers ignore.
  */
-export async function apiRequest(path, { method = 'GET', body, signal, token } = {}) {
+export async function apiRequest(path, { method = 'GET', body, signal, token, responseType = 'json' } = {}) {
   const headers = {};
   let requestBody;
   // Taken before the request leaves, because another session may be current when the answer arrives.
@@ -76,6 +76,14 @@ export async function apiRequest(path, { method = 'GET', body, signal, token } =
       throw error;
     }
     throw new ApiError({ status: 0, code: 'NETWORK_ERROR', message: NETWORK_MESSAGE });
+  }
+
+  if (response.ok && responseType === 'image') {
+    const blob = await response.blob();
+    if (blob.type !== 'image/png' && blob.type !== 'image/jpeg') {
+      throw new ApiError({ status: 502, code: 'INVALID_IMAGE', message: 'Không đọc được ảnh xem trước.' });
+    }
+    return blob;
   }
 
   const payload = await readJson(response);

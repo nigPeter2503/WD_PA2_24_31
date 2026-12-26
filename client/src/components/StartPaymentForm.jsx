@@ -2,7 +2,7 @@ import { useState } from 'react';
 import useApiAction from '../hooks/useApiAction.js';
 import { isPaymentId, sandboxCheckoutUrl, savePaymentHint } from '../utils/payment.js';
 
-function StartPaymentForm({ bookingId, kind, describedBy }) {
+function StartPaymentForm({ bookingId, kind, describedBy, onRefresh }) {
   const [redirectError, setRedirectError] = useState('');
   const { send, isSending, error } = useApiAction();
   const fieldError = error?.status === 400 ? error.fields.kind : null;
@@ -17,6 +17,7 @@ function StartPaymentForm({ bookingId, kind, describedBy }) {
         const url = sandboxCheckoutUrl(answer?.redirectUrl);
         if (!url || !isPaymentId(answer?.payment?.id)) {
           setRedirectError('Không thể mở cổng thanh toán. Vui lòng thử lại.');
+          onRefresh?.();
           return;
         }
         savePaymentHint(answer.payment.id);

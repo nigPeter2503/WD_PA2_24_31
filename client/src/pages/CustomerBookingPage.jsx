@@ -1,8 +1,10 @@
+import { useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
+import BookingPayments from '../components/BookingPayments.jsx';
 import BookingPhotoSelection from '../components/BookingPhotoSelection.jsx';
 import CustomerBookingSchedule from '../components/CustomerBookingSchedule.jsx';
 import EmptyState from '../components/EmptyState.jsx';
-import ErrorState from '../components/ErrorState.jsx';
+import { getPaymentOffer } from '../utils/payment.js';
 import FinalPhotosPanel from '../components/FinalPhotosPanel.jsx';
 import LoadingState from '../components/LoadingState.jsx';
 import StartPaymentForm from '../components/StartPaymentForm.jsx';
@@ -14,32 +16,54 @@ import '../styles/customer-bookings.css';
 function CustomerBookingPage() {
   const { id } = useParams();
   const bookingPath = `/api/bookings/${encodeURIComponent(id)}`;
-  const bookingRead = useApiData(bookingPath);
+  const bookingRead = useApiData(bookingPath, { keepData: true });
   const gallery = useApiData(`${bookingPath}/photos`);
   const booking = bookingRead.data;
+  const [previewError, setPreviewError] = useState(null);
+  const error = bookingRead.error?.message || gallery.error?.message || previewError;
+  const isLoading = bookingRead.isLoading || gallery.isLoading;
   usePageTitle(`Booking ${id}`);
 
+
+  const handleRetry = () => {
+    if (isLoading) return;
+    setPreviewError(null);
+    bookingRead.retry();
+    gallery.retry();
+  };
+
+  const handleSelectionSaved = (saved) => {
+    gallery.setData(saved);
+    bookingRead.retry();
+  };
+
+  const handleReceived = (saved) => {
+    bookingRead.setData((previous) => ({ ...saved, payments: previous.payments }));
+    bookingRead.retry();
+  };
+
   let content;
-  if (bookingRead.isLoading) {
+  if (!booking && bookingRead.isLoading) {
     content = <LoadingState message='Đang tải thông tin booking…' />;
-  } else if (bookingRead.error) {
-    const handleRetry = () => {
-      bookingRead.retry();
-      if (gallery.error) {
-        gallery.retry();
-      }
-    };
-    content = <ErrorState error={bookingRead.error} onRetry={handleRetry} />;
-  } else {
-    const canPayDeposit = booking.status === 'Chờ cọc 30%' && booking.paymentStatus === 'Chưa thanh toán';
+  } else if (booking) {
+    const needsDeposit = booking.status === 'Chờ cọc 30%' && booking.paymentStatus === 'Chưa thanh toán';
+    const deposit = getPaymentOffer(booking, 'deposit');
     let galleryContent;
     if (gallery.isLoading) {
       galleryContent = <LoadingState message='Đang tải ảnh xem trước…' />;
     } else if (gallery.error) {
-      galleryContent = <ErrorState error={gallery.error} onRetry={gallery.retry} />;
+      galleryContent = <p className='data-state-error'>Chưa tải được danh sách ảnh xem trước.</p>;
     } else {
       galleryContent = (
-        <BookingPhotoSelection booking={booking} gallery={gallery.data} onSaved={gallery.setData} onRefresh={gallery.retry} />
+        <BookingPhotoSelection
+          booking={booking}
+          gallery={gallery.data}
+          isBookingRefreshing={bookingRead.isLoading}
+          key={id}
+          onPreviewFailure={setPreviewError}
+          onRefresh={handleRetry}
+          onSaved={handleSelectionSaved}
+        />
       );
     }
 
@@ -78,11 +102,20 @@ function CustomerBookingPage() {
               <div><dt>Cọc 30%</dt><dd className='price'>{formatMoney(booking.deposit)}</dd></div>
               <div><dt>Còn lại 70%</dt><dd className='price'>{formatMoney(booking.remainder)}</dd></div>
             </dl>
-            {canPayDeposit && (
-              <>
-                <p id='customer-booking-deposit-note'>Studio chỉ giữ lịch sau khi bạn thanh toán cọc 30% thành công.</p>
-                <StartPaymentForm bookingId={booking.id} describedBy='customer-booking-deposit-note' kind='deposit' />
-              </>
+            {needsDeposit && (
+              bookingRead.isLoading ? <p role='status'>Đang kiểm tra trạng thái thanh toán…</p>
+                : deposit.message ? <p>{deposit.message}</p>
+                  : (
+                    <>
+                      <p id='customer-booking-deposit-note'>Studio chỉ giữ lịch sau khi bạn thanh toán cọc 30% thành công.</p>
+                      <StartPaymentForm
+                        bookingId={booking.id}
+                        describedBy='customer-booking-deposit-note'
+                        kind='deposit'
+                        onRefresh={handleRetry}
+                      />
+                    </>
+                  )
             )}
           </section>
           <CustomerBookingSchedule date={booking.date} milestones={booking.milestones} />
@@ -91,7 +124,8 @@ function CustomerBookingPage() {
           <h2 id='customer-gallery-title'>Ảnh xem trước</h2>
           {galleryContent}
         </section>
-        <FinalPhotosPanel booking={booking} onReceived={bookingRead.setData} onRefresh={bookingRead.retry} />
+        {Array.isArray(booking.payments) && <BookingPayments booking={booking} canOpenPayment />}
+        <FinalPhotosPanel booking={booking} onReceived={handleReceived} onRefresh={handleRetry} />
       </>
     );
   }
@@ -102,6 +136,12 @@ function CustomerBookingPage() {
         <h1>Booking {id}</h1>
         <div><Link className='nav-link' to='/customer/bookings'>Về Lịch chụp của tôi</Link></div>
       </header>
+      {error && (
+        <div className='data-state data-state-error' role='alert'>
+          <p>{error}</p>
+          <button className='button button-secondary' disabled={isLoading} onClick={handleRetry} type='button'>Thử lại</button>
+        </div>
+      )}
       {content}
     </div>
   );

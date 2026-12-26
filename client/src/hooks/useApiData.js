@@ -9,7 +9,8 @@ import useAuth from '../auth/useAuth.js';
  * - setData(next) replaces the data after a mutation, or accepts an updater for list changes.
  * Pass null as the path to load nothing yet.
  */
-function useApiData(path) {
+// keepData keeps the same account and path visible while a fresh read is pending.
+function useApiData(path, { keepData = false } = {}) {
   const { token } = useAuth();
   const [reloadCount, setReloadCount] = useState(0);
   const [result, setResult] = useState({ key: null, data: null, error: null });
@@ -22,13 +23,13 @@ function useApiData(path) {
     const controller = new AbortController();
     apiRequest(path, { signal: controller.signal, token })
       .then((data) => {
-        setResult({ key: requestKey, data, error: null });
+        if (!controller.signal.aborted) setResult({ key: requestKey, path, token, data, error: null });
       })
       .catch((error) => {
-        if (error.name === 'AbortError') {
+        if (controller.signal.aborted || error.name === 'AbortError') {
           return;
         }
-        setResult({ key: requestKey, data: null, error });
+        setResult({ key: requestKey, path, token, data: null, error });
       });
     return () => {
       controller.abort();
@@ -36,6 +37,7 @@ function useApiData(path) {
   }, [path, token, requestKey]);
 
   const isCurrent = requestKey !== null && result.key === requestKey;
+  const canKeepData = keepData && path !== null && result.path === path && result.token === token;
 
   const retry = () => {
     setReloadCount((count) => count + 1);
@@ -44,13 +46,15 @@ function useApiData(path) {
   const setData = (data) => {
     setResult((current) => ({
       key: requestKey,
+      path,
+      token,
       data: typeof data === 'function' ? data(current.data) : data,
       error: null,
     }));
   };
 
   return {
-    data: isCurrent ? result.data : null,
+    data: isCurrent || canKeepData ? result.data : null,
     isLoading: requestKey !== null && !isCurrent,
     error: isCurrent ? result.error : null,
     retry,
