@@ -11,7 +11,7 @@ export const INVALID_DATE = 'Ngày không hợp lệ (dạng YYYY-MM-DD).';
 // The opening hours, the daily break, and each person and room with their jobs
 // of the day. One statement, so that the hours and the jobs are of one moment.
 // db is the pool or the client of a transaction.
-export async function readDay(db, date) {
+export async function readDay(db, date, { exceptBookingId = null } = {}) {
   const { rows: [day] } = await db.query(
     `WITH work AS (
        SELECT staff_id, room_id, starts_at, ends_at, id,
@@ -22,7 +22,7 @@ export async function readDay(db, date) {
                 'bookingId', booking_id
               ) AS entry
          FROM gradstudio.jobs
-        WHERE work_date = $1::date
+        WHERE work_date = $1::date AND ($2::text IS NULL OR booking_id IS DISTINCT FROM $2)
      )
      SELECT to_char(s.open_time, 'HH24:MI') AS "openTime",
             to_char(s.close_time, 'HH24:MI') AS "closeTime",
@@ -48,7 +48,7 @@ export async function readDay(db, date) {
                     ) ORDER BY r.position), '[]'::json)
                FROM gradstudio.rooms r) AS rooms
        FROM gradstudio.settings s WHERE s.id = 1`,
-    [date],
+    [date, exceptBookingId],
   );
   // The seed makes the row and nothing removes it.
   if (!day) {

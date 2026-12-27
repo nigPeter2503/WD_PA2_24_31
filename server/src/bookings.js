@@ -24,7 +24,7 @@ const EXTRA_UNKNOWN = 'Dịch vụ thêm không có trong danh mục.';
 export const BOOKING_PATH = /^\/api\/bookings\/[^/]+\/?$/i;
 
 // An id that cannot be decoded names no booking, so it stays as it was sent.
-function readBookingId(req) {
+export function readBookingId(req) {
   const segment = req.path.split('/')[3];
   try {
     return decodeURIComponent(segment);

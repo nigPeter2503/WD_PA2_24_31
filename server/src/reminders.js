@@ -3,6 +3,8 @@ import nodemailer from 'nodemailer';
 import { createPool, withTransaction } from './db.js';
 import { ConfigError, loadConfig } from './config.js';
 import { checkEmail } from './auth.js';
+import { findBooking } from './booking-reads.js';
+import { moveReminder, writeReminderText } from './booking-reminders.js';
 
 export function createListReminders({ pool }) {
   return async (req, res) => {
@@ -99,12 +101,20 @@ async function sendReminder(transport, from, bookingId, message) {
 async function finishDelivery(pool, claim, state) {
   // A late explicit SMTP answer can settle its own review record, even if the
   // reservation expired or the booking changed during SMTP delivery.
-  const { rowCount } = await pool.query(
-    `UPDATE gradstudio.reminders SET state = $3, claim_token = NULL, claim_expires_at = NULL
-     WHERE id = $1 AND claim_token = $2 AND state IN ('sending', 'needs_review')`,
-    [claim.id, claim.token, state],
-  );
-  if (rowCount !== 1) throw new Error('The reminder delivery record changed before it could be finalized.');
+  await withTransaction(pool, async (client) => {
+    await client.query('SELECT id FROM gradstudio.bookings WHERE id = $1 FOR UPDATE', [claim.bookingId]);
+    const { rows } = await client.query(
+      `UPDATE gradstudio.reminders SET state = $3, claim_token = NULL, claim_expires_at = NULL
+       WHERE id = $1 AND claim_token = $2 AND state IN ('sending', 'needs_review')
+       RETURNING text, stopped`,
+      [claim.id, claim.token, state],
+    );
+    if (rows.length !== 1) throw new Error('The reminder delivery record changed before it could be finalized.');
+    if (state === 'refused' && !rows[0].stopped) {
+      const booking = await findBooking(client, claim.bookingId, { role: 'admin' });
+      if (booking && rows[0].text !== writeReminderText(booking)) await moveReminder(client, booking);
+    }
+  });
 }
 
 async function listReviewBookings(pool) {

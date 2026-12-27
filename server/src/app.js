@@ -2,6 +2,7 @@ import express from 'express';
 import { createCreateAdmin, createListAdmins } from './admins.js';
 import { createAnswerProposal, createRequireProposal, PROPOSAL_ANSWER_PATH } from './answers.js';
 import { createAuthenticate, createSignIn, readJsonObject, requireRole } from './auth.js';
+import { createChangeBooking, createRequireBooking as createRequireChangeBooking } from './booking-changes.js';
 import {
   createReceivePhotos,
   createRequireBooking,
@@ -93,6 +94,7 @@ export function createApp({ config, pool }) {
   app.post('/api/bookings', authenticate, requireAdmin, readJsonObject, createCreateBooking({ pool }));
   app.get('/api/bookings', authenticate, requireBookingReader, createListBookings({ pool }));
   app.get(BOOKING_PATH, authenticate, requireBookingReader, createReadBooking({ pool }));
+  app.patch(BOOKING_PATH, authenticate, requireAdmin, createRequireChangeBooking({ pool }), readJsonObject, createChangeBooking({ pool }));
   app.post(
     '/api/payments/confirm',
     authenticate,
