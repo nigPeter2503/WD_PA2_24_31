@@ -582,7 +582,8 @@ test('R7 of two moves sent at once for one photographer, one succeeds and the ot
     'GS-1019': {
       body: { date: FREE_DAY, time: '14:00' },
       booking: movedTo(gs1019, FREE_DAY, [makeup('13:00', '14:00'), shoot('14:00', '16:00', TUAN, ROOM_B)]),
-      changed: MOVE_AFTER_SENDING,
+      // Only the date changes. The milestone rows keep the same time and resources.
+      changed: ['bookings', 'jobs'],
       refused: clash('Tuấn bận 15:00–16:00, trùng giờ chụp 14:00–16:00.'),
       reminder: reminderOf(gs1019, '2026-10-22T13:00:00+07:00',
         'makeup 13:00–14:00 với Mai, chụp 14:00–16:00 với Tuấn tại Phòng B, ngày 23/10/2026.', { state: 'sent' }),
