@@ -28,6 +28,8 @@ function PaymentSettlementForm({ payment, onOutdated, onSettled }) {
   const { send, isSending, error, clearError } = useApiAction({ onOutdated });
   const [action, setAction] = useState(null);
   const alertRef = useRef(null);
+  const stepRef = useRef(null);
+  const hasChosenRef = useRef(false);
   const fieldError = error?.status === 400 ? error.fields.action : null;
   const errorId = `settle-${payment.id}-error`;
 
@@ -36,7 +38,13 @@ function PaymentSettlementForm({ payment, onOutdated, onSettled }) {
     if (error) alertRef.current?.focus();
   }, [error]);
 
+  // The pressed button is gone in the next step, so that step takes the focus.
+  useEffect(() => {
+    if (hasChosenRef.current) stepRef.current?.focus();
+  }, [action]);
+
   const handleChoose = (next) => {
+    hasChosenRef.current = true;
     clearError();
     setAction(next);
   };
@@ -55,7 +63,7 @@ function PaymentSettlementForm({ payment, onOutdated, onSettled }) {
 
   if (!action) {
     return (
-      <div aria-label={`Đối soát giao dịch ${payment.id}`} className='page-actions' role='group'>
+      <div aria-label={`Đối soát giao dịch ${payment.id}`} className='page-actions' ref={stepRef} role='group' tabIndex={-1}>
         {listActions(payment).map((name) => (
           <button className='button button-secondary' key={name} onClick={() => handleChoose(name)} type='button'>
             {ACTIONS[name].label}
@@ -67,7 +75,7 @@ function PaymentSettlementForm({ payment, onOutdated, onSettled }) {
 
   return (
     <form className='management-confirmation management-stack' onSubmit={handleSubmit}>
-      <p><strong>{ACTIONS[action].label}</strong>: giao dịch {payment.id}, {formatMoney(payment.amount)}.</p>
+      <p ref={stepRef} tabIndex={-1}><strong>{ACTIONS[action].label}</strong>: giao dịch {payment.id}, {formatMoney(payment.amount)}.</p>
       <p>{ACTIONS[action].explain}</p>
       <p className='form-alert' ref={alertRef} role='alert' tabIndex={-1}>{error?.message}</p>
       {fieldError && <p className='field-error' id={errorId}>{fieldError}</p>}
