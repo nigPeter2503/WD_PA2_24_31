@@ -191,7 +191,7 @@ function CustomerChatPage() {
                 {otherConversations.map((item) => (
                   <li key={item.id}>
                     <Link className='nav-link' onClick={handleLeave} to={`/customer/chat/${encodeURIComponent(item.id)}`}>
-                      {item.topic}{item.bookingId ? ` · booking ${item.bookingId}` : ''} · {item.status}
+                      {item.topic}{item.bookingId ? ` · booking ${item.bookingId}` : ''} · {endedBy(item)?.status ?? item.status}
                     </Link>
                   </li>
                 ))}
