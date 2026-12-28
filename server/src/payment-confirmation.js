@@ -127,7 +127,8 @@ async function applyDeposit(client, booking) {
        ) slot WHERE b.id = $1 AND s.id = 1`, [booking.id, text, ['Email', 'Trong tài khoản']]);
 }
 
-async function applyReceipt(client, booking, attempt, receiptId) {
+// The caller holds the settings row and the booking, and has checked the conditions.
+export async function applyReceipt(client, booking, attempt, receiptId) {
   await client.query(
     'INSERT INTO gradstudio.payment_applications (payment_id, booking_id, kind, receipt_id, applied_at) VALUES ($1, $2, $3, $4, now())',
     [attempt.id, booking.id, attempt.kind, receiptId],
@@ -144,7 +145,8 @@ async function settlePayment(client, result, user) {
   // lock also serializes transaction-number ownership across bookings.
   await client.query('SELECT id FROM gradstudio.settings WHERE id = 1 FOR UPDATE');
   const { rows: [attempt] } = await client.query(`SELECT p.*, b.schedule_version AS booking_version,
-            EXISTS (SELECT 1 FROM gradstudio.payment_results r WHERE r.payment_id = p.id AND r.result = 'warning') AS has_warning
+            EXISTS (SELECT 1 FROM gradstudio.payment_results r
+                     WHERE r.payment_id = p.id AND r.result = 'warning' AND r.settlement_id IS NULL) AS has_warning
        FROM gradstudio.payments p JOIN gradstudio.bookings b ON b.id = p.booking_id
       WHERE p.merchant_reference = $1 AND p.customer_id = $2 AND b.customer_id = $2
         FOR UPDATE OF b`, [result.reference, user.id]);

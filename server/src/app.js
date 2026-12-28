@@ -30,6 +30,7 @@ import { createReadGallery, createReadPhotoFile, createRequirePhotoBooking, crea
 import { createProposeTime } from './proposals.js';
 import { createReadResources } from './resources.js';
 import { createConfirmPayment } from './payment-confirmation.js';
+import { createRequirePayment, createSettlePayment, SETTLE_PAYMENT_PATH } from './payment-settlement.js';
 import { createListReminders } from './reminders.js';
 import { createCheckSchedule } from './schedule.js';
 import { createReadSettings, createReplaceSettings } from './settings.js';
@@ -101,6 +102,14 @@ export function createApp({ config, pool }) {
     requireRole('customer'),
     readJsonObject,
     createConfirmPayment({ pool, vnpay: config.vnpay }),
+  );
+  app.post(
+    SETTLE_PAYMENT_PATH,
+    authenticate,
+    requireAdmin,
+    createRequirePayment({ pool }),
+    readJsonObject,
+    createSettlePayment({ pool }),
   );
   app.get(PAYMENT_PATH, authenticate, requireBookingReader, createReadPayment({ pool }));
   app.post(

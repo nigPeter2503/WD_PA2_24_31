@@ -16,7 +16,7 @@ import { drawPreviewSet, PreviewError, publishPreviewSet, resolveUploadRoot } fr
 
 const SCHEMA_FILE = new URL('../db/schema.sql', import.meta.url);
 const APPLICATION = 'gradstudio';
-const SCHEMA_VERSION = 1;
+const SCHEMA_VERSION = 2;
 
 class SeedError extends Error {
   constructor(message) {
@@ -56,7 +56,7 @@ const LOADS = [
 const TABLES = [
   'booking_extras', 'booking_milestones', 'bookings', 'conversations', 'daily_breaks', 'extras', 'jobs',
   'message_request_extras', 'message_requests', 'messages', 'packages', 'payment_applications',
-  'payment_receipts', 'payment_results', 'payments', 'photos', 'proposal_milestones', 'proposals',
+  'payment_receipts', 'payment_results', 'payment_settlements', 'payments', 'photos', 'proposal_milestones', 'proposals',
   'reminders', 'reviews', 'rooms', 'sample_photos', 'schema_marker', 'services', 'settings',
   'user_credentials', 'users',
 ];
@@ -64,8 +64,8 @@ const TABLES = [
 const LOCK_TABLES = `
   LOCK TABLE ONLY
     gradstudio.schema_marker, gradstudio.settings, gradstudio.bookings, gradstudio.booking_extras,
-    gradstudio.booking_milestones, gradstudio.jobs, gradstudio.payments, gradstudio.payment_results,
-    gradstudio.payment_receipts, gradstudio.payment_applications, gradstudio.photos,
+    gradstudio.booking_milestones, gradstudio.jobs, gradstudio.payments, gradstudio.payment_settlements,
+    gradstudio.payment_results, gradstudio.payment_receipts, gradstudio.payment_applications, gradstudio.photos,
     gradstudio.reminders, gradstudio.conversations, gradstudio.proposals,
     gradstudio.proposal_milestones, gradstudio.messages, gradstudio.message_requests,
     gradstudio.message_request_extras, gradstudio.users, gradstudio.user_credentials,
@@ -79,6 +79,7 @@ const EMPTY_TABLES = `
   DELETE FROM ONLY gradstudio.payment_applications;
   DELETE FROM ONLY gradstudio.payment_receipts;
   DELETE FROM ONLY gradstudio.payment_results;
+  DELETE FROM ONLY gradstudio.payment_settlements;
   DELETE FROM ONLY gradstudio.payments;
   DELETE FROM ONLY gradstudio.jobs;
   DELETE FROM ONLY gradstudio.booking_milestones;
@@ -101,6 +102,7 @@ const EMPTY_TABLES = `
   DELETE FROM ONLY gradstudio.user_credentials;
   DELETE FROM ONLY gradstudio.users;
   ALTER TABLE gradstudio.users ALTER COLUMN created_order RESTART;
+  ALTER TABLE gradstudio.payment_settlements ALTER COLUMN id RESTART;
   ALTER TABLE gradstudio.payment_results ALTER COLUMN id RESTART`;
 
 // One line for everything that makes up the schema. A changed column, a new

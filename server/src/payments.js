@@ -13,7 +13,7 @@ const LIFETIME_MS = 15 * 60 * 1000;
 const VIETNAM_OFFSET_MS = 7 * 60 * 60 * 1000;
 const GATEWAY_HOSTS = new Set(['sandbox.vnpaytest.vn', 'sandbox.vnpayment.vn']);
 
-function pathId(req) {
+export function pathId(req) {
   const segment = req.path.split('/')[3];
   try {
     return decodeURIComponent(segment);
@@ -26,7 +26,11 @@ function bookingMissing(id) {
   return new ApiError(404, 'NOT_FOUND', 'Không tìm thấy booking ' + id + '.');
 }
 
-function conflict(code, message) {
+export function paymentMissing(id) {
+  return new ApiError(404, 'NOT_FOUND', 'Không tìm thấy giao dịch ' + id + '.');
+}
+
+export function conflict(code, message) {
   throw new ApiError(409, code, message);
 }
 
@@ -147,7 +151,7 @@ function checkStartState(booking, kind, open) {
   }
 }
 
-const REMAINDER_PREREQUISITE_MESSAGES = {
+export const REMAINDER_PREREQUISITE_MESSAGES = {
   shoot: 'Cần hoàn thành buổi chụp trước khi thanh toán phần còn lại.',
   choice: 'Cần chọn ảnh trước khi thanh toán phần còn lại.',
 };
@@ -216,7 +220,8 @@ async function decideStart(client, user, bookingId, { kind, seen }, config, prep
   const { rows: [locked] } = await client.query(
     `SELECT number, schedule_version AS "scheduleVersion",
             EXISTS (SELECT 1 FROM gradstudio.payment_results r JOIN gradstudio.payments p ON p.id = r.payment_id
-                     WHERE p.booking_id = bookings.id AND r.result = 'warning') AS "hasWarning"
+                     WHERE p.booking_id = bookings.id AND r.result = 'warning'
+                       AND r.settlement_id IS NULL) AS "hasWarning"
        FROM gradstudio.bookings WHERE id = $1 AND customer_id = $2 FOR UPDATE`,
     [bookingId, user.id],
   );
@@ -283,7 +288,7 @@ export function createReadPayment({ pool }) {
   return async (req, res) => {
     const id = pathId(req);
     const stored = isText(id) && await findPaymentBooking(pool, id, req.user);
-    if (!stored) throw new ApiError(404, 'NOT_FOUND', 'Không tìm thấy giao dịch ' + id + '.');
+    if (!stored) throw paymentMissing(id);
     return res.json(stored);
   };
 }

@@ -62,9 +62,12 @@ async function findBookings(db, user, id = null, paymentId = null) {
                       'expiresAt', to_char(p.expires_at AT TIME ZONE INTERVAL '7 hours', 'YYYY-MM-DD"T"HH24:MI:SS"+07:00"'),
                       'isApplied', EXISTS (SELECT 1 FROM gradstudio.payment_applications a WHERE a.payment_id = p.id),
                       'hasWarning', EXISTS (SELECT 1 FROM gradstudio.payment_results r
-                                             WHERE r.payment_id = p.id AND r.result = 'warning'),
+                                             WHERE r.payment_id = p.id AND r.result = 'warning'
+                                               AND r.settlement_id IS NULL),
                       'reviewReasons', ARRAY(SELECT r.review_reason FROM gradstudio.payment_receipts r
+                                               JOIN gradstudio.payment_results result ON result.id = r.result_id
                                               WHERE r.payment_id = p.id AND r.review_reason IS NOT NULL
+                                                AND result.settlement_id IS NULL
                                               ORDER BY r.result_id)
                     ) ORDER BY p.number), '[]'::json)
                FROM gradstudio.payments p WHERE p.booking_id = b.id) AS payments
