@@ -94,7 +94,7 @@ Content-Type: application/json
 
 [
   {"id": "c-linh", "customerId": "u-linh", "customerName": "Linh", "topic": "Tốt nghiệp cá nhân", "status": "Chưa trả lời", "bookingId": null, "agreedProposalId": null, "lastMessage": "Gói tốt nghiệp có makeup còn lịch 24/10 lúc 09:00 không?", "lastMessageAt": "2026-10-20T17:20:00+07:00"},
-  {"id": "c-minh-chau", "customerId": "u-minh-chau", "customerName": "Nguyễn Hoàng Minh Châu", "topic": "Chân dung cá nhân", "status": "Đang tư vấn", "bookingId": null, "agreedProposalId": null, "lastMessage": "Chào Minh Châu, studio đề xuất chụp 15:00–16:00 ngày 31/10/2026 với Tuấn tại Phòng B, gói Chân dung/CV Cơ bản.", "lastMessageAt": "2026-10-20T16:10:00+07:00"},
+  {"id": "c-minh-chau", "customerId": "u-minh-chau", "customerName": "Nguyễn Hoàng Minh Châu", "topic": "Tốt nghiệp cá nhân", "status": "Đang tư vấn", "bookingId": null, "agreedProposalId": null, "lastMessage": "Chào Minh Châu, studio đề xuất chụp 15:00–16:00 ngày 31/10/2026 với Tuấn tại Phòng B, gói Chân dung/CV Cơ bản.", "lastMessageAt": "2026-10-20T16:10:00+07:00"},
   {"id": "c-khanh", "customerId": "u-khanh", "customerName": "Khánh", "topic": "Tốt nghiệp cá nhân", "status": "Chưa trả lời", "bookingId": null, "agreedProposalId": null, "lastMessage": "Mình muốn chụp thêm một bộ ảnh tốt nghiệp cá nhân, studio tư vấn giúp mình nhé.", "lastMessageAt": "2026-10-20T14:05:00+07:00"},
   {"id": "c-quoc-bao", "customerId": "u-quoc-bao", "customerName": "Phạm Quốc Bảo", "topic": "Ảnh hồ sơ", "status": "Chưa trả lời", "bookingId": null, "agreedProposalId": null, "lastMessage": "Mình cần ảnh hồ sơ xin việc trong tuần này, studio còn lịch buổi tối không?", "lastMessageAt": "2026-10-20T08:45:00+07:00"},
   {"id": "c-gia-han", "customerId": "u-gia-han", "customerName": "Trần Gia Hân", "topic": "Chân dung đôi", "status": "Hoàn thành", "bookingId": "GS-1021", "agreedProposalId": "c-gia-han-p1", "lastMessage": "Ảnh đẹp lắm, cảm ơn studio!", "lastMessageAt": "2026-10-19T21:00:00+07:00"},
@@ -300,7 +300,7 @@ POST /api/conversations
 Authorization: Bearer {{token:linh}}
 Content-Type: application/json
 
-{"shootType": "Chân dung cá nhân", "date": "2026-10-28", "time": "10:00", "extraIds": []}
+{"shootType": "Tốt nghiệp cá nhân", "date": "2026-10-28", "time": "10:00", "extraIds": []}
 ```
 
 ```http
@@ -333,7 +333,7 @@ Content-Type: application/json
 POST /api/conversations
 Content-Type: application/json
 
-{"shootType": "Chân dung cá nhân", "date": "2026-10-28", "time": "10:00", "extraIds": []}
+{"shootType": "Tốt nghiệp cá nhân", "date": "2026-10-28", "time": "10:00", "extraIds": []}
 ```
 
 ```http
@@ -350,7 +350,7 @@ POST /api/conversations
 Authorization: Bearer {{token:thao}}
 Content-Type: application/json
 
-{"shootType": "Chân dung cá nhân", "date": "2026-10-28", "time": "10:00", "extraIds": []}
+{"shootType": "Tốt nghiệp cá nhân", "date": "2026-10-28", "time": "10:00", "extraIds": []}
 ```
 
 ```http
