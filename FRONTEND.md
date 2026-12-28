@@ -32,7 +32,7 @@
    npx vite preview
    ```
 
-For the VNPay return flow, run the Express API on port 3001 and preview the built client on port 4173 with `npm run preview -- --port 4173 --strictPort`. The sandbox return address is `http://localhost:4173/payment-return.html`. The PA#3 mock does not implement signed payment confirmation.
+For the VNPay return flow, run the Express API on port 3001 and preview the built client on port 4173 with `npm run preview -- --port 4173 --strictPort`. The sandbox return address is `http://localhost:4173/payment-return.html`. The PA#3 mock does not implement signed payment confirmation, `POST /api/payments/:id/settle` or `POST /api/conversations`.
 
 ## 3. Demo accounts
 

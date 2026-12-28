@@ -609,3 +609,99 @@ Kept: Preserved earlier entries and the supplied Vietnamese compilation.
 Changed: Replaced the PA3 working brief with the PA4 source index and appended retrospective entries after checking Git history and the assertion diff.
 
 Rejected: Did not reconstruct missing turns, assign unverified tools or treat reviewer results as new runs.
+
+### 2026-12-29 — Fix order for the review findings
+
+Tool: Claude Code (Opus 5.6)
+
+Asked for: Read the PA4 rubric and explain how to fix the findings of an independent review so that the fixes follow it (full prompt in brief.md, Prompt 9).
+
+Kept: The order of the rubric for every server change: contract with a dated line, failing HTTP tests in their own commit, then code. The team then asked for the fixes in this order.
+
+Changed: No file. The answer chose the findings to fix now and left scaling, retry and monitoring topics (F09, F12, F13, F14) for later.
+
+Rejected: Editing a committed test to fit new behaviour, because the rubric replays each test file as it was first committed.
+
+### 2026-12-29 — Jobs of a moved booking (F04)
+
+Tool: Claude Code (Opus 5.6)
+
+Asked for: Fix the review findings with the agreed process (full prompt in brief.md, Prompt 10). Purpose here: a booking whose shoot was done could be moved to a later day and its remainder paid before the new shoot, against R6.
+
+Kept: The move of a finished shoot itself, which an earlier C5a test requires.
+
+Changed: `2b29e2b` contract, `85c4940` tests (0 of 2 passed), `a379340` code. A move now sets the jobs of the booking back to `Chưa bắt đầu`.
+
+Rejected: Refusing to move a booking after its shoot, because the earlier test accepts that move.
+
+### 2026-12-29 — Schedule seen by the customer (F03)
+
+Tool: Claude Code (Opus 5.6)
+
+Asked for: Fix the review findings with the agreed process (full prompt in brief.md, Prompt 10). Purpose here: a customer could pay for a time that the Admin had changed while the old time was still on the screen.
+
+Kept: Payment starts without a date and time still work, as the earlier C6a and C6c tests send them.
+
+Changed: `6a7a3c8` contract, `a5f3bc9` tests (0 of 3 passed), `a2eefaf` code and `631c059` client. The client sends the date and time on the screen, and the server answers 409 with the new time when they are outdated.
+
+Rejected: Making the two fields required, because it would break committed tests and other callers.
+
+### 2026-12-29 — Settlement of payments under review (F01)
+
+Tool: Claude Code (Opus 5.6)
+
+Asked for: Fix the review findings with the agreed process (full prompt in brief.md, Prompt 10). Purpose here: a payment that needed review closed its booking for good, because nobody could record the outcome.
+
+Kept: The rule that a booking moves only on money that the gateway has confirmed. The app still moves no money.
+
+Changed: `2e4e473` contract, `552b072` tests (0 of 11 passed), `460d07e` code, `cb1039e` and `2736b2d` client. An Admin records that no money arrived, applies confirmed money after the slot is checked again, or records that the money was given back. The assistant tried these tests against a draft of the code before it committed them, then ran them from a clean copy of the test commit, where all failed. The schema became version 2, so an older development database must be replaced by a new empty one.
+
+Rejected: An automatic refund through the gateway and a free choice of booking status by the Admin. The product owner has not confirmed the three outcomes.
+
+### 2026-12-29 — Booking again after a cancellation (F02)
+
+Tool: Claude Code (Opus 5.6)
+
+Asked for: Fix the review findings with the agreed process (full prompt in brief.md, Prompt 10). Purpose here: a customer whose booking was cancelled or finished could never book again, because a conversation takes one agreement and one booking.
+
+Kept: The old conversation, its agreement and its booking stay as they were. One conversation still leads to one booking.
+
+Changed: `a7ceb64` contract, `54c75c5` tests (0 of 5 passed), `a8295ec` code, `9bd9b75` and `ca0200d` client. The assistant also tried these tests against a draft of the code before committing them, and the draft showed that one check of the list order was wrong, so it was corrected before the test commit. The contract checker then found a shoot type in the new examples that is not in the catalogue, corrected in `1f8c477`.
+
+Rejected: Reopening the old conversation, and a new field that says a conversation has ended, because earlier tests compare the whole conversation.
+
+### 2026-12-29 — Outdated screens and lost photo choices (F06, F10)
+
+Tool: Claude Code (Opus 5.6)
+
+Asked for: Fix the review findings with the agreed process (full prompt in brief.md, Prompt 10). Purpose here: a refused change left the old data and its button on the screen, and `Thử lại` cleared photos that were ticked but not saved.
+
+Kept: One `Thử lại` for each screen. No request that changes data is repeated by itself.
+
+Changed: `3a816e3` keeps ticked photos while the screen loads again and after a failed read, and offers no payment until the booking has been read. `a87bf6e` shows the reason of a refusal in a notice that takes the focus and reads the data again on the customer, Admin and staff screens.
+
+Rejected: Reading the data at intervals. A clash of times keeps its place in the form, because it is about the values just typed.
+
+### 2026-12-29 — Hints on the Admin and customer screens (F05, F07, F08, F11)
+
+Tool: Claude Code (Opus 5.6)
+
+Asked for: Fix the review findings with the agreed process (full prompt in brief.md, Prompt 10). Purpose here: the screens did not show payments to review in the booking list, what a cancellation means, a reminder that is out of date, or a make-up extra without an artist.
+
+Kept: The server rules and the contract for these four findings did not change.
+
+Changed: `7b8380e` marks bookings with a payment to review, `59920cb` explains a cancelled or reviewed booking and links to the chat, `19d6774` marks a sent reminder whose booking has changed, and `e144c19` warns the Admin about make-up.
+
+Rejected: A second reminder e-mail after a move and a refusal of make-up without an artist. Both change the product and wait for the product owner.
+
+### 2026-12-29 — Checks and records of the fixes
+
+Tool: Claude Code (Opus 5.6)
+
+Asked for: Fix the review findings with the agreed process (full prompt in brief.md, Prompt 10). Purpose here: check the final code and bring BACKEND.md, FRONTEND.md, brief.md and this log up to date.
+
+Kept: No committed test was edited and no AGENTS.md rule was changed.
+
+Changed: Results on Node 22 and PostgreSQL 17: 265 of 265 tests, 246 of 246 contract examples, a clean lint and build, and a browser run of the new screens with gateway results signed by a local script. The first version of the C5a test still passes 15 of 16, as before the fixes. BACKEND.md section 5 now gives a test name and requests for each rule.
+
+Rejected: No claim about the live VNPay sandbox or a new Mailpit run, because neither was done. The team has not reviewed these entries or the code yet.

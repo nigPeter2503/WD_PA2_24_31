@@ -47,28 +47,30 @@ These accounts and passwords are invented for the course demo and open nothing e
 
 ## 4. Data model
 
-`server/db/schema.sql` defines the schema. Users have credentials and roles. Settings and daily breaks describe operating hours. Services, packages and extras describe pricing. Conversations contain messages and proposals with milestones. Bookings link agreed proposals to customers, extras and milestones. Jobs assign staff to bookings. Photos belong to bookings and retain selection state. Payments belong to bookings, with results, receipts and applications tracked separately. Reminders link to bookings.
+`server/db/schema.sql` defines the schema. Users have credentials and roles. Settings and daily breaks describe operating hours. Services, packages and extras describe pricing. Conversations contain messages and proposals with milestones. Bookings link agreed proposals to customers, extras and milestones. Jobs assign staff to bookings. Photos belong to bookings and retain selection state. Payments belong to bookings, with results, receipts and applications tracked separately. What an Admin records about a payment that needs review is a row of `payment_settlements`, and the results it covers point to it. Reminders link to bookings.
+
+The schema is version 2 since 29 December 2026. `npm run seed` refuses a database with version 1 and leaves it unchanged, so use a new empty database.
 
 ## 5. Rules and checks
 
-The following are starting points for the HTTP tests. Independent manual checks still need a fresh seed and the setup described in `docs/api/`.
+Each row names the tests that prove the rule and requests that show it by hand. The requests need a fresh seed and a session from `POST /api/auth/login`. The named files with examples are in `docs/api/`. Run one file with `npm exec -c "node --test test/<file>"` in `server/`.
 
-| Rule | Implementation | Test file |
-|---|---|---|
-| R1 | `schedule.js` | `c3-schedule.test.js` |
-| R2 | `answers.js`, `bookings.js` | `c4-bookings.test.js` |
-| R3 | `pricing.js`, `payments.js` | `c6a-payments.test.js` |
-| R4 | `payment-confirmation.js` | `c6b-deposit-confirm.test.js` |
-| R5 | `photo-selection.js` | `c7c-selection.test.js` |
-| R6 | `payments.js`, `booking-delivery.js` | `c6c-remainder.test.js` |
-| R7 | `booking-changes.js`, `booking-reminders.js` | `c5a-booking-changes.test.js`, `c5a-race-verification.test.js` |
-| R8 | `payment-confirmation.js` | `c6b-deposit-confirm.test.js`, `c6c-remainder.test.js`; manual sandbox evidence below |
-| R9 | `reminders.js` | `c8b-reminders.test.js`; Mailpit acceptance below |
-| S1 | Data access modules | `c3-schedule.test.js` |
-| S2 | `config.js`, `auth.js` | `c1-auth.test.js` |
-| S3 | `app.js` | `c1-auth.test.js` |
-| S4 | Route ownership checks | `c7b-photos.test.js` |
-| S5 | `photo-upload.js` | `c7b-photos.test.js` |
+| Rule | Implementation in `server/src/` | Test file and test name | Requests that show it |
+|---|---|---|---|
+| R1 | `schedule.js` | `c3-schedule.test.js`: "R1 a clash at 09:00 names Mai and her hours, and both offered times are free and can be proposed" | As `thao`, `POST /api/schedule/check` for 24/10/2026 at 09:00, then at 14:00: the first two check examples of `04-schedule.md`. |
+| R2 | `answers.js`, `bookings.js`, `conversation-start.js` | `c4-bookings.test.js`: "R2 a booking is refused until the customer agrees, and is then created exactly once"<br>`c9d-new-conversation.test.js`: "R2 a customer whose booking was cancelled can agree to a new time and get a new booking" | `POST /api/bookings` for `c-linh` before and after `POST /api/proposals/c-linh-p1/answer`: the start of `05-bookings.md`. Its last two examples cancel GS-1024 and open `c-linh-2`. |
+| R3 | `pricing.js`, `payments.js` | `c4-bookings.test.js`: "R3 the server prices the booking from the agreed package, whatever amounts and fields the request holds"<br>`c6a-payments.test.js`: "R3 E16 starts the seeded deposit at the server amount and only saves the attempt" | As `linh`, `POST /api/bookings/GS-1018/payments` with an `amount` in the body: the answer keeps 207,000đ (`06-payments.md`). |
+| R4 | `payment-confirmation.js`, `payment-settlement.js` | `c6b-deposit-confirm.test.js`: "R4 E18 confirmed GS-1024 deposit records one receipt, holds the slot and creates both jobs and one reminder"<br>`c9c-settlement.test.js`: "R4 an Admin applies a reviewed deposit after moving the booking to a free time" | Pay the deposit of GS-1024 in the sandbox, then read `GET /api/bookings/GS-1024` as `linh`, `GET /api/jobs` as `tuan` and `GET /api/reminders` as `linh`. |
+| R5 | `photo-selection.js` | `c7c-selection.test.js`: "R5 Premium accepts exactly 30 photos and refuses 31 without changing the saved choice" | As `linh`, `PUT /api/bookings/GS-1019/selection` with 30 and then 31 ids: `08-photos.md`. |
+| R6 | `payments.js`, `booking-delivery.js`, `booking-changes.js` | `c6c-remainder.test.js`: "R6 E16 checks deposit, completed shoot and a nonempty choice"<br>`c9a-moved-shoot.test.js`: "R6 a moved booking needs its new shoot done before the remainder"<br>`c5b-delivery.test.js`: "R6 Khánh receives GS-1020 exactly once, and only after Thảo added its final link" | As `linh`, choose one photo of GS-1019 and start its remainder: 201. On a fresh seed, first move GS-1019 to a later day as `thao` with `PATCH /api/bookings/GS-1019`: the same start is 409. |
+| R7 | `booking-changes.js`, `booking-reminders.js` | `c5a-booking-changes.test.js`: "R7 a move into a busy room is refused with its reason, and a free move releases the old time and holds the new one"<br>`c5a-race-verification.test.js`: "R7 concurrent moves for the same photographer allow exactly one booking"<br>`c9a-moved-shoot.test.js`: "R7 moving a finished shoot away and back leaves its work to be done again" | As `thao`, `PATCH /api/bookings/GS-1022` to a busy and to a free time (`05-bookings.md`), then `GET /api/resources?date=2026-10-24`. |
+| R8 | `payments.js`, `payment-confirmation.js`, `payment-settlement.js` | `c6b-deposit-confirm.test.js`: "R8 E18 concurrent copies of a signed result apply the deposit once"<br>`c9b-seen-schedule.test.js`: "R8 a deposit started for a time that has changed is refused and creates no attempt"<br>`c9c-settlement.test.js`: "R8 an Admin closes an expired attempt as not received, then the customer starts a new deposit" | As `linh`, `POST /api/bookings/GS-1018/payments` twice gives the same payment, and with an outdated `date` and `time` gives 409. A success without a signature on `POST /api/payments/confirm` is 400 (`06-payments.md`). |
+| R9 | `reminders.js` | `c8b-reminders.test.js`: "R9 one invocation delivers multiple due reminders"<br>`c8b-reminders.test.js`: "R9 two overlapping workers send once without blocking booking reads" | With Mailpit, run `npm run reminders` twice, then `GET /api/reminders` as `customer2`. See the Mailpit acceptance below. |
+| S1 | Every query in `server/src/` takes its values as parameters | `c1-auth.test.js`: "S1 SQL in a sign-in field never signs in, breaks the server or changes data"<br>`c3-schedule.test.js`: "S1 quotes and wildcards in the date, the ids and the text are only data" | `POST /api/auth/login` for `linh@gradstudio.test` with the password `' OR '1'='1`: 401. |
+| S2 | `config.js`, `auth.js`, `payment-view.js` | `c1-auth.test.js`: "S2 sign-in uses the configured JWT_SECRET and the app refuses to be built without one"<br>`c6a-payments.test.js`: "S2 E17 and booking reads show payment state without gateway fields or a redirect" | Send a made-up token: 401 (`01-auth.md`, last example). `server/.env.example` has no value for a secret. |
+| S3 | `app.js` | `c1-auth.test.js`: "S3 a sign-in from another origin succeeds without allowing that origin" | `POST /api/auth/login` with the header `Origin: https://example.org`: the answer has no `Access-Control-Allow-Origin`. |
+| S4 | `auth.js` and the reads of each module | `c7b-photos.test.js`: "S4 E21 shows a gallery only to its customer, its staff and the Admins"<br>`c9c-settlement.test.js`: "S4 only an Admin settles a payment and a refusal changes nothing"<br>`c9d-new-conversation.test.js`: "S4 only a customer opens a conversation and only for themself" | As `linh`, `GET /api/bookings/GS-1022/photos`: 404. As `linh`, `POST /api/payments/pay-1018-1/settle`: 403. |
+| S5 | `photo-upload.js` | `c7b-photos.test.js`: "S5 refuses a file whose first bytes are not those of its declared PNG or JPEG type" | As `tuan`, `POST /api/bookings/GS-1022/photos` with an HTML file declared as JPEG: 400 (`08-photos.md`). |
 
 ## 6. Uploads
 
@@ -81,6 +83,10 @@ The client keeps the session in local storage so it survives reloads. Signing ou
 ## 8. Payments and reminders
 
 VNPay sandbox is the configured gateway. The browser returns the signed result to the API for verification. Provide sandbox settings privately through the environment. Run `npm run reminders` in `server/` to process due reminders using SMTP. Uncertain deliveries require review.
+
+### Payments that need review
+
+A payment needs review when money may have been taken but the booking could not take it, for example because the schedule changed or the attempt expired without an answer. It blocks new payments of the booking until an Admin records one of three outcomes with `POST /api/payments/:id/settle` (`docs/api/06-payments.md`): no money arrived, apply the confirmed money to the present schedule, or the money was given back. The server checks the slot again before it applies a deposit, and the shoot and the choice of photos before it applies a remainder. The app never moves money: the studio gives it back outside the app and then records it.
 
 ### Manual VNPay sandbox evidence
 
@@ -95,6 +101,16 @@ A team member verified the success path on one booking, `GS-1024`, using the bui
 ### Integration checks
 
 The R7/R9 integration source at `9dafd39` passed 244 of 244 tests with the corrected C5a expectation. The separate replay of the original C5a test at `551d7dc` passed 15 of 16 and reproduced the date-only assertion failure at line 633. The lecturer's contract checker passed 232 of 232 examples in its default mode on `9dafd39`, with a fresh seed before each contract file.
+
+The fixes of 29 December 2026 ran on Node 22 and PostgreSQL 17 with disposable databases. Each new test file failed from a clean copy of its own commit and passed with the code after it.
+
+| Check on 29 December 2026 | Observed result |
+|---|---|
+| Full suite | 265 of 265 passed. Before the fixes, `fb8d0ab` passed 244 of 244. |
+| New tests before their code | `c9a` 0 of 2, `c9b` 0 of 3, `c9c` 0 of 11, `c9d` 0 of 5. |
+| First committed version of each test file | Every file but one is unchanged since its first commit. The first `c5a-booking-changes.test.js` (`30c334c`) passes 15 of 16 on the final code, with the same failed test as before the fixes. |
+| Lecturer's contract checker | 246 of 246 examples as written, with no value notes, both with all files on one seed and with a fresh seed for each file. |
+| Browser | The new customer, Admin and staff screens ran against the built client, Express and PostgreSQL. The gateway results were signed by a local script with a test key, not by VNPay. Eight pages had no horizontal overflow at 360 px. |
 
 ### Mailpit acceptance
 
@@ -123,6 +139,13 @@ No independently linked decision is included here.
 ## 10. Not done
 
 A replay of every browser write and sandbox payment at each of the three viewport widths remains outstanding. The manual VNPay evidence covers both successful installments on GS-1024 and the final delivery state.
+
+The changes of 29 December 2026 leave these points open:
+
+- The product owner has not confirmed the settlement of payments, the new conversation after a booking has ended, or that a customer can have one open conversation only.
+- A sent reminder is not sent again after a move. The customer's screen says that the schedule has changed, but no second e-mail goes out.
+- The server still accepts a make-up extra without a make-up artist in the agreed schedule. The Admin's screen only warns about it.
+- The settlement and the check of the seen schedule have not run against the live VNPay sandbox, and the Mailpit run was not repeated.
 
 ## Manual business checks
 

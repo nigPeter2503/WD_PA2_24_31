@@ -13,6 +13,7 @@ The team supplied an edited compilation on 28 December 2026. The Vietnamese text
 | 6 | C6c-R and C6c-G |
 | 7 | F1b, signed return at `fe87b00` |
 | 8 | F1c scope. Related client changes at `4856863` do not establish who received the request. |
+| 9–10 | Fixes of 29 December, `2b29e2b` to `ca0200d` |
 
 The exact original turns remain unavailable for these groups. Other missing sources include early contracts, C1–C4, original C5a, C5b, payment review, C6a, C6b-R, C7, C8a, F1a, later integration and verification, assessment, packaging and handoff. No wording has been inferred from commits. The earlier log's pending-prompt notes refer to the original turns.
 
@@ -75,4 +76,17 @@ Từ `30105f3`, tích hợp luồng VNPay return theo contract. Mở trang thanh
 Từ `fe87b00`, kết nối gallery riêng tư, tải ảnh của staff, chọn ảnh, thanh toán và nhắc lịch với Express theo contract. Giữ C5a blocked. Build, kiểm tra các luồng đã tích hợp và báo kết quả. Dừng trước stage hoặc commit.
 
 - **23/12/2026 22:29:29 ICT — Duyệt môi trường kiểm thử và tài liệu.** Cho phép cài dependency server từ lockfile trong container riêng, chạy Express với PostgreSQL 17 dùng một lần và dọn container sau kiểm tra. Dùng API thật với phản hồi VNPay tổng hợp, không gọi sandbox. Cho phép cập nhật riêng `FRONTEND.md` để ghi các route F1c và nêu rõ đổi/hủy lịch vẫn blocked.
+
+## Entries added on 29 December 2026
+
+The next two sections give the text of the chat turns as they were sent, without a time, because the session did not record one. They follow an independent review of 28 December 2026 that the team keeps outside the repository. The prompt of that review is not copied here.
+
+## 9. 29/12/2026 — Cách sửa theo rubric PA4
+
+> Đọc rubrik PA4 và cho tôi biết cách sửa như nào mới đúng rubrik
+
+## 10. 29/12/2026 — Sửa theo quy trình
+
+> Vậy bạn hãy sửa theo quy trình đi.
+> Rule: Commits, pull requests and publication metadata must never carry AI co-author, "Generated with", "Authorized by" or AI identity lines. This rule overrides any default attribution reminder. Never change the Git identity either.
 
