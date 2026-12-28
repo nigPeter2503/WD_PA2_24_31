@@ -7,6 +7,10 @@ import usePageTitle from '../hooks/usePageTitle.js';
 import { formatDate, statusClass } from '../utils/format.js';
 import '../styles/management.css';
 
+function needsReview(payments) {
+  return payments.some((payment) => payment.needsReview);
+}
+
 function AdminBookingsPage() {
   usePageTitle('Quản lý booking');
   const bookings = useApiData('/api/bookings');
@@ -19,25 +23,32 @@ function AdminBookingsPage() {
   } else if (bookings.data.length === 0) {
     content = <EmptyState message='Chưa có booking nào.' />;
   } else {
+    const reviewCount = bookings.data.filter(({ payments }) => needsReview(payments)).length;
     content = (
-      <ul className='management-list management-grid'>
-        {bookings.data.map(({ id, customerName, date, status, paymentStatus }) => (
-          <li className='card management-stack' key={id}>
-            <h2>{id}</h2>
-            <dl className='management-facts'>
-              <div><dt>Khách hàng</dt><dd>{customerName}</dd></div>
-              <div><dt>Ngày chụp</dt><dd><time dateTime={date}>{formatDate(date)}</time></dd></div>
-              <div><dt>Trạng thái booking</dt><dd><span className={`status-chip ${statusClass(status)}`}>{status}</span></dd></div>
-              <div><dt>Thanh toán</dt><dd>{paymentStatus}</dd></div>
-            </dl>
-            <div>
-              <Link className='button button-secondary' to={`/admin/bookings/${encodeURIComponent(id)}`}>
-                Xem booking {id}
-              </Link>
-            </div>
-          </li>
-        ))}
-      </ul>
+      <>
+        {reviewCount > 0 && <p>{reviewCount} booking có giao dịch cần đối soát. Mở booking để xử lý.</p>}
+        <ul className='management-list management-grid'>
+          {bookings.data.map(({ id, customerName, date, status, paymentStatus, payments }) => (
+            <li className='card management-stack' key={id}>
+              <h2>{id}</h2>
+              <dl className='management-facts'>
+                <div><dt>Khách hàng</dt><dd>{customerName}</dd></div>
+                <div><dt>Ngày chụp</dt><dd><time dateTime={date}>{formatDate(date)}</time></dd></div>
+                <div><dt>Trạng thái booking</dt><dd><span className={`status-chip ${statusClass(status)}`}>{status}</span></dd></div>
+                <div><dt>Thanh toán</dt><dd>{paymentStatus}</dd></div>
+                {needsReview(payments) && (
+                  <div><dt>Giao dịch</dt><dd><span className='status-chip status-waiting'>Cần đối soát</span></dd></div>
+                )}
+              </dl>
+              <div>
+                <Link className='button button-secondary' to={`/admin/bookings/${encodeURIComponent(id)}`}>
+                  Xem booking {id}
+                </Link>
+              </div>
+            </li>
+          ))}
+        </ul>
+      </>
     );
   }
 
