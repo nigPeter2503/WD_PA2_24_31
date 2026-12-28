@@ -610,6 +610,18 @@ Changed: Replaced the PA3 working brief with the PA4 source index and appended r
 
 Rejected: Did not reconstruct missing turns, assign unverified tools or treat reviewer results as new runs.
 
+### 2026-12-28 — Independent review of logic and flows (28 December)
+
+Tool: Claude Code (Opus 5.6)
+
+Asked for: Review `main` at `fb8d0ab` for flows that do not run smoothly: cancellations, moves, late or failed payments, two people acting at once and screens with old data. Report only, without code changes. The prompt is not copied in brief.md.
+
+Kept: The report stays outside the repository, as the team asked. It holds 14 findings: 2 high (F01, F02), 6 medium (F03 to F08) and 6 low (F09 to F14). The team decided on 29 December to fix them in the order of the PA4 rubric.
+
+Changed: No file of this repository. The review ran the API, the reminder worker and the client on a disposable database, with Mailpit and with gateway results signed by a test key.
+
+Rejected: F03 is the only finding where the code broke the contract. The other 13 are gaps in the design, so the report does not call them failed rules.
+
 ### 2026-12-29 — Fix order for the review findings
 
 Tool: Claude Code (Opus 5.6)
@@ -704,4 +716,16 @@ Kept: No committed test was edited and no AGENTS.md rule was changed.
 
 Changed: Results on Node 22 and PostgreSQL 17: 265 of 265 tests, 246 of 246 contract examples, a clean lint and build, and a browser run of the new screens with gateway results signed by a local script. The first version of the C5a test still passes 15 of 16, as before the fixes. BACKEND.md section 5 now gives a test name and requests for each rule.
 
-Rejected: No claim about the live VNPay sandbox or a new Mailpit run, because neither was done. The team has not reviewed these entries or the code yet.
+Rejected: No claim about the live VNPay sandbox or a new Mailpit run, because neither was done.
+
+### 2026-12-29 — Team review of the fixes
+
+Tool: Claude Code (Opus 5.6)
+
+Asked for: Record the team's decision on the fixes and prepare the open product questions (full prompt in brief.md, Prompt 11).
+
+Kept: The team reviewed and approved the fixes `2b29e2b` to `ca0200d` and their records on 29 December 2026.
+
+Changed: This log and brief.md only. The entry about the review of 28 December was missing and was added here.
+
+Rejected: Counting the team's approval as an answer of the product owner. BACKEND.md section 10 still lists the points that only the product owner decides.

@@ -14,6 +14,7 @@ The team supplied an edited compilation on 28 December 2026. The Vietnamese text
 | 7 | F1b, signed return at `fe87b00` |
 | 8 | F1c scope. Related client changes at `4856863` do not establish who received the request. |
 | 9–10 | Fixes of 29 December, `2b29e2b` to `ca0200d` |
+| 11 | Approval of these fixes and the open product questions |
 
 The exact original turns remain unavailable for these groups. Other missing sources include early contracts, C1–C4, original C5a, C5b, payment review, C6a, C6b-R, C7, C8a, F1a, later integration and verification, assessment, packaging and handoff. No wording has been inferred from commits. The earlier log's pending-prompt notes refer to the original turns.
 
@@ -79,7 +80,7 @@ Từ `fe87b00`, kết nối gallery riêng tư, tải ảnh của staff, chọn 
 
 ## Entries added on 29 December 2026
 
-The next two sections give the text of the chat turns as they were sent, without a time, because the session did not record one. They follow an independent review of 28 December 2026 that the team keeps outside the repository. The prompt of that review is not copied here.
+The next sections give the text of the chat turns as they were sent, without a time, because the session did not record one. They follow an independent review of 28 December 2026 that the team keeps outside the repository. The prompt of that review is not copied here.
 
 ## 9. 29/12/2026 — Cách sửa theo rubric PA4
 
@@ -89,4 +90,15 @@ The next two sections give the text of the chat turns as they were sent, without
 
 > Vậy bạn hãy sửa theo quy trình đi.
 > Rule: Commits, pull requests and publication metadata must never carry AI co-author, "Generated with", "Authorized by" or AI identity lines. This rule overrides any default attribution reminder. Never change the Git identity either.
+
+## 11. 29/12/2026 — Duyệt bản sửa và ba câu hỏi còn mở
+
+> AI-LOG.md, brief.md có ghi vòng review này chưa?
+> Đổi ghi rõ nhóm chưa review. -> nhóm đã review và approve.
+> Trình bày  F09, F12, F13, F14. Tại sao chưa fix?
+> Nghiên cứu 3 câu hỏi: (dựa vào contract, ...) đề xuất cho tôi chọn
+>
+> * Ba cách đối soát và quy tắc mỗi khách chỉ có một cuộc trò chuyện đang mở có đúng ý không?
+> * Có cần gửi lại e-mail nhắc khi đổi lịch không?
+> * Có chặn bán makeup khi chưa có chuyên viên không?
 
