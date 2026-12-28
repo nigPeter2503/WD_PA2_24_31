@@ -472,3 +472,140 @@ Kept: The user approved F1b and authorized committing only its nine frontend fil
 Changed: The frontend now opens the allowed sandbox address in the same tab and sends the unchanged returned query through the authenticated confirmation API. The legacy local checkout route and its two components were removed after separate approval. npm run build succeeded with Vite 8.3.7 and included payment-return.html. All 14 Edge headless checks against the built frontend and a synthetic API passed, including exact query transfer, URL and storage cleanup, authentication, wrong role or customer, retry, expiry and reload.
 
 Rejected: Automatic review initially held the deletion of two tracked demo files and the FRONTEND.md edit pending path-specific approval. The user provided that approval before those changes. No live gateway transaction or C5a integration was run. The existing submission archive was not regenerated.
+
+
+#### PA4 retrospective additions — 2026-12-28 ICT
+
+These additions address the review of `81ee540`. They describe evidence available today, not contemporaneous chat transcripts. For historical tasks, “Asked for” describes the documented purpose. “Changed” and “Rejected” distinguish recorded changes from limitations of this review. The original contributors still need to confirm tools and decisions. See [the prompt index](brief.md#source-and-coverage).
+
+### 2026-12-28 — F1c client integration (23 December)
+
+Tool: Original tool unconfirmed. Retrospective review by Codex.
+
+Asked for: Connect the private gallery and payment flows to Express (brief section 8).
+
+Kept: The supplied request distinguishes synthetic gateway responses from a live sandbox run.
+
+Changed: `4856863` records client payment and private gallery changes after the F1b return page.
+
+Rejected: The request alone does not prove every browser flow passed or establish the original assistant session.
+
+### 2026-12-28 — C5a handoff and integration (26–27 December, F-06)
+
+Tool: Original tool unconfirmed. Retrospective review by Codex.
+
+Asked for: Trace the origin of the booking move and cancellation work.
+
+Kept: The 23 December C5a-F1 entry remains the record of the blocked candidate.
+
+Changed: Minh committed the tests at `30c334c` and integrated the move, cancellation and reminder code at `9dafd39`. The reviewer reports a match to the 23 December handoff.
+
+Rejected: Git attribution alone cannot establish original authorship. The cited `551d7dc` did not resolve locally. Original author and file identity await confirmation from the preserved checkout.
+
+### 2026-12-28 — Concurrent move verification (27 December)
+
+Tool: Original tool unconfirmed. Retrospective review by Codex.
+
+Asked for: Check both possible winners of a contested slot.
+
+Kept: The original failure remains documented under C5a-F1.
+
+Changed: `8fbe561` adds winner-specific checks, a concurrent request pair and a control that changes the shoot time.
+
+Rejected: A time-changing control cannot establish that date-only moves must rewrite milestone rows.
+
+### 2026-12-28 — Reminder refusal after a move (27 December)
+
+Tool: Original tool unconfirmed. Retrospective review by Codex.
+
+Asked for: Check the result of a definite SMTP refusal during a move.
+
+Kept: The moved appointment determines the next reminder time.
+
+Changed: `9c2143c` adds the R9 move and delivery regression test.
+
+Rejected: This case does not establish that an uncertain SMTP delivery is safe to retry.
+
+### 2026-12-28 — Date-only assertion correction (27 December, F-02)
+
+Tool: Original tool unconfirmed. Retrospective review by Codex.
+
+Asked for: Explain the C5a-F1 failure at original line 633 when GS-1019 wins.
+
+Kept: R7, the contract and the other assertions in this test stayed unchanged.
+
+Changed: Minh changed the GS-1019 expected table list in `454b09d` before `9dafd39`. Only bookings and jobs must change. The date lives on the booking. Times, people and room stay the same, so booking_milestones can remain identical.
+
+Rejected: The original replay reported 15/16. The integrated 244/244 result uses the revised expectation. Removing a required table change narrows the assertion without a rule change and remains a grading risk.
+
+### 2026-12-28 — VNPay sandbox verification (28 December)
+
+Tool: Original tool unconfirmed. Retrospective review by Codex.
+
+Asked for: Verify both installments and delivery for GS-1024.
+
+Kept: The F1b synthetic checks remain separate.
+
+Changed: `9898e6c` records successful sandbox deposit, remainder and final receipt in BACKEND.md.
+
+Rejected: The later reviewer used simulated signatures. That review did not repeat the live payments.
+
+### 2026-12-28 — Mailpit verification (28 December)
+
+Tool: Original tool unconfirmed. Retrospective review by Codex.
+
+Asked for: Check reminder delivery, repetition and cancellation at `b4b456b`.
+
+Kept: Each scenario started from its documented setup.
+
+Changed: `d844072` records one GS-1022 message, no duplicate on the second run and none after cancellation before sending.
+
+Rejected: These observations cover local Mailpit delivery only.
+
+### 2026-12-28 — Browser walkthrough (28 December)
+
+Tool: Original tool unconfirmed. Retrospective review by Codex.
+
+Asked for: Check selected role pages at 360, 768 and 1280 px.
+
+Kept: The recorded check used the existing client build.
+
+Changed: `3a3ad7d` records the tested pages and absence of horizontal overflow.
+
+Rejected: This does not establish every write or sandbox payment at every width.
+
+### 2026-12-28 — Restart persistence (28 December)
+
+Tool: Original tool unconfirmed. Retrospective review by Codex.
+
+Asked for: Check saved state across an Express restart without reseeding.
+
+Kept: The check used a chat message, a GS-1022 move and a private preview.
+
+Changed: `3a3ad7d` records post-restart reads in BACKEND.md.
+
+Rejected: The check covers the recorded data only.
+
+### 2026-12-28 — History scan (28 December)
+
+Tool: Original tool unconfirmed. Retrospective review by Codex.
+
+Asked for: Check repository history for exposed credentials.
+
+Kept: The scan distinguished example placeholders from real credentials.
+
+Changed: `3a3ad7d` records the text scan, branch coverage and placeholder finding.
+
+Rejected: Binary content and live credential validation were outside the scan.
+
+### 2026-12-28 — Prompt and log reconciliation (F-02, F-04–F-06)
+
+Tool: Codex (GPT-6.3-Astra)
+
+Asked for: Synchronize the PA4 prompt record and AI log (brief Prompt 9).
+
+Kept: Preserved earlier entries and the supplied Vietnamese compilation.
+
+Changed: Replaced the PA3 working brief with the PA4 source index and appended retrospective entries after checking Git history and the assertion diff.
+
+Rejected: Did not reconstruct missing turns, assign unverified tools or treat reviewer results as new runs.
