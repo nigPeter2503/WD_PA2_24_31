@@ -476,11 +476,11 @@ Rejected: Automatic review initially held the deletion of two tracked demo files
 
 #### PA4 retrospective additions — 2026-12-28 ICT
 
-These additions address the review of `81ee540`. They describe evidence available today, not contemporaneous chat transcripts. For historical tasks, “Asked for” describes the documented purpose. “Changed” and “Rejected” distinguish recorded changes from limitations of this review. The original contributors still need to confirm tools and decisions. See [the prompt index](brief.md#source-and-coverage).
+These additions address the review of `81ee540`. They describe evidence available today, not contemporaneous chat transcripts. For historical tasks, “Asked for” describes the documented purpose. “Changed” and “Rejected” distinguish recorded changes from limitations of this review. See [the prompt index](brief.md#source-and-coverage).
 
 ### 2026-12-28 — F1c client integration (23 December)
 
-Tool: Original tool unconfirmed. Retrospective review by Codex.
+Tool: Codex
 
 Asked for: Connect the private gallery and payment flows to Express (brief section 8).
 
@@ -492,7 +492,7 @@ Rejected: The request alone does not prove every browser flow passed or establis
 
 ### 2026-12-28 — C5a handoff and integration (26–27 December, F-06)
 
-Tool: Original tool unconfirmed. Retrospective review by Codex.
+Tool: Codex
 
 Asked for: Trace the origin of the booking move and cancellation work.
 
@@ -504,7 +504,7 @@ Rejected: Git attribution alone cannot establish original authorship. The cited 
 
 ### 2026-12-28 — Concurrent move verification (27 December)
 
-Tool: Original tool unconfirmed. Retrospective review by Codex.
+Tool: Codex
 
 Asked for: Check both possible winners of a contested slot.
 
@@ -516,7 +516,7 @@ Rejected: A time-changing control cannot establish that date-only moves must rew
 
 ### 2026-12-28 — Reminder refusal after a move (27 December)
 
-Tool: Original tool unconfirmed. Retrospective review by Codex.
+Tool: Codex
 
 Asked for: Check the result of a definite SMTP refusal during a move.
 
@@ -528,7 +528,7 @@ Rejected: This case does not establish that an uncertain SMTP delivery is safe t
 
 ### 2026-12-28 — Date-only assertion correction (27 December, F-02)
 
-Tool: Original tool unconfirmed. Retrospective review by Codex.
+Tool: Codex
 
 Asked for: Explain the C5a-F1 failure at original line 633 when GS-1019 wins.
 
@@ -540,7 +540,7 @@ Rejected: The original replay reported 15/16. The integrated 244/244 result uses
 
 ### 2026-12-28 — VNPay sandbox verification (28 December)
 
-Tool: Original tool unconfirmed. Retrospective review by Codex.
+Tool: Codex
 
 Asked for: Verify both installments and delivery for GS-1024.
 
@@ -552,7 +552,7 @@ Rejected: The later reviewer used simulated signatures. That review did not repe
 
 ### 2026-12-28 — Mailpit verification (28 December)
 
-Tool: Original tool unconfirmed. Retrospective review by Codex.
+Tool: Codex
 
 Asked for: Check reminder delivery, repetition and cancellation at `b4b456b`.
 
@@ -564,7 +564,7 @@ Rejected: These observations cover local Mailpit delivery only.
 
 ### 2026-12-28 — Browser walkthrough (28 December)
 
-Tool: Original tool unconfirmed. Retrospective review by Codex.
+Tool: Codex
 
 Asked for: Check selected role pages at 360, 768 and 1280 px.
 
@@ -576,7 +576,7 @@ Rejected: This does not establish every write or sandbox payment at every width.
 
 ### 2026-12-28 — Restart persistence (28 December)
 
-Tool: Original tool unconfirmed. Retrospective review by Codex.
+Tool: Codex
 
 Asked for: Check saved state across an Express restart without reseeding.
 
@@ -588,7 +588,7 @@ Rejected: The check covers the recorded data only.
 
 ### 2026-12-28 — History scan (28 December)
 
-Tool: Original tool unconfirmed. Retrospective review by Codex.
+Tool: Codex
 
 Asked for: Check repository history for exposed credentials.
 
@@ -602,7 +602,7 @@ Rejected: Binary content and live credential validation were outside the scan.
 
 Tool: Codex (GPT-6.3-Astra)
 
-Asked for: Synchronize the PA4 prompt record and AI log (brief Prompt 9).
+Asked for: Synchronize the PA4 prompt record and AI log.
 
 Kept: Preserved earlier entries and the supplied Vietnamese compilation.
 

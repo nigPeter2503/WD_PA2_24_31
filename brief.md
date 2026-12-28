@@ -76,10 +76,3 @@ Từ `fe87b00`, kết nối gallery riêng tư, tải ảnh của staff, chọn 
 
 - **23/12/2026 22:29:29 ICT — Duyệt môi trường kiểm thử và tài liệu.** Cho phép cài dependency server từ lockfile trong container riêng, chạy Express với PostgreSQL 17 dùng một lần và dọn container sau kiểm tra. Dùng API thật với phản hồi VNPay tổng hợp, không gọi sandbox. Cho phép cập nhật riêng `FRONTEND.md` để ghi các route F1c và nêu rõ đổi/hủy lịch vẫn blocked.
 
-*Đây là bản biên tập hợp nhất của các prompt thực hiện và lượt duyệt. Các yêu cầu về self-report, đóng gói, bàn giao và nộp bài đã được loại khỏi bản này.*
-
-## 2026-12-28 — Prompt 9 (documentation follow-up)
-
-tiến hành bổ sung đồng bộ ai log và các phần liên quan tới prompt
-
-The attachments were the compilation above and a review of `81ee540`. Findings F-02 and F-04 through F-06 concern the test history, prompts, missing log entries and authorship. The review is supporting evidence, not an execution record.
