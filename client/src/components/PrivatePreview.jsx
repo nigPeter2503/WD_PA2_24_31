@@ -3,10 +3,21 @@ import { apiRequest } from '../api/client.js';
 import useAuth from '../auth/useAuth.js';
 import { PRIVATE_PREVIEW_PATH } from '../utils/photos.js';
 
-function PrivatePreview({ photo, onFailure }) {
+// A new reloadKey loads a preview that failed again, and leaves the others as they are.
+function PrivatePreview({ photo, onFailure, reloadKey = 0 }) {
   const { token } = useAuth();
   const { url, fileName } = photo;
   const [result, setResult] = useState(null);
+  const [seenReloadKey, setSeenReloadKey] = useState(reloadKey);
+  const [attempt, setAttempt] = useState(0);
+
+  if (seenReloadKey !== reloadKey) {
+    setSeenReloadKey(reloadKey);
+    if (result?.error) {
+      setResult(null);
+      setAttempt(attempt + 1);
+    }
+  }
 
   useEffect(() => {
     const controller = new AbortController();
@@ -38,7 +49,7 @@ function PrivatePreview({ photo, onFailure }) {
       controller.abort();
       if (objectUrl) URL.revokeObjectURL(objectUrl);
     };
-  }, [onFailure, token, url]);
+  }, [attempt, onFailure, token, url]);
 
   const current = result?.url === url && result.token === token ? result : null;
   const handleImageError = () => {

@@ -17,17 +17,26 @@ function CustomerBookingPage() {
   const { id } = useParams();
   const bookingPath = `/api/bookings/${encodeURIComponent(id)}`;
   const bookingRead = useApiData(bookingPath, { keepData: true });
-  const gallery = useApiData(`${bookingPath}/photos`);
+  const gallery = useApiData(`${bookingPath}/photos`, { keepData: true });
   const booking = bookingRead.data;
   const [previewError, setPreviewError] = useState(null);
+  const [previewReloadKey, setPreviewReloadKey] = useState(0);
   const error = bookingRead.error?.message || gallery.error?.message || previewError;
   const isLoading = bookingRead.isLoading || gallery.isLoading;
   usePageTitle(`Booking ${id}`);
 
+  // A payment is offered only from a booking that has just been read.
+  let paymentCheck = null;
+  if (bookingRead.isLoading) {
+    paymentCheck = 'Đang kiểm tra trạng thái thanh toán…';
+  } else if (bookingRead.error) {
+    paymentCheck = 'Chưa kiểm tra được trạng thái thanh toán. Vui lòng bấm Thử lại.';
+  }
 
   const handleRetry = () => {
     if (isLoading) return;
     setPreviewError(null);
+    setPreviewReloadKey((key) => key + 1);
     bookingRead.retry();
     gallery.retry();
   };
@@ -49,20 +58,21 @@ function CustomerBookingPage() {
     const needsDeposit = booking.status === 'Chờ cọc 30%' && booking.paymentStatus === 'Chưa thanh toán';
     const deposit = getPaymentOffer(booking, 'deposit');
     let galleryContent;
-    if (gallery.isLoading) {
-      galleryContent = <LoadingState message='Đang tải ảnh xem trước…' />;
-    } else if (gallery.error) {
-      galleryContent = <p className='data-state-error'>Chưa tải được danh sách ảnh xem trước.</p>;
+    if (!gallery.data) {
+      galleryContent = gallery.isLoading
+        ? <LoadingState message='Đang tải ảnh xem trước…' />
+        : <p className='data-state-error'>Chưa tải được danh sách ảnh xem trước.</p>;
     } else {
       galleryContent = (
         <BookingPhotoSelection
           booking={booking}
           gallery={gallery.data}
-          isBookingRefreshing={bookingRead.isLoading}
           key={id}
           onPreviewFailure={setPreviewError}
           onRefresh={handleRetry}
           onSaved={handleSelectionSaved}
+          paymentCheck={paymentCheck}
+          previewReloadKey={previewReloadKey}
         />
       );
     }
@@ -103,7 +113,7 @@ function CustomerBookingPage() {
               <div><dt>Còn lại 70%</dt><dd className='price'>{formatMoney(booking.remainder)}</dd></div>
             </dl>
             {needsDeposit && (
-              bookingRead.isLoading ? <p role='status'>Đang kiểm tra trạng thái thanh toán…</p>
+              paymentCheck ? <p role='status'>{paymentCheck}</p>
                 : deposit.message ? <p>{deposit.message}</p>
                   : (
                     <>

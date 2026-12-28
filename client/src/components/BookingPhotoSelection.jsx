@@ -20,7 +20,8 @@ function validateSelection(photoIds, { photos, limit }) {
   return '';
 }
 
-function BookingPhotoSelection({ booking, gallery, onSaved, onRefresh, onPreviewFailure, isBookingRefreshing }) {
+// paymentCheck, optional: why no payment can be offered yet, while the booking is not up to date.
+function BookingPhotoSelection({ booking, gallery, onSaved, onRefresh, onPreviewFailure, paymentCheck, previewReloadKey }) {
   const { send, isSending, error, clearError } = useApiAction();
   const [draft, setDraft] = useState(null);
   const [clientError, setClientError] = useState('');
@@ -96,7 +97,7 @@ function BookingPhotoSelection({ booking, gallery, onSaved, onRefresh, onPreview
                 const inputId = `${groupId}-${photo.id}`;
                 return (
                   <li className='customer-gallery-item' key={photo.id}>
-                    <PrivatePreview onFailure={onPreviewFailure} photo={photo} />
+                    <PrivatePreview onFailure={onPreviewFailure} photo={photo} reloadKey={previewReloadKey} />
                     <div className='customer-gallery-choice'>
                       <input
                         aria-describedby={fieldError ? `${countId} ${errorId}` : countId}
@@ -127,12 +128,12 @@ function BookingPhotoSelection({ booking, gallery, onSaved, onRefresh, onPreview
       ) : (
         <>
           <p>Đã chọn {selectedCount}/{limit} ảnh</p>
-          <ReadOnlyGallery onPreviewFailure={onPreviewFailure} photos={photos} />
+          <ReadOnlyGallery onPreviewFailure={onPreviewFailure} photos={photos} reloadKey={previewReloadKey} />
         </>
       )}
 
       {needsRemainder && (
-        isBookingRefreshing ? <p role='status'>Đang kiểm tra trạng thái thanh toán…</p>
+        paymentCheck ? <p role='status'>{paymentCheck}</p>
           : remainder.message ? <p>{remainder.message}</p>
             : selectedCount > 0 && !hasChanges ? (
               <StartPaymentForm booking={booking} kind='remainder' onRefresh={onRefresh} />

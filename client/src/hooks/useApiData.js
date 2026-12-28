@@ -9,7 +9,8 @@ import useAuth from '../auth/useAuth.js';
  * - setData(next) replaces the data after a mutation, or accepts an updater for list changes.
  * Pass null as the path to load nothing yet.
  */
-// keepData keeps the same account and path visible while a fresh read is pending.
+// keepData keeps the same account and path visible while a fresh read is pending, and after
+// one that got no answer. error is then set next to the older data. A refusal takes the data away.
 function useApiData(path, { keepData = false } = {}) {
   const { token } = useAuth();
   const [reloadCount, setReloadCount] = useState(0);
@@ -29,12 +30,19 @@ function useApiData(path, { keepData = false } = {}) {
         if (controller.signal.aborted || error.name === 'AbortError') {
           return;
         }
-        setResult({ key: requestKey, path, token, data: null, error });
+        const isUnanswered = error.status === 0 || error.status >= 500;
+        setResult((previous) => ({
+          key: requestKey,
+          path,
+          token,
+          data: keepData && isUnanswered && previous.path === path && previous.token === token ? previous.data : null,
+          error,
+        }));
       });
     return () => {
       controller.abort();
     };
-  }, [path, token, requestKey]);
+  }, [path, token, requestKey, keepData]);
 
   const isCurrent = requestKey !== null && result.key === requestKey;
   const canKeepData = keepData && path !== null && result.path === path && result.token === token;
