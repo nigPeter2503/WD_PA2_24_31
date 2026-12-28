@@ -135,7 +135,7 @@ function BookingPhotoSelection({ booking, gallery, onSaved, onRefresh, onPreview
         isBookingRefreshing ? <p role='status'>Đang kiểm tra trạng thái thanh toán…</p>
           : remainder.message ? <p>{remainder.message}</p>
             : selectedCount > 0 && !hasChanges ? (
-              <StartPaymentForm bookingId={booking.id} kind='remainder' onRefresh={onRefresh} />
+              <StartPaymentForm booking={booking} kind='remainder' onRefresh={onRefresh} />
             ) : <p>Chọn và lưu ảnh trước khi thanh toán phần còn lại 70%.</p>
       )}
     </>

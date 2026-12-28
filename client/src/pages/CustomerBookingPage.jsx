@@ -109,7 +109,7 @@ function CustomerBookingPage() {
                     <>
                       <p id='customer-booking-deposit-note'>Studio chỉ giữ lịch sau khi bạn thanh toán cọc 30% thành công.</p>
                       <StartPaymentForm
-                        bookingId={booking.id}
+                        booking={booking}
                         describedBy='customer-booking-deposit-note'
                         kind='deposit'
                         onRefresh={handleRetry}
