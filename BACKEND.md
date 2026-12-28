@@ -63,7 +63,7 @@ The following are starting points for the HTTP tests. Independent manual checks 
 | R6 | `payments.js`, `booking-delivery.js` | `c6c-remainder.test.js` |
 | R7 | `booking-changes.js`, `booking-reminders.js` | `c5a-booking-changes.test.js`, `c5a-race-verification.test.js` |
 | R8 | `payment-confirmation.js` | `c6b-deposit-confirm.test.js`, `c6c-remainder.test.js`; manual sandbox evidence below |
-| R9 | `reminders.js` | `c8b-reminders.test.js` |
+| R9 | `reminders.js` | `c8b-reminders.test.js`; Mailpit acceptance below |
 | S1 | Data access modules | `c3-schedule.test.js` |
 | S2 | `config.js`, `auth.js` | `c1-auth.test.js` |
 | S3 | `app.js` | `c1-auth.test.js` |
@@ -96,13 +96,23 @@ A team member verified the success path on one booking, `GS-1024`, using the bui
 
 The R7/R9 integration source at `9dafd39` passed 244 of 244 tests with the corrected C5a expectation. The separate replay of the original C5a test at `551d7dc` passed 15 of 16 and reproduced the date-only assertion failure at line 633. The lecturer's contract checker passed 232 of 232 examples in its default mode on `9dafd39`, with a fresh seed before each contract file.
 
+### Mailpit acceptance
+
+Verified R9 on `resume/integration` at `b4b456b` with Node 22.24.0, disposable PostgreSQL 17.12, Mailpit 1.35.1 and `APP_NOW=2026-10-23T17:00:00+07:00`. Each scenario started from a fresh seed and an empty mailbox. Counts were checked through the Mailpit API.
+
+| Check | Observed result |
+|---|---|
+| Due reminder | The first `npm run reminders` sent one message. Mailpit went from 0 to 1. The message reached the booking customer's demo address and included GS-1022, 24/10/2026, 16:30–17:30 and Phòng A. The customer's `GS-1022-R1` changed from `Chờ gửi` to `Đã gửi`. |
+| Second run | The worker reported zero sent. Mailpit still held exactly one message with the same message ID. |
+| Cancellation before sending | Thảo cancelled GS-1022 through `PATCH /api/bookings/GS-1022` and received HTTP 200. The unsent reminder disappeared from the customer's list. The worker reported zero sent, and Mailpit remained empty. |
+
 ## 9. Product owner decisions
 
 No independently linked decision is included here.
 
 ## 10. Not done
 
-Mailpit acceptance and the full browser marking walkthrough at all three viewport widths remain unverified. The manual VNPay run covered the successful deposit and remainder on GS-1024. Its evidence covers those two sandbox transactions and the final delivery state.
+The full browser marking walkthrough at all three viewport widths remains unverified. The manual VNPay evidence covers the successful deposit and remainder on GS-1024 and the final delivery state.
 
 ## Manual business checks
 
