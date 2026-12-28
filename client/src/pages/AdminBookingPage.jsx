@@ -19,6 +19,7 @@ function AdminBookingPage() {
   const booking = useApiData(endpoint, { keepData: true });
   const gallery = useApiData(endpoint + '/photos');
   const [previewError, setPreviewError] = useState(null);
+  const [settledNotice, setSettledNotice] = useState('');
   const error = booking.error?.message || gallery.error?.message || previewError;
   const isLoading = booking.isLoading || gallery.isLoading;
 
@@ -30,7 +31,14 @@ function AdminBookingPage() {
   };
 
   const handleBookingSaved = (saved) => {
+    setSettledNotice('');
     booking.setData((previous) => ({ ...saved, payments: previous.payments }));
+    booking.retry();
+  };
+
+  // Applying money changes the booking, its jobs and its reminder, so it is read again.
+  const handleSettled = ({ payment }) => {
+    setSettledNotice(`Đã ghi nhận đối soát giao dịch ${payment.id}.`);
     booking.retry();
   };
 
@@ -56,7 +64,8 @@ function AdminBookingPage() {
             </section>
             <AdminBookingActions booking={booking.data} endpoint={endpoint} key={id} onSaved={handleBookingSaved} />
           </div>
-          {Array.isArray(booking.data.payments) && <BookingPayments booking={booking.data} />}
+          {settledNotice && <p className='management-success' role='status'>{settledNotice}</p>}
+          {Array.isArray(booking.data.payments) && <BookingPayments booking={booking.data} onSettled={handleSettled} />}
           <section aria-labelledby='admin-preview-title' className='card customer-booking-stack'>
             <h2 id='admin-preview-title'>Ảnh xem trước</h2>
             {gallery.isLoading && <LoadingState message='Đang tải ảnh xem trước…' />}
