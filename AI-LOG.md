@@ -729,3 +729,27 @@ Kept: The team reviewed and approved the fixes `2b29e2b` to `ca0200d` and their 
 Changed: This log and brief.md only. The entry about the review of 28 December was missing and was added here.
 
 Rejected: Counting the team's approval as an answer of the product owner. BACKEND.md section 10 still lists the points that only the product owner decides.
+
+### 2026-12-29 — Reminders of finished bookings (F14)
+
+Tool: Claude Code (Opus 5.6)
+
+Asked for: Fix F14 and F13, update this log, commit, push and open a pull request (full prompt in brief.md, Prompt 13). Purpose here: a customer who already had the photos could still get an e-mail about the shoot when the reminder command had not run for a while.
+
+Kept: A reminder that was sent stays in the customer's list. The order of the work was again contract, failing tests, code.
+
+Changed: `6c683b7` contract, `b455b53` tests (0 of 2 passed), `d9fe8e3` code. The command leaves out bookings that are `Hoàn thành`, also when a booking finishes while the command runs, and the list no longer shows a reminder that will never go out. All 267 tests and 246 contract examples passed afterwards, and a run with Mailpit sent the reminder of GS-1022 once and none for the finished GS-1020.
+
+Rejected: Changing the reminder when the customer presses Nhận ảnh, because the status of the booking already says enough and that request would then write to one more table.
+
+### 2026-12-29 — Opening hours and existing bookings (F13)
+
+Tool: Claude Code (Opus 5.6)
+
+Asked for: Fix F14 and F13, update this log, commit, push and open a pull request (full prompt in brief.md, Prompt 13). Purpose here: the settings screen did not say what new opening hours mean for bookings that exist already.
+
+Kept: The contract rule that existing bookings keep their times. The server did not change.
+
+Changed: `85632a3` adds a note under the opening hours. A run against the API confirmed what it says: with an opening time of 11:00 the deposit of GS-1018 at 10:00 was refused. The assistant's own script for the contract checker had left out `10-admin.md` in the runs with a fresh seed for each file. It was corrected, and that file passed as well.
+
+Rejected: A list of the affected bookings and a clearer reason for the customer, because both need a change of the contract. BACKEND.md section 10 names them, together with F09 and F12, which the team left for later.

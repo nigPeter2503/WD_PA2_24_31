@@ -65,7 +65,7 @@ Each row names the tests that prove the rule and requests that show it by hand. 
 | R6 | `payments.js`, `booking-delivery.js`, `booking-changes.js` | `c6c-remainder.test.js`: "R6 E16 checks deposit, completed shoot and a nonempty choice"<br>`c9a-moved-shoot.test.js`: "R6 a moved booking needs its new shoot done before the remainder"<br>`c5b-delivery.test.js`: "R6 Khánh receives GS-1020 exactly once, and only after Thảo added its final link" | As `linh`, choose one photo of GS-1019 and start its remainder: 201. On a fresh seed, first move GS-1019 to a later day as `thao` with `PATCH /api/bookings/GS-1019`: the same start is 409. |
 | R7 | `booking-changes.js`, `booking-reminders.js` | `c5a-booking-changes.test.js`: "R7 a move into a busy room is refused with its reason, and a free move releases the old time and holds the new one"<br>`c5a-race-verification.test.js`: "R7 concurrent moves for the same photographer allow exactly one booking"<br>`c9a-moved-shoot.test.js`: "R7 moving a finished shoot away and back leaves its work to be done again" | As `thao`, `PATCH /api/bookings/GS-1022` to a busy and to a free time (`05-bookings.md`), then `GET /api/resources?date=2026-10-24`. |
 | R8 | `payments.js`, `payment-confirmation.js`, `payment-settlement.js` | `c6b-deposit-confirm.test.js`: "R8 E18 concurrent copies of a signed result apply the deposit once"<br>`c9b-seen-schedule.test.js`: "R8 a deposit started for a time that has changed is refused and creates no attempt"<br>`c9c-settlement.test.js`: "R8 an Admin closes an expired attempt as not received, then the customer starts a new deposit" | As `linh`, `POST /api/bookings/GS-1018/payments` twice gives the same payment, and with an outdated `date` and `time` gives 409. A success without a signature on `POST /api/payments/confirm` is 400 (`06-payments.md`). |
-| R9 | `reminders.js` | `c8b-reminders.test.js`: "R9 one invocation delivers multiple due reminders"<br>`c8b-reminders.test.js`: "R9 two overlapping workers send once without blocking booking reads" | With Mailpit, run `npm run reminders` twice, then `GET /api/reminders` as `customer2`. See the Mailpit acceptance below. |
+| R9 | `reminders.js` | `c8b-reminders.test.js`: "R9 one invocation delivers multiple due reminders"<br>`c8b-reminders.test.js`: "R9 two overlapping workers send once without blocking booking reads"<br>`c9e-finished-reminder.test.js`: "R9 a finished booking gets no reminder and the due one of another booking still goes out" | With Mailpit, run `npm run reminders` twice, then `GET /api/reminders` as `customer2`. See the Mailpit acceptance below. |
 | S1 | Every query in `server/src/` takes its values as parameters | `c1-auth.test.js`: "S1 SQL in a sign-in field never signs in, breaks the server or changes data"<br>`c3-schedule.test.js`: "S1 quotes and wildcards in the date, the ids and the text are only data" | `POST /api/auth/login` for `linh@gradstudio.test` with the password `' OR '1'='1`: 401. |
 | S2 | `config.js`, `auth.js`, `payment-view.js` | `c1-auth.test.js`: "S2 sign-in uses the configured JWT_SECRET and the app refuses to be built without one"<br>`c6a-payments.test.js`: "S2 E17 and booking reads show payment state without gateway fields or a redirect" | Send a made-up token: 401 (`01-auth.md`, last example). `server/.env.example` has no value for a secret. |
 | S3 | `app.js` | `c1-auth.test.js`: "S3 a sign-in from another origin succeeds without allowing that origin" | `POST /api/auth/login` with the header `Origin: https://example.org`: the answer has no `Access-Control-Allow-Origin`. |
@@ -106,11 +106,11 @@ The fixes of 29 December 2026 ran on Node 22 and PostgreSQL 17 with disposable d
 
 | Check on 29 December 2026 | Observed result |
 |---|---|
-| Full suite | 265 of 265 passed. Before the fixes, `fb8d0ab` passed 244 of 244. |
-| New tests before their code | `c9a` 0 of 2, `c9b` 0 of 3, `c9c` 0 of 11, `c9d` 0 of 5. |
+| Full suite | 267 of 267 passed. Before the fixes, `fb8d0ab` passed 244 of 244. |
+| New tests before their code | `c9a` 0 of 2, `c9b` 0 of 3, `c9c` 0 of 11, `c9d` 0 of 5, `c9e` 0 of 2. |
 | First committed version of each test file | Every file but one is unchanged since its first commit. The first `c5a-booking-changes.test.js` (`30c334c`) passes 15 of 16 on the final code, with the same failed test as before the fixes. |
 | Lecturer's contract checker | 246 of 246 examples as written, with no value notes, both with all files on one seed and with a fresh seed for each file. |
-| Browser | The new customer, Admin and staff screens ran against the built client, Express and PostgreSQL. The gateway results were signed by a local script with a test key, not by VNPay. Eight pages had no horizontal overflow at 360 px. |
+| Browser | The new customer, Admin and staff screens ran against the built client, Express and PostgreSQL. The gateway results were signed by a local script with a test key, not by VNPay. Nine pages had no horizontal overflow at 360 px. |
 
 ### Mailpit acceptance
 
@@ -121,6 +121,7 @@ Verified R9 on `resume/integration` at `b4b456b` with Node 22.24.0, disposable P
 | Due reminder | The first `npm run reminders` sent one message. Mailpit went from 0 to 1. The message reached the booking customer's demo address and included GS-1022, 24/10/2026, 16:30–17:30 and Phòng A. The customer's `GS-1022-R1` changed from `Chờ gửi` to `Đã gửi`. |
 | Second run | The worker reported zero sent. Mailpit still held exactly one message with the same message ID. |
 | Cancellation before sending | Thảo cancelled GS-1022 through `PATCH /api/bookings/GS-1022` and received HTTP 200. The unsent reminder disappeared from the customer's list. The worker reported zero sent, and Mailpit remained empty. |
+| Finished before sending (29 December 2026, at `d9fe8e3`) | With the reminder of GS-1020 set back to unsent in the database, Thảo added the final link and Khánh pressed Nhận ảnh. The next run sent one message, for GS-1022 only, and a second run sent none. |
 
 ### Browser, persistence and history checks
 
@@ -145,7 +146,10 @@ The changes of 29 December 2026 leave these points open:
 - The product owner has not confirmed the settlement of payments, the new conversation after a booking has ended, or that a customer can have one open conversation only.
 - A sent reminder is not sent again after a move. The customer's screen says that the schedule has changed, but no second e-mail goes out.
 - The server still accepts a make-up extra without a make-up artist in the agreed schedule. The Admin's screen only warns about it.
-- The settlement and the check of the seen schedule have not run against the live VNPay sandbox, and the Mailpit run was not repeated.
+- Two people who change the same booking or the settings at once are not warned: the later save wins.
+- An Admin cannot withdraw a waiting proposal, and a customer can still agree to a time that was taken since. The deposit then refuses it.
+- After a change of the opening hours the settings screen reminds the Superadmin of existing bookings, but it does not list them. A customer whose waiting booking is now outside the hours is told that the time is no longer free.
+- The settlement and the check of the seen schedule have not run against the live VNPay sandbox, and the cancellation check with Mailpit was not repeated.
 
 ## Manual business checks
 

@@ -15,6 +15,7 @@ The team supplied an edited compilation on 28 December 2026. The Vietnamese text
 | 8 | F1c scope. Related client changes at `4856863` do not establish who received the request. |
 | 9–10 | Fixes of 29 December, `2b29e2b` to `ca0200d` |
 | 11 | Approval of these fixes and the open product questions |
+| 12–13 | F14 and F13, `6c683b7` to `85632a3` |
 
 The exact original turns remain unavailable for these groups. Other missing sources include early contracts, C1–C4, original C5a, C5b, payment review, C6a, C6b-R, C7, C8a, F1a, later integration and verification, assessment, packaging and handoff. No wording has been inferred from commits. The earlier log's pending-prompt notes refer to the original turns.
 
@@ -102,3 +103,16 @@ The next sections give the text of the chat turns as they were sent, without a t
 > * Có cần gửi lại e-mail nhắc khi đổi lịch không?
 > * Có chặn bán makeup khi chưa có chuyên viên không?
 
+## 12. 29/12/2026 — Chọn lỗi cần sửa tiếp
+
+> Đây là PA4 hay PA5 vậy ?
+
+> Các lỗi bạn vừa sửa và F09, F12, F13, F14 là PA4 đúng không ?
+
+> Vậy nên sửa các lỗi nào trong F09, F12, F13, F14
+
+## 13. 29/12/2026 — Sửa F14, F13 và mở PR
+
+> Sửa F14 và F13.
+> Update AI-LOG.
+> Commit/ push và mở PR
