@@ -61,8 +61,8 @@ The following are starting points for the HTTP tests. Independent manual checks 
 | R4 | `payment-confirmation.js` | `c6b-deposit-confirm.test.js` |
 | R5 | `photo-selection.js` | `c7c-selection.test.js` |
 | R6 | `payments.js`, `booking-delivery.js` | `c6c-remainder.test.js` |
-| R7 | Booking changes remain incomplete | No integrated check |
-| R8 | `payment-confirmation.js` | `c6b-deposit-confirm.test.js` |
+| R7 | `booking-changes.js`, `booking-reminders.js` | `c5a-booking-changes.test.js`, `c5a-race-verification.test.js` |
+| R8 | `payment-confirmation.js` | `c6b-deposit-confirm.test.js`, `c6c-remainder.test.js`; manual sandbox evidence below |
 | R9 | `reminders.js` | `c8b-reminders.test.js` |
 | S1 | Data access modules | `c3-schedule.test.js` |
 | S2 | `config.js`, `auth.js` | `c1-auth.test.js` |
@@ -80,7 +80,21 @@ The client keeps the session in local storage so it survives reloads. Signing ou
 
 ## 8. Payments and reminders
 
-VNPay sandbox is the configured gateway. The browser returns the signed result to the API for verification. The owner must provide sandbox settings privately in `marking.env`. Live sandbox acceptance remains unverified. Run `npm run reminders` in `server/` to process due reminders using SMTP. Uncertain deliveries require review.
+VNPay sandbox is the configured gateway. The browser returns the signed result to the API for verification. Provide sandbox settings privately through the environment. Run `npm run reminders` in `server/` to process due reminders using SMTP. Uncertain deliveries require review.
+
+### Manual VNPay sandbox evidence
+
+A team member verified the success path on one booking, `GS-1024`, using the built client and the Express API. The screenshots supplied by the team show both installments and the final delivery state.
+
+| Check | Observed result |
+|---|---|
+| G7 deposit | `pay-1024-1` succeeded for 540,000 VND. The booking showed `Đã đặt lịch` and `Đã cọc 30%` after the deposit. |
+| G9 remainder | After photo selection, `pay-1024-2` succeeded for 1,260,000 VND. The booking showed `Đã thanh toán đủ`. |
+| G9 delivery | The customer confirmed receipt. The booking showed `Hoàn thành`, confirmed receipt and displayed the final photo link. |
+
+### Integration checks
+
+The R7/R9 integration source at `9dafd39` passed 244 of 244 tests with the corrected C5a expectation. The separate replay of the original C5a test at `551d7dc` passed 15 of 16 and reproduced the date-only assertion failure at line 633. The lecturer's contract checker passed 232 of 232 examples in its default mode on `9dafd39`, with a fresh seed before each contract file.
 
 ## 9. Product owner decisions
 
@@ -88,7 +102,7 @@ No independently linked decision is included here.
 
 ## 10. Not done
 
-Booking changes and cancellation remain incomplete. Live sandbox transactions, Mailpit acceptance and the complete real-API browser walk remain to be verified. Independent contract checks remain outstanding.
+Mailpit acceptance and the full browser marking walkthrough at all three viewport widths remain unverified. The manual VNPay run covered the successful deposit and remainder on GS-1024. Its evidence covers those two sandbox transactions and the final delivery state.
 
 ## Manual business checks
 
