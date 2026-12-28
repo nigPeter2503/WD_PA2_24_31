@@ -57,7 +57,8 @@ Code values:
 | Staff `skill` | `makeup`, `photographer` |
 | Payment `kind` | `deposit`, `remainder` |
 | Proposal `answer` | `agree`, `decline` |
-| Payment `outcome` | `waiting`, `unknown`, `applied`, `review`, `failed` (`06-payments.md`) |
+| Payment `outcome` | `waiting`, `unknown`, `applied`, `review`, `failed`, `refunded` (`06-payments.md`) |
+| Settlement `action` | `not_received`, `apply`, `refunded` (`06-payments.md`) |
 | Package `priceUnit` | `người` (per person), `gói` (per package) |
 
 ## 3. Errors
@@ -138,7 +139,7 @@ These rules hold for every endpoint with a JSON body or a query.
 |---|---|---|
 | Visitor | none (no token) | Reads the catalogue, signs in. |
 | `customer` | `linh`, `customer2` | Own conversation, booking requests, answers to proposals, own bookings, payments, gallery, Nhận ảnh, reminders. |
-| `admin` | `thao` | All conversations, replies and proposals, the resource calendar and clash check, bookings (create, change, cancel, final link), reading payments and which of them need review, opening any preview. |
+| `admin` | `thao` | All conversations, replies and proposals, the resource calendar and clash check, bookings (create, change, cancel, final link), reading payments and which of them need review, settling those, opening any preview. |
 | `staff` | `mai`, `tuan`, `staff3` | Own jobs, job status, adding and opening preview photos of bookings they work on. |
 | `superadmin` | `superadmin` | Admin accounts and system settings. |
 
@@ -149,6 +150,7 @@ These rules hold for every endpoint with a JSON body or a query.
 | `POST` | `/api/auth/login` | visitor (no token) | `01-auth.md` | G2 |
 | `GET` | `/api/catalog` | anyone (no token) | `02-catalog.md` | G1, G3, G5 |
 | `GET` | `/api/conversations` | customer (own), admin | `03-conversations.md` | G3, G4 |
+| `POST` | `/api/conversations` | customer | `03-conversations.md` | G3 |
 | `GET` | `/api/conversations/:id` | customer (own), admin | `03-conversations.md` | G3, G4, G5, G6 |
 | `POST` | `/api/conversations/:id/messages` | customer (own), admin | `03-conversations.md` | G3, G4 |
 | `POST` | `/api/conversations/:id/proposals` | admin | `03-conversations.md` | G5 |
@@ -163,6 +165,7 @@ These rules hold for every endpoint with a JSON body or a query.
 | `POST` | `/api/bookings/:id/receive` | customer (own) | `05-bookings.md` | G9 |
 | `POST` | `/api/bookings/:id/payments` | customer (own) | `06-payments.md` | G7, G9 |
 | `GET` | `/api/payments/:id` | customer (own), admin | `06-payments.md` | G7, G9 |
+| `POST` | `/api/payments/:id/settle` | admin | `06-payments.md` | G10 |
 | `POST` | `/api/payments/confirm` | customer (own) | `06-payments.md` | G7, G9 |
 | `GET` | `/api/jobs` | staff (own) | `07-jobs.md` | G8 |
 | `PATCH` | `/api/jobs/:id` | staff (own) | `07-jobs.md` | G8 |
@@ -334,6 +337,7 @@ A refused request uses up no number. The seed never holds a record with one of t
 
 | Record | New id | First one in the examples |
 |---|---|---|
+| Conversation | `c-` followed by the customer's id without `u-`. If that id is taken, append the first available suffix in the sequence `-2`, `-3`, and so on. | `c-linh-2` (`05-bookings.md`) |
 | Message | `<conversation id>-m<n>`, n = number of messages + 1 | `c-khanh-m2` (`03-conversations.md`), `c-linh-m2` (`05-bookings.md`) |
 | Proposal | `<conversation id>-p<n>`, n = number of proposals + 1 | `c-khanh-p1`, `c-linh-p1` |
 | Booking | `GS-` + (highest booking number + 1) | `GS-1024` |
@@ -355,7 +359,7 @@ Each file is checked alone: stop the server, run the seed, start the server, the
 | `02-catalog.md` | nothing | nothing |
 | `03-conversations.md` | nothing: it sends the request, the reply and the proposal before the answer | `c-khanh`: messages m2–m5, `c-khanh-p1` agreed, Đã chốt lịch, no booking |
 | `04-schedule.md` | nothing | nothing |
-| `05-bookings.md` | an agreement in `c-linh`: it sends the proposal and Linh's answer first, then creates GS-1024 | `c-linh` agreed and linked to GS-1024; GS-1022 moved and moved back; GS-1023 cancelled; GS-1021's link replaced; GS-1020 linked and Hoàn thành |
+| `05-bookings.md` | an agreement in `c-linh`: it sends the proposal and Linh's answer first, then creates GS-1024 | `c-linh` agreed and linked to GS-1024; GS-1022 moved and moved back; GS-1023 cancelled; GS-1021's link replaced; GS-1020 linked and Hoàn thành; at the end GS-1024 cancelled and `c-linh-2` opened |
 | `06-payments.md` | nothing: it chooses a photo of GS-1019 before it starts that remainder. The server needs the gateway's settings to start a payment | `pay-1018-1` and `pay-1019-2` started and left `Chờ thanh toán`; GS-1019's choice made and cleared |
 | `07-jobs.md` | nothing: it uses `GS-1022-shoot` | `GS-1022-shoot` marked done and put back |
 | `08-photos.md` | previews in GS-1022: Tuấn uploads them first; the files are in `docs/api/fixtures/` | GS-1022 has three previews and no choice; GS-1019 has 30 photos chosen; GS-1018 cancelled |
@@ -399,10 +403,11 @@ Rows 10 and 11 may change places. Rows 13 to 16 cannot come earlier. The steps f
 
 These are the team's choices where the brief leaves room. They are not product-owner decisions; any product-owner decision the front end relies on is linked in `FRONTEND.md`.
 
-- A cancelled booking has status `Đã hủy` and keeps its `paymentStatus` and its payments. Cancelling frees the people and the room, removes the jobs and stops a reminder that is not sent yet. It never changes a payment: one still in `Chờ thanh toán` stays so until the gateway's result is known. The rules for payments are below.
+- A cancelled booking has status `Đã hủy` and keeps its `paymentStatus` and its payments. Cancelling frees the people and the room, removes the jobs and stops a reminder that is not sent yet. It never changes a payment: one still in `Chờ thanh toán` stays so until the gateway's result is known or an Admin settles it. The rules for payments are below.
 - A booking's payment status is one of `Chưa thanh toán`, `Đã cọc 30%`, `Đã thanh toán đủ`.
 - When a verified final failure or gateway cancellation closes an unresolved deposit attempt, only that payment becomes `Thất bại`. The booking keeps its current status. A booking awaiting its deposit stays `Chờ cọc 30%`. A booking already cancelled stays `Đã hủy`. The payment message is `Thanh toán chưa thành công, bạn có thể thử lại.` when `canRetry` is `true` and `Thanh toán chưa thành công. Hiện không thể bắt đầu thanh toán mới cho khoản này.` when it is `false` (`06-payments.md`).
 - A conversation becomes `Hoàn thành` when its booking becomes `Hoàn thành`.
+- A customer has one open conversation at most. It ends when its booking is `Đã hủy` or `Hoàn thành`, and the customer then opens the next one with a booking request (`03-conversations.md`). The ended conversation, its agreement and its booking stay as they are.
 
 The contract also uses these choices:
 
@@ -410,10 +415,10 @@ The contract also uses these choices:
 - Make-up takes the 60 minutes right before the shoot, in the Khu makeup, which is not a bookable room. Times are free only outside `Nghỉ trưa` 12:00–13:00 and inside the opening hours.
 - The slot is held only when the deposit succeeds. Before that, a `Chờ cọc 30%` booking holds nothing and makes nobody busy, so a deposit checks the agreed time again when it starts and when it is confirmed (`06-payments.md`).
 - The remaining 70% can be paid only after the booking's shoot job is `Đã xong` and the customer has saved a choice of at least one photo. Both are checked when the payment starts and again when it is confirmed. The Admin can add the final link only once the booking is fully paid.
-- A staff member may correct a job's status and the customer may change or clear the choice of photos while the booking is `Đã đặt lịch`. What counts for the remainder is the state at the moment it is checked: shoot job `Đã xong` and at least one photo chosen. So replacing the choice with another one of at least one photo keeps a booking with a finished shoot eligible. Clearing the choice, or putting the shoot job back to another status, makes it ineligible until both hold again. After the remainder is confirmed, no such change takes anything back: the payment and `Đã thanh toán đủ` stay.
+- A staff member may correct a job's status and the customer may change or clear the choice of photos while the booking is `Đã đặt lịch`. What counts for the remainder is the state at the moment it is checked: shoot job `Đã xong` and at least one photo chosen. So replacing the choice with another one of at least one photo keeps a booking with a finished shoot eligible. Clearing the choice, or putting the shoot job back to another status, makes it ineligible until both hold again. A move does the second: every job of the moved booking goes back to `Chưa bắt đầu`, so the shoot at the new time has to be done first. After the remainder is confirmed, no such change takes anything back: the payment and `Đã thanh toán đủ` stay.
 - Make-up that a package includes cannot be bought again as the extra `ex-makeup` (`05-bookings.md`).
 - Preview photos are private: only the booking's customer, its staff and an Admin can open them, each time with a token (`08-photos.md`).
-- Each booking gets one reminder, 24 hours (the setting) before its earliest milestone, by e-mail and in the account. The e-mails go out with the command `npm run reminders`, not through an endpoint. A reminder that was sent stays as it was sent, also when the booking is moved or cancelled later, and an e-mail that may have been sent is never sent again by itself (`09-reminders.md`).
+- Each booking gets one reminder, 24 hours (the setting) before its earliest milestone, by e-mail and in the account. The e-mails go out with the command `npm run reminders`, not through an endpoint. A booking that is `Đã hủy` or `Hoàn thành` gets none any more. A reminder that was sent stays as it was sent, also when the booking is moved or cancelled later, and an e-mail that may have been sent is never sent again by itself (`09-reminders.md`).
 - The gateway is the VNPay sandbox, on condition that the team gets working access to it, which is not confirmed yet. A payment's `redirectUrl` is an absolute address on the gateway, never a route of the app. The gateway sends the browser back to a small page of the front end, `http://localhost:4173/payment-return.html`, which hands the signed text to `/#/payments/return`; `/#/payments/<payment id>` then reads the payment from the API. The page and the first of these routes are not built yet (`06-payments.md`).
 
 ### Booking transitions
@@ -424,11 +429,13 @@ These are all the ways a booking changes. Two changes of the same booking are ha
 |---|---|---|---|---|---|
 | (none) | Admin | create the booking (Tạo booking) | the customer agreed to a proposal; the conversation has no booking | `Chờ cọc 30%`, `Chưa thanh toán`, linked to the conversation; holds nothing | 409 `NOT_AGREED`; 409 `ALREADY_EXISTS` |
 | `Chờ cọc 30%` | Admin | move (`PATCH` with `date`, `time`) | the new time is free | new milestones and a new schedule version; still holds nothing | 409 `SCHEDULE_CLASH` |
-| `Chờ cọc 30%` | customer | start the deposit | nothing paid, no payment unknown, under review or left from an earlier schedule, the time is free | a waiting payment, or the open one again; the booking does not change | 409 `INVALID_STATE`; 409 `PAYMENT_PENDING`; 409 `PAYMENT_IN_REVIEW`; 409 `SCHEDULE_CLASH` |
+| `Chờ cọc 30%` | customer | start the deposit | the schedule the customer saw is the current one, nothing paid, no payment unknown, under review or left from an earlier schedule, the time is free | a waiting payment, or the open one again; the booking does not change | 409 `INVALID_STATE`; 409 `PAYMENT_PENDING`; 409 `PAYMENT_IN_REVIEW`; 409 `SCHEDULE_CLASH` |
 | `Chờ cọc 30%` | server | confirm the deposit from the gateway's verified result | the schedule is the one the payment was started for, and the time is still free | `Đã đặt lịch`, `Đã cọc 30%`, the jobs and one reminder, all together or not at all | not an error: 200, the booking stays `Chờ cọc 30%`, and the receipt is kept for review with the reason |
-| `Đã đặt lịch` | Admin | move | the new time is free, its own jobs not counted | milestones, jobs and an unsent reminder move; a new schedule version; the old time is free | 409 `SCHEDULE_CLASH` |
-| `Đã đặt lịch` | customer | start the remainder | `Đã cọc 30%`, shoot job `Đã xong`, a saved choice of at least one photo, no payment unknown, under review or left from an earlier schedule | a waiting payment, or the open one again; the booking does not change | 409 `INVALID_STATE`; 409 `PAYMENT_PENDING`; 409 `PAYMENT_IN_REVIEW` |
+| `Đã đặt lịch` | Admin | move | the new time is free, its own jobs not counted | milestones, jobs and an unsent reminder move; the jobs go back to `Chưa bắt đầu`; a new schedule version; the old time is free | 409 `SCHEDULE_CLASH` |
+| `Đã đặt lịch` | customer | start the remainder | the schedule the customer saw is the current one, `Đã cọc 30%`, shoot job `Đã xong`, a saved choice of at least one photo, no payment unknown, under review or left from an earlier schedule | a waiting payment, or the open one again; the booking does not change | 409 `INVALID_STATE`; 409 `PAYMENT_PENDING`; 409 `PAYMENT_IN_REVIEW` |
 | `Đã đặt lịch` | server | confirm the remainder from the gateway's verified result | the schedule, the shoot and the choice still fit | `Đã thanh toán đủ`; the status stays `Đã đặt lịch` | not an error: 200, the booking does not change, and the receipt is kept for review with the reason |
+| any | Admin | close a payment as not received, or record its money as given back | the payment needs review; not received only after the attempt has expired | the payment only; the booking does not change | 409 `INVALID_STATE` |
+| `Chờ cọc 30%`, `Đã đặt lịch` | Admin | apply money that waits for review | a verified receipt; the conditions of the confirmed deposit or remainder hold now, the current time still free for a deposit | as the server's confirmation of that installment | 409 `INVALID_STATE`; 409 `SCHEDULE_CLASH` |
 | `Đã đặt lịch` | Admin | add the final link | `Đã thanh toán đủ` | `finalLink` is set | 409 `INVALID_STATE` |
 | `Đã đặt lịch` | customer | Nhận ảnh | `Đã thanh toán đủ` and a final link | `Hoàn thành`, and its conversation too | 409 `INVALID_STATE` |
 | `Chờ cọc 30%`, `Đã đặt lịch` | Admin | cancel (`PATCH` with `status` `Đã hủy`) | nothing else | `Đã hủy`; people and room free, jobs removed, unsent reminder stopped, payments kept | none |
@@ -440,13 +447,13 @@ Asking for a jump that is not in the table is refused by what was sent. A known 
 
 ### Payments: unknown, late and repeated results
 
-- **Only a verified result counts.** A payment becomes `Thành công` or `Thất bại` only from a result whose signature, merchant, reference, owner and amount the server has verified. A forged or changed result is refused and changes nothing: it is not a failed payment, and it is not money received.
+- **Only a verified result counts.** A payment becomes `Thành công` only from a result whose signature, merchant, reference, owner and amount the server has verified. It becomes `Thất bại` from such a result, or when an Admin closes an expired attempt for which the studio received no money. A forged or changed result is refused and changes nothing: it is not a failed payment, and it is not money received.
 - **One attempt at a time.** Each installment has at most one unfinished attempt. During the provisional 15-minute window, starting again gives back the same attempt and URL only if the installment remains eligible, the schedule is unchanged and there is no review hold.
-- **Unknown stays unknown.** When an attempt is no longer valid and no verified result has come, it stays `Chờ thanh toán`. Time passing alone never makes it `Thất bại`. A new payment of that installment is refused until a verified result closes the attempt, because the customer may already have been charged. A verified failure allows a retry only when the booking is still eligible and has no review hold. What the studio and the customer settle outside the app does not clear a hold.
-- **One schedule per attempt.** An attempt belongs to the schedule it was started for. After a move, also after a move back, it cannot be continued, no new attempt starts until it has a verified failure, and a success that still arrives is kept for review.
+- **Unknown stays unknown.** When an attempt is no longer valid and no verified result has come, it stays `Chờ thanh toán`. Time passing alone never makes it `Thất bại`. A new payment of that installment is refused until a verified result or an Admin closes the attempt, because the customer may already have been charged. The Admin looks in the gateway's own records first, and only after the attempt has expired. A closed attempt allows a retry only when the booking is still eligible and has no review hold. What the studio and the customer settle outside the app counts when an Admin records it with `POST /api/payments/:id/settle`.
+- **One schedule per attempt.** An attempt belongs to the schedule it was started for. The front end sends the date and time on its screen with the start, and a start for a schedule that has changed is refused before an attempt is made. After a move, also after a move back, it cannot be continued, no new attempt starts until it is closed, and a success that still arrives is kept for review.
 - **A verified final failure** closes an unresolved attempt as `Thất bại` without changing the booking. Recompute `canRetry` from the current state. An exact replay of a recorded failure returns 200 with the current state. A different failure after a recorded success returns 409. Neither changes the payment or its receipts.
 - **A verified success is applied once.** An exact repetition of a recorded result changes nothing and gets 200 with the payment as it is now, also when the booking is finished or cancelled. A new failure for a payment that was received gets 409. An ordinary inconclusive result gets 409 and never puts a payment back to `Chờ thanh toán`. A fully matched result carrying a possible-debit signal gets 200 and records or preserves a review warning. Without an actual verified success it makes no receipt and does not change the payment's money status. See `06-payments.md` for the classification and required fields.
-- **Money that cannot be used is still recorded.** When a verified success arrives but the schedule was changed, the time was taken, the remainder's conditions no longer hold, or the booking was cancelled, the receipt is kept as money received, apart from the booking's `paymentStatus`, which does not change. The payment has `outcome` `review`, `needsReview` `true`, `canRetry` `false` and a reason. A second receipt for a payment that is already applied leaves `outcome` `applied` and preserves its success message while setting `needsReview`. A distinct receipt for an attempt already in `review` remains under review even if the original reason no longer holds. A receipt under review or a possible-debit warning prevents any new or continued payment of that booking. The studio agrees a new time with the customer or refunds the money outside the app, and neither changes the stored review nor lets a new payment start. The server never brings a cancelled booking back and never picks another time by itself. The app has no refund, no request to the gateway about a payment and no way to close a review.
+- **Money that cannot be used is still recorded.** When a verified success arrives but the schedule was changed, the time was taken, the remainder's conditions no longer hold, or the booking was cancelled, the receipt is kept as money received, apart from the booking's `paymentStatus`, which does not change. The payment has `outcome` `review`, `needsReview` `true`, `canRetry` `false` and a reason. A second receipt for a payment that is already applied leaves `outcome` `applied` and preserves its success message while setting `needsReview`. A distinct receipt for an attempt already in `review` remains under review even if the original reason no longer holds. A receipt under review or a possible-debit warning prevents any new or continued payment of that booking. The studio agrees a new time with the customer or gives the money back outside the app. An Admin then applies the received money to the booking's current time, which is checked like at a confirmation, or records the refund, which lets a new payment start. The server never applies such money by itself, never brings a cancelled booking back and never picks another time. The app sends no money back and asks the gateway nothing about a payment.
 - **A cancelled booking** takes no new payment, and cancelling changes none of its payments. A verified result that arrives afterwards is still taken: a failure closes its attempt, and a success is recorded once for review. Neither brings the booking back.
 
 `06-payments.md` gives the fields that show these cases (`outcome`, `needsReview`, `canRetry`), every message, and what must still be checked in the gateway's guide before the server is written. The customer and the Admin see the same fields in `payments` of the booking (`05-bookings.md`).
@@ -461,3 +468,8 @@ Asking for a jump that is not in the table is refused by what was sent. A known 
 - 2026-12-22: made the shared payment rules agree with `06-payments.md`, because some cases had two answers: a finished or cancelled booking refuses new payments, but not the gateway's result for an earlier attempt; only a verified failure, never a settlement outside the app or time passing, lets a new payment start after an unknown one; a failed payment invites a retry only when `canRetry` is `true`; exact repetitions, contradictions and results that are not final each have one answer. No endpoint, error code or field changed. Setup: this file has no examples; section 6 is unchanged, and the cases with a signed result still need the gateway.
 - 2026-12-22: said that a verified final failure closes only an attempt without a result, and that the booking keeps the status it has, because the earlier sentences could be read as putting a cancelled booking back to `Chờ cọc 30%` or as turning a payment whose money was received into a failed one. No endpoint, field, error code or message changed. Setup: unchanged, this file has no examples and section 6 says what each other file needs; a verified failure still comes only from the gateway.
 - 2026-12-23: aligned the shared payment summaries with the stored possible-debit warning, repeat-start eligibility and the treatment of additional receipts in `06-payments.md`. Setup: this file has no examples. The payment examples still need a fresh seed and the gateway settings, and signed results still need separate sandbox checks.
+- 2026-12-29: a move puts the booking's jobs back to `Chưa bắt đầu`, because the remainder may be paid only after the shoot (R6) and the shoot at the new time has not happened. Setup: this file has no examples and section 6 is unchanged.
+- 2026-12-29: a payment start may say which schedule the customer saw and is refused when it has changed (`06-payments.md`), so that nobody pays for a time they have not seen. Setup: unchanged, this file has no examples.
+- 2026-12-29: added `POST /api/payments/:id/settle` for the Admin, the outcome `refunded` and their rules, because an attempt without a result or money under review closed a booking for good. A booking still moves only on money that the gateway has confirmed. Setup: unchanged, this file has no examples.
+- 2026-12-29: added `POST /api/conversations` and the ids of new conversations, so that a customer can book again after a booking was cancelled or finished. Setup: this file has no examples; section 6 says what `05-bookings.md` leaves behind now.
+- 2026-12-29: section 7 says that a finished booking gets no reminder any more, as `09-reminders.md` does. Setup: unchanged, this file has no examples.

@@ -28,7 +28,7 @@ GS-1024 is not in the seed. The first examples below make Linh's agreement in `c
 
 For GS-1024: `price` 1800000, `deposit` 540000, `remainder` 1260000.
 
-`payments` is how the customer and the Admin find a payment again after a reload, and see that its outcome is unknown or that money waits for the studio's review (`needsReview`). When any payment of a booking has `needsReview` `true`, the booking takes no new payment, also not after the studio has settled the matter outside the app. The list never holds the address of the gateway's page.
+`payments` is how the customer and the Admin find a payment again after a reload, and see that its outcome is unknown or that money waits for the studio's review (`needsReview`). When any payment of a booking has `needsReview` `true`, the booking takes no new payment until an Admin has settled that one (`POST /api/payments/:id/settle`). The list never holds the address of the gateway's page.
 
 The answers of the requests that change a booking (create, change, cancel, final link, Nhận ảnh) are the booking without `payments`, because none of those requests changes a stored payment. They can still change what a payment allows: after a move or a cancellation its `canRetry` and `message` may be different. So a list of `payments` that was read earlier is out of date after a change of the booking, of its shoot job or of its choice of photos, and after a payment was started or a result was sent. The screen then stops offering to pay, reads `GET /api/bookings/:id` again with the caller's own token, and offers to start or continue a payment only from that new answer. When the read fails, it offers none. The server checks everything again at every start (`06-payments.md`).
 
@@ -45,7 +45,7 @@ A booking becomes `Đã đặt lịch` and `Đã thanh toán đủ` only through
 
 Every accepted move gives the booking a new schedule version, also a move back to an earlier time. A payment counts only for the schedule it was started for: when the booking is moved while a payment has no result, that payment cannot be continued, and money that arrives for it is recorded for the studio's review instead of confirming the new time. A move is never refused because of a payment (`06-payments.md`).
 
-Cancelling a booking keeps its `paymentStatus` and changes none of its payments. A payment still in `Chờ thanh toán` keeps that status until the gateway's result is known; money that arrives after the cancellation is recorded for the studio's review and does not bring the booking back (`06-payments.md`). Refunds are handled outside the app. When a booking becomes `Hoàn thành`, its conversation, if it has one, becomes `Hoàn thành` too.
+Cancelling a booking keeps its `paymentStatus` and changes none of its payments. A payment still in `Chờ thanh toán` keeps that status until the gateway's result is known or an Admin settles it; money that arrives after the cancellation is recorded for the studio's review and does not bring the booking back (`06-payments.md`). Refunds are handled outside the app. When a booking becomes `Hoàn thành`, its conversation, if it has one, becomes `Hoàn thành` too.
 
 ## Endpoints
 
@@ -910,7 +910,7 @@ Body: either a new date and time, or a cancellation.
 | `time` | string | to change the time, with `date` | `HH:MM`, minutes `00` or `30`. The new start of the shoot. |
 | `status` | string | to cancel, alone | `Đã hủy`. Another booking status is understood but refused with 409; any other word is a 400. |
 
-A change keeps the package, the people and the room, computes the milestones again (`04-schedule.md`) and runs the clash check at the new time, without the booking's own jobs. For a booking in `Đã đặt lịch`, its jobs and its unsent reminder move with it, and its old time is free. A payment that was started before the move cannot be continued afterwards, also not after a move back (`06-payments.md`). A refused change leaves everything as it was, the schedule version included.
+A change keeps the package, the people and the room, computes the milestones again (`04-schedule.md`) and runs the clash check at the new time, without the booking's own jobs. For a booking in `Đã đặt lịch`, its jobs and its unsent reminder move with it, and its old time is free. A moved job goes back to `Chưa bắt đầu`, whatever its status was and also after a move back, because the work at the new time is not done yet. Previews and the choice of photos stay. The remainder therefore waits until the new shoot is `Đã xong` (`06-payments.md`). Sending the date and time the booking already has is not a move: it answers 200 and changes nothing. A payment that was started before the move cannot be continued afterwards, also not after a move back (`06-payments.md`). A refused change leaves everything as it was, the schedule version included.
 
 Cancelling makes the booking `Đã hủy` and frees its people and room: its jobs are removed and an unsent reminder is stopped. It keeps its `paymentStatus`, and its payments do not change, not even one still in `Chờ thanh toán` (`06-payments.md`).
 
@@ -1556,9 +1556,91 @@ Content-Type: application/json
 {"error": {"code": "NOT_FOUND", "message": "Không tìm thấy booking GS-1021."}}
 ```
 
+### After a cancellation
+
+A cancelled booking never comes back. Its customer opens a new conversation (`POST /api/conversations`, `03-conversations.md`), and the Admin proposes, waits for the agreement and creates a new booking there.
+
+#### Example: Thảo cancels GS-1024
+
+```http
+PATCH /api/bookings/GS-1024
+Authorization: Bearer {{token:thao}}
+Content-Type: application/json
+
+{"status": "Đã hủy"}
+```
+
+```http
+HTTP/1.1 200 OK
+Content-Type: application/json
+
+{
+  "id": "GS-1024",
+  "status": "Đã hủy",
+  "paymentStatus": "Chưa thanh toán",
+  "customerId": "u-linh",
+  "customerName": "Linh",
+  "conversationId": "c-linh",
+  "packageId": "pk-graduation-premium",
+  "packageName": "Gói Tốt nghiệp Premium",
+  "shootType": "Tốt nghiệp cá nhân",
+  "durationMinutes": 120,
+  "editedPhotos": 30,
+  "groupSize": null,
+  "extras": [],
+  "date": "2026-10-24",
+  "milestones": [
+    {"kind": "makeup", "from": "13:00", "to": "14:00", "staffId": "u-mai", "staffName": "Mai", "roomId": null, "place": "Khu makeup"},
+    {"kind": "shoot", "from": "14:00", "to": "16:00", "staffId": "u-tuan", "staffName": "Tuấn", "roomId": "room-b", "place": "Phòng B"}
+  ],
+  "price": 1800000,
+  "deposit": 540000,
+  "remainder": 1260000,
+  "note": "Khách mang thêm một bộ áo dài cá nhân. Chuẩn bị áo cử nhân và bằng tốt nghiệp cho buổi chụp.",
+  "finalLink": null
+}
+```
+
+#### Example: Linh asks for another time in a new conversation
+
+This request belongs to `03-conversations.md`. Before the cancellation it is refused with 409.
+
+```http
+POST /api/conversations
+Authorization: Bearer {{token:linh}}
+Content-Type: application/json
+
+{"text": "Mình muốn đặt lại sang tuần sau ạ.", "shootType": "Tốt nghiệp cá nhân", "date": "2026-10-31", "time": "14:00", "extraIds": []}
+```
+
+```http
+HTTP/1.1 201 Created
+Content-Type: application/json
+
+{
+  "id": "c-linh-2",
+  "customerId": "u-linh",
+  "customerName": "Linh",
+  "topic": "Tốt nghiệp cá nhân",
+  "status": "Chưa trả lời",
+  "bookingId": null,
+  "agreedProposalId": null,
+  "lastMessage": "Mình muốn đặt lại sang tuần sau ạ.",
+  "lastMessageAt": "…",
+  "messages": [
+    {"id": "c-linh-2-m1", "kind": "request", "senderId": "u-linh", "senderName": "Linh", "senderRole": "customer", "text": "Mình muốn đặt lại sang tuần sau ạ.", "sentAt": "…",
+      "request": {"shootType": "Tốt nghiệp cá nhân", "date": "2026-10-31", "time": "14:00", "extras": []},
+      "proposal": null}
+  ]
+}
+```
+
 ## Changes
 
 - 2026-12-02: first version, written before any front-end code calls these endpoints.
 - 2026-12-22: made the file work alone and wrote down the booking rules PA#4 checks. The refusal before the agreement, the proposal and Linh's answer now come before GS-1024 is created; the final link and Nhận ảnh are shown on GS-1020 from the seed; GS-1022 is moved back after its move; Khánh's own list and reads show who may see what. The make-up extra is refused when the package includes make-up, so nobody pays twice; a jump to another known status is 409; every wrong field of a mixed change is reported; cancelling no longer ends a waiting payment as failed, because its outcome is not known. Setup: an agreement in `c-linh`, made by the second and third examples; everything else is in the seed. GS-1024 never gets past `Chờ cọc 30%` here, because only the payment gateway can confirm a deposit.
 - 2026-12-22: `GET /api/bookings` and `GET /api/bookings/:id` now also answer with `payments`, so that the customer and the Admin can find a payment after a reload and see one that is unknown or under review; the other answers keep their fields. Said that a move gives the booking a new schedule version, so that money paid for one time never confirms another. Setup: as before, an agreement in `c-linh` made by the second and third examples; the payments shown are the seed's, and GS-1024 has none because this file starts no payment.
 - 2026-12-22: said that a list of `payments` is out of date after a change of the booking and must be read again before the screen offers to pay, because a move or a cancellation can close a payment that looked open; and that settling a payment outside the app does not open the booking for a new one. No answer or example changed: `payments` stays in the two reads only. Setup: as before, an agreement in `c-linh` made by the second and third examples. This file starts no payment; money that arrives after a move or a cancellation needs the gateway (`06-payments.md`).
+- 2026-12-29: said that the jobs of a moved booking go back to `Chưa bắt đầu`, because a booking whose shoot was `Đã xong` could be moved to a later day and its remainder paid before the new shoot, against rule R6. Said that sending the current date and time is not a move. No endpoint, field, message or example changed. Setup: as before, an agreement in `c-linh` made by the second and third examples; the case needs GS-1019, whose shoot is done in the seed, and is a check in the server's own tests.
+- 2026-12-29: said that an Admin can settle a payment that needs review, because such a payment closed the booking for good (`06-payments.md`). No endpoint, field, message or example of this file changed. Setup: as before.
+- 2026-12-29: showed at the end how Linh books again after GS-1024 was cancelled, with the new `POST /api/conversations` of `03-conversations.md`. No endpoint of this file changed. Setup: as before, an agreement in `c-linh` made by the second and third examples; the last two examples cancel GS-1024 and leave `c-linh-2` open.

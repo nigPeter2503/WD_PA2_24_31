@@ -37,6 +37,7 @@ function App() {
           <Route element={<RequireRole role='customer' />}>
             <Route path='/customer' element={<CustomerHomePage />} />
             <Route path='/customer/chat' element={<CustomerChatPage />} />
+            <Route path='/customer/chat/:id' element={<CustomerChatPage />} />
             <Route path='/customer/bookings' element={<CustomerBookingsPage />} />
             <Route path='/customer/bookings/:id' element={<CustomerBookingPage />} />
             <Route path='/payments/return' element={<PaymentReturnPage />} />

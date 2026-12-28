@@ -7,12 +7,12 @@ import ManagementField from './ManagementField.jsx';
 // The accepted PATCH choices from docs/api/07-jobs.md.
 const jobStatuses = ['Chưa bắt đầu', 'Đang thực hiện', 'Đã xong'];
 
-function StaffJobCard({ job, onSaved }) {
+function StaffJobCard({ job, onOutdated, onSaved }) {
   const { id, title, date, from, to, place, bookingId, status } = job;
   const [draft, setDraft] = useState(null);
   const [errorMessage, setErrorMessage] = useState('');
   const [savedMessage, setSavedMessage] = useState('');
-  const { send, isSending, error, clearError } = useApiAction();
+  const { send, isSending, error, clearError } = useApiAction({ onOutdated });
 
   const nextStatus = draft ?? status;
 

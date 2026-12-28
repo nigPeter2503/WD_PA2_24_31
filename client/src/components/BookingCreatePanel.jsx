@@ -1,10 +1,10 @@
 import { useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { apiRequest } from '../api/client.js';
+import { apiRequest, isOutdated } from '../api/client.js';
 import useAuth from '../auth/useAuth.js';
 import useApiData from '../hooks/useApiData.js';
 import { countCharacters, describeMilestone, formatDate, formatMoney } from '../utils/format.js';
-import { listPackages } from '../utils/schedule.js';
+import { listPackages, MAKEUP_EXTRA } from '../utils/schedule.js';
 import BookingSummary from './BookingSummary.jsx';
 import EmptyState from './EmptyState.jsx';
 import ErrorState from './ErrorState.jsx';
@@ -41,7 +41,7 @@ function validate(values, extraIds, isPerPerson) {
 // reason next to it, until the conversation has an agreed proposal; then POST /api/bookings
 // creates the booking (Chờ cọc 30%) and the panel shows it, linked to the conversation.
 // A conversation that already has a booking shows it from GET /api/bookings/:id.
-function BookingCreatePanel({ conversation, catalog, onCreated }) {
+function BookingCreatePanel({ conversation, catalog, onCreated, onOutdated }) {
   const { token } = useAuth();
   const fieldRefs = useRef({});
   const [createdBooking, setCreatedBooking] = useState(null);
@@ -62,6 +62,15 @@ function BookingCreatePanel({ conversation, catalog, onCreated }) {
   const agreedPackage = agreedProposal ? listPackages(catalog).find((item) => item.id === agreedProposal.packageId) : null;
   const isPerPerson = agreedPackage?.priceUnit === 'người';
   const extraIds = catalog.extras.map((extra) => extra.id);
+  // The server accepts both cases, so these are reminders and never stop the booking.
+  const hasArtist = Boolean(agreedProposal?.milestones.some(({ kind }) => kind === 'makeup'));
+  const sellsMakeup = values.extraIds.includes(MAKEUP_EXTRA);
+  let makeupWarning = null;
+  if (agreedPackage && !agreedPackage.includesMakeup && sellsMakeup !== hasArtist) {
+    makeupWarning = sellsMakeup
+      ? 'Giờ đã chốt chưa có chuyên viên makeup. Nếu vẫn thêm dịch vụ này, khách trả tiền makeup nhưng chưa ai được giao việc.'
+      : 'Giờ đã chốt có chuyên viên makeup nhưng booking chưa tính dịch vụ makeup.';
+  }
 
   const clientErrors = hasTriedSubmit ? validate(values, extraIds, isPerPerson) : {};
   const errors = {};
@@ -125,6 +134,10 @@ function BookingCreatePanel({ conversation, catalog, onCreated }) {
       setCreatedBooking(booking);
       onCreated(booking);
     } catch (error) {
+      if (isOutdated(error)) {
+        onOutdated(error);
+        return;
+      }
       if (error.status === 400) {
         const { conversationId: conversationError, ...fields } = error.fields;
         setApiFieldErrors(fields);
@@ -151,7 +164,8 @@ function BookingCreatePanel({ conversation, catalog, onCreated }) {
         <>
           <p className='booking-created' role='status'>
             {booking === createdBooking ? 'Đã tạo booking' : 'Cuộc trò chuyện này đã có booking'} {booking.id} ({booking.status}).
-            Lịch chỉ được giữ sau khi khách đặt cọc 30% thành công.
+            {booking.status === 'Chờ cọc 30%' && ' Lịch chỉ được giữ sau khi khách đặt cọc 30% thành công.'}
+            {booking.status === 'Đã hủy' && ' Khách có thể mở cuộc trò chuyện mới để đặt lại.'}
           </p>
           <BookingSummary booking={booking} />
           <div>
@@ -224,6 +238,7 @@ function BookingCreatePanel({ conversation, catalog, onCreated }) {
             Chọn tối đa 3 dịch vụ thêm; giá được cộng vào booking. Gói đã gồm makeup thì không cần chọn makeup.
           </p>
           {fieldError('extraIds')}
+          {makeupWarning && <p className='form-alert' role='status'>{makeupWarning}</p>}
         </fieldset>
 
         {isPerPerson && (

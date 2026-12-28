@@ -23,7 +23,7 @@ The signed-in customer's reminders. Who may call: a customer.
 
 Path and query parameters: none.
 
-Success: `200 OK` with the caller's reminders, earliest `sendAt` first. All of them, past moments included. A reminder that was stopped before it was sent, because its booking was cancelled, is not in the list. `[]` when there is none.
+Success: `200 OK` with the caller's reminders, earliest `sendAt` first. All of them, past moments included. A reminder that was stopped before it was sent, because its booking was cancelled, is not in the list. Nor is one that was not sent before its booking became `Hoàn thành`. `[]` when there is none.
 
 Errors:
 
@@ -162,6 +162,7 @@ Content-Type: application/json
 |---|---|---|
 | Moved | Moves too: a new `sendAt`, with the same number of hours before the new earliest milestone, and a new `text`. The `id` stays. It may be due at once. | Stays as it is, with the `sendAt` and `text` that were sent. No second e-mail goes out. |
 | Cancelled | Stopped. It is never sent and is no longer listed. | Stays in the list as `Đã gửi`. |
+| Finished (`Hoàn thành`, by Nhận ảnh) | Never sent and no longer listed: the customer has the photos, so there is nothing left to be reminded of. | Stays in the list as `Đã gửi`. |
 
 **To be confirmed by the project owner:** keeping a sent reminder as the record of what was sent, and sending no second e-mail after a later move, is the team's reading of "one reminder per booking". Its cost is that the customer gets no e-mail about the new time. The booking itself, in `Lịch chụp của tôi`, always shows the new time.
 
@@ -175,7 +176,7 @@ Reminders go out when someone runs this command in `server/`. It is planned and 
 npm run reminders
 ```
 
-One run sends every reminder that is due and not sent, then ends. A reminder is due when its `sendAt` is not after `APP_NOW`, however long ago that was. Running it again sends nothing that was sent before, also after a restart, and also when two runs happen at once. The run prints how many reminders it sent, how many were refused and which bookings need a look by the studio. It prints no e-mail address, password or mail text.
+One run sends every reminder that is due and not sent, then ends. It leaves out the reminders of bookings that are `Đã hủy` or `Hoàn thành`. A reminder is due when its `sendAt` is not after `APP_NOW`, however long ago that was. Running it again sends nothing that was sent before, also after a restart, and also when two runs happen at once. The run prints how many reminders it sent, how many were refused and which bookings need a look by the studio. It prints no e-mail address, password or mail text.
 
 The e-mail goes to the address of the booking's customer. It names the booking id, the date, and each milestone's time and place.
 
@@ -193,7 +194,7 @@ The customer sees only `Chờ gửi` and `Đã gửi`. The server keeps finer st
 | needs review | The e-mail may have been handed over, but no answer came: a timeout, a lost connection or a crash in the middle. | Never sends it again by itself. Names its booking again in what it prints. | `Chờ gửi` |
 
 - The reservation is measured on the real clock, because `APP_NOW` can stand still.
-- **Checked again just before sending.** The run reads the booking again and goes on only when the booking is not `Đã hủy` and the reminder is still the version it reserved. A move or a cancellation makes every earlier reservation invalid.
+- **Checked again just before sending.** The run reads the booking again and goes on only when the booking is neither `Đã hủy` nor `Hoàn thành` and the reminder is still the version it reserved. A move or a cancellation makes every earlier reservation invalid.
 - No connection to the mail server is made while a booking or a schedule is locked.
 
 ### What this cannot promise
@@ -223,3 +224,4 @@ The command is not an HTTP request, so the examples cannot show it. Each row bel
 
 - 2026-12-02: first version, written before any front-end code calls these endpoints.
 - 2026-12-22: the examples read Khánh's and Linh's reminders from the seed instead of the one a paid GS-1024 would have, so that the file can be checked alone. Wrote down how a reminder is made, moved, stopped and sent, because PA#4 sends real e-mails: one per booking, by the command `npm run reminders`, never twice, and set aside for the studio when nobody can tell whether it arrived. A cancelled booking stops only a reminder that was not sent; a sent one stays in the list. Setup: none; the file runs on a fresh seed, changes nothing, and needs no deposit and no run of the command.
+- 2026-12-29: said that a booking which became `Hoàn thành` before its reminder went out gets no reminder, because a run after a long pause told a customer who already had the photos to come to the shoot. No endpoint, field or example changed. Setup: as before; the case needs a due reminder of GS-1020 and is a check in the server's own tests.

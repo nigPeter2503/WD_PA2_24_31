@@ -43,6 +43,9 @@ export function listPackages(catalog) {
   return catalog?.services?.flatMap((service) => service.packages) ?? [];
 }
 
+// The extra that sells make-up with a package that does not include it.
+export const MAKEUP_EXTRA = 'ex-makeup';
+
 export const EMPTY_SCHEDULE = {
   date: '',
   time: '',

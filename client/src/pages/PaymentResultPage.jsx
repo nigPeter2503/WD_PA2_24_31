@@ -26,7 +26,9 @@ function PaymentResultPage() {
           <Link className='button button-primary' to={`/customer/bookings/${encodeURIComponent(booking.id)}`}>
             Về booking {booking.id}
           </Link>
-
+          {(payment.needsReview || booking.status === 'Đã hủy') && (
+            <Link className='button button-secondary' to='/customer/chat'>Chat với studio</Link>
+          )}
         </div>
       </section>
     );

@@ -15,7 +15,7 @@ export function createListReminders({ pool }) {
        r.text FROM gradstudio.reminders AS r
        JOIN gradstudio.bookings AS b ON b.id = r.booking_id
        WHERE b.customer_id = $1
-       AND (r.state = 'sent' OR (NOT r.stopped AND b.status <> 'Đã hủy'))
+       AND (r.state = 'sent' OR (NOT r.stopped AND b.status NOT IN ('Đã hủy', 'Hoàn thành')))
        ORDER BY r.send_at, r.id`,
       [req.user.id],
     );
@@ -26,7 +26,7 @@ export function createListReminders({ pool }) {
 async function findDueReminders(pool, appNow) {
   const { rows } = await pool.query(
     `SELECT r.id FROM gradstudio.reminders AS r JOIN gradstudio.bookings AS b ON b.id = r.booking_id
-     WHERE NOT r.stopped AND b.status <> 'Đã hủy' AND r.send_at <= $1
+     WHERE NOT r.stopped AND b.status NOT IN ('Đã hủy', 'Hoàn thành') AND r.send_at <= $1
      AND (r.state IN ('waiting', 'refused')
      OR (r.state = 'claimed' AND r.claim_expires_at <= clock_timestamp()))
      ORDER BY r.send_at, r.id`,
@@ -59,7 +59,7 @@ async function startDelivery(pool, claim, appNow) {
        WHERE b.id = $1 FOR UPDATE OF b`,
       [claim.bookingId],
     );
-    if (bookings.length === 0 || bookings[0].status === 'Đã hủy') return undefined;
+    if (bookings.length === 0 || ['Đã hủy', 'Hoàn thành'].includes(bookings[0].status)) return undefined;
 
     const { rows } = await client.query(
       `UPDATE gradstudio.reminders SET state = 'sending',

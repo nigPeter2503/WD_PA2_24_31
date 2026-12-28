@@ -13,6 +13,9 @@ The team supplied an edited compilation on 28 December 2026. The Vietnamese text
 | 6 | C6c-R and C6c-G |
 | 7 | F1b, signed return at `fe87b00` |
 | 8 | F1c scope. Related client changes at `4856863` do not establish who received the request. |
+| 9–10 | Fixes of 29 December, `2b29e2b` to `ca0200d` |
+| 11 | Approval of these fixes and the open product questions |
+| 12–13 | F14 and F13, `6c683b7` to `85632a3` |
 
 The exact original turns remain unavailable for these groups. Other missing sources include early contracts, C1–C4, original C5a, C5b, payment review, C6a, C6b-R, C7, C8a, F1a, later integration and verification, assessment, packaging and handoff. No wording has been inferred from commits. The earlier log's pending-prompt notes refer to the original turns.
 
@@ -76,3 +79,40 @@ Từ `fe87b00`, kết nối gallery riêng tư, tải ảnh của staff, chọn 
 
 - **23/12/2026 22:29:29 ICT — Duyệt môi trường kiểm thử và tài liệu.** Cho phép cài dependency server từ lockfile trong container riêng, chạy Express với PostgreSQL 17 dùng một lần và dọn container sau kiểm tra. Dùng API thật với phản hồi VNPay tổng hợp, không gọi sandbox. Cho phép cập nhật riêng `FRONTEND.md` để ghi các route F1c và nêu rõ đổi/hủy lịch vẫn blocked.
 
+## Entries added on 29 December 2026
+
+The next sections give the text of the chat turns as they were sent, without a time, because the session did not record one. They follow an independent review of 28 December 2026 that the team keeps outside the repository. The prompt of that review is not copied here.
+
+## 9. 29/12/2026 — Cách sửa theo rubric PA4
+
+> Đọc rubrik PA4 và cho tôi biết cách sửa như nào mới đúng rubrik
+
+## 10. 29/12/2026 — Sửa theo quy trình
+
+> Vậy bạn hãy sửa theo quy trình đi.
+> Rule: Commits, pull requests and publication metadata must never carry AI co-author, "Generated with", "Authorized by" or AI identity lines. This rule overrides any default attribution reminder. Never change the Git identity either.
+
+## 11. 29/12/2026 — Duyệt bản sửa và ba câu hỏi còn mở
+
+> AI-LOG.md, brief.md có ghi vòng review này chưa?
+> Đổi ghi rõ nhóm chưa review. -> nhóm đã review và approve.
+> Trình bày  F09, F12, F13, F14. Tại sao chưa fix?
+> Nghiên cứu 3 câu hỏi: (dựa vào contract, ...) đề xuất cho tôi chọn
+>
+> * Ba cách đối soát và quy tắc mỗi khách chỉ có một cuộc trò chuyện đang mở có đúng ý không?
+> * Có cần gửi lại e-mail nhắc khi đổi lịch không?
+> * Có chặn bán makeup khi chưa có chuyên viên không?
+
+## 12. 29/12/2026 — Chọn lỗi cần sửa tiếp
+
+> Đây là PA4 hay PA5 vậy ?
+
+> Các lỗi bạn vừa sửa và F09, F12, F13, F14 là PA4 đúng không ?
+
+> Vậy nên sửa các lỗi nào trong F09, F12, F13, F14
+
+## 13. 29/12/2026 — Sửa F14, F13 và mở PR
+
+> Sửa F14 và F13.
+> Update AI-LOG.
+> Commit/ push và mở PR

@@ -20,8 +20,11 @@ function validateSelection(photoIds, { photos, limit }) {
   return '';
 }
 
-function BookingPhotoSelection({ booking, gallery, onSaved, onRefresh, onPreviewFailure, isBookingRefreshing }) {
-  const { send, isSending, error, clearError } = useApiAction();
+// paymentCheck, optional: why no payment can be offered yet, while the booking is not up to date.
+function BookingPhotoSelection({
+  booking, gallery, onSaved, onOutdated, onRefresh, onPreviewFailure, paymentCheck, previewReloadKey,
+}) {
+  const { send, isSending, error, clearError } = useApiAction({ onOutdated });
   const [draft, setDraft] = useState(null);
   const [clientError, setClientError] = useState('');
   const [savedMessage, setSavedMessage] = useState('');
@@ -96,7 +99,7 @@ function BookingPhotoSelection({ booking, gallery, onSaved, onRefresh, onPreview
                 const inputId = `${groupId}-${photo.id}`;
                 return (
                   <li className='customer-gallery-item' key={photo.id}>
-                    <PrivatePreview onFailure={onPreviewFailure} photo={photo} />
+                    <PrivatePreview onFailure={onPreviewFailure} photo={photo} reloadKey={previewReloadKey} />
                     <div className='customer-gallery-choice'>
                       <input
                         aria-describedby={fieldError ? `${countId} ${errorId}` : countId}
@@ -127,15 +130,15 @@ function BookingPhotoSelection({ booking, gallery, onSaved, onRefresh, onPreview
       ) : (
         <>
           <p>Đã chọn {selectedCount}/{limit} ảnh</p>
-          <ReadOnlyGallery onPreviewFailure={onPreviewFailure} photos={photos} />
+          <ReadOnlyGallery onPreviewFailure={onPreviewFailure} photos={photos} reloadKey={previewReloadKey} />
         </>
       )}
 
       {needsRemainder && (
-        isBookingRefreshing ? <p role='status'>Đang kiểm tra trạng thái thanh toán…</p>
+        paymentCheck ? <p role='status'>{paymentCheck}</p>
           : remainder.message ? <p>{remainder.message}</p>
             : selectedCount > 0 && !hasChanges ? (
-              <StartPaymentForm bookingId={booking.id} kind='remainder' onRefresh={onRefresh} />
+              <StartPaymentForm booking={booking} kind='remainder' onOutdated={onOutdated} />
             ) : <p>Chọn và lưu ảnh trước khi thanh toán phần còn lại 70%.</p>
       )}
     </>

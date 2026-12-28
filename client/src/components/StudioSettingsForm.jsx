@@ -54,6 +54,10 @@ function StudioSettingsForm({ settings, onSaved }) {
         <ManagementField label='Giờ mở cửa' readOnly={isSending} step='1800' type='time' {...form.field('openTime')} />
         <ManagementField label='Giờ đóng cửa' readOnly={isSending} step='1800' type='time' {...form.field('closeTime')} />
       </div>
+      <p className='form-note'>
+        Booking đã có vẫn giữ giờ cũ khi giờ mở cửa thay đổi. Booking chưa cọc nằm ngoài giờ mới sẽ không thanh toán cọc được,
+        nên hãy báo Admin kiểm tra và đổi lịch cho các booking đó.
+      </p>
       <ManagementField
         hint='Tính từ mốc đầu tiên của lịch chụp.'
         label='Nhắc trước (giờ)'

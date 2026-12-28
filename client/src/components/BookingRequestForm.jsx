@@ -38,14 +38,17 @@ function validate(values, shootTypes, extraIds) {
 
 const FIELD_ORDER = ['shootType', 'date', 'time', 'extraIds', 'note'];
 
-// The booking request form (G3): shoot type and extras from GET /api/catalog.
-function BookingRequestForm({ catalog, conversationId, onSent }) {
+// The booking request form (G3): shoot type and extras from GET /api/catalog. Without a
+// conversationId the request opens a new conversation (POST /api/conversations). When another one
+// is open already, onShowOpen leads there. The form stays until then, so nothing typed is lost.
+function BookingRequestForm({ catalog, conversationId, onSent, onShowOpen }) {
   const { token } = useAuth();
   const fieldRefs = useRef({});
   const [values, setValues] = useState(EMPTY_VALUES);
   const [hasTriedSubmit, setHasTriedSubmit] = useState(false);
   const [apiFieldErrors, setApiFieldErrors] = useState({});
   const [formError, setFormError] = useState('');
+  const [hasOpenConversation, setHasOpenConversation] = useState(false);
   const [sentMessage, setSentMessage] = useState('');
   const [isSending, setIsSending] = useState(false);
 
@@ -114,11 +117,12 @@ function BookingRequestForm({ catalog, conversationId, onSent }) {
 
     setIsSending(true);
     try {
-      const conversation = await apiRequest(`/api/conversations/${encodeURIComponent(conversationId)}/messages`, {
+      const path = conversationId ? `/api/conversations/${encodeURIComponent(conversationId)}/messages` : '/api/conversations';
+      const conversation = await apiRequest(path, {
         method: 'POST',
         token,
         body: {
-          kind: 'request',
+          ...(conversationId ? { kind: 'request' } : {}),
           text: values.note.trim(),
           shootType: values.shootType,
           date: values.date,
@@ -139,6 +143,7 @@ function BookingRequestForm({ catalog, conversationId, onSent }) {
         setFormError(kind ? `${error.message} ${kind}` : error.message);
       } else {
         setFormError(error.message);
+        setHasOpenConversation(error.code === 'ALREADY_EXISTS');
       }
     } finally {
       setIsSending(false);
@@ -152,6 +157,9 @@ function BookingRequestForm({ catalog, conversationId, onSent }) {
   return (
     <form aria-labelledby='request-title' className='request-form' noValidate onSubmit={handleSubmit}>
       <div className='form-alert' role='alert'>{formError}</div>
+      {hasOpenConversation && (
+        <div><button className='button button-secondary' onClick={onShowOpen} type='button'>Mở cuộc trò chuyện đó</button></div>
+      )}
 
       <div className='form-field'>
         <label htmlFor='request-shootType'>Loại buổi chụp</label>

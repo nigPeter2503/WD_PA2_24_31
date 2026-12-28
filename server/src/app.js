@@ -21,6 +21,7 @@ import {
   createReadConversation,
   createRequireConversation,
 } from './conversations.js';
+import { createOpenConversation } from './conversation-start.js';
 import { handleError, handleUnknownPath } from './errors.js';
 import { createListJobs, createRequireJob, createUpdateJob, JOB_PATH } from './jobs.js';
 import { createSendMessage } from './messages.js';
@@ -30,6 +31,7 @@ import { createReadGallery, createReadPhotoFile, createRequirePhotoBooking, crea
 import { createProposeTime } from './proposals.js';
 import { createReadResources } from './resources.js';
 import { createConfirmPayment } from './payment-confirmation.js';
+import { createRequirePayment, createSettlePayment, SETTLE_PAYMENT_PATH } from './payment-settlement.js';
 import { createListReminders } from './reminders.js';
 import { createCheckSchedule } from './schedule.js';
 import { createReadSettings, createReplaceSettings } from './settings.js';
@@ -59,6 +61,13 @@ export function createApp({ config, pool }) {
 
   const requireChatRole = requireRole('customer', 'admin');
   app.get('/api/conversations', authenticate, requireChatRole, createListConversations({ pool }));
+  app.post(
+    '/api/conversations',
+    authenticate,
+    requireRole('customer'),
+    readJsonObject,
+    createOpenConversation({ appNow, pool }),
+  );
   app.get(CONVERSATION_PATH, authenticate, requireChatRole, createReadConversation({ pool }));
   app.post(
     CONVERSATION_MESSAGES_PATH,
@@ -101,6 +110,14 @@ export function createApp({ config, pool }) {
     requireRole('customer'),
     readJsonObject,
     createConfirmPayment({ pool, vnpay: config.vnpay }),
+  );
+  app.post(
+    SETTLE_PAYMENT_PATH,
+    authenticate,
+    requireAdmin,
+    createRequirePayment({ pool }),
+    readJsonObject,
+    createSettlePayment({ pool }),
   );
   app.get(PAYMENT_PATH, authenticate, requireBookingReader, createReadPayment({ pool }));
   app.post(

@@ -5,7 +5,7 @@ import ProposalAnswerForm from './ProposalAnswerForm.jsx';
 // One message of a conversation (docs/api/03-conversations.md): a text, a booking request,
 // a proposal with its milestones in words, or the customer's answer to a proposal.
 // onAnswered (customer only): a waiting proposal shows Đồng ý and Từ chối (G6).
-function ChatMessage({ message, viewerRole, onAnswered }) {
+function ChatMessage({ message, viewerRole, onAnswered, onOutdated }) {
   const isOwn = message.senderRole === viewerRole;
   const senderLabel = message.senderRole === 'admin' ? `${message.senderName} · GradStudio` : message.senderName;
   const { request, proposal } = message;
@@ -64,7 +64,7 @@ function ChatMessage({ message, viewerRole, onAnswered }) {
           </p>
         )}
 
-        {canAnswer && <ProposalAnswerForm onAnswered={onAnswered} proposalId={proposal.id} />}
+        {canAnswer && <ProposalAnswerForm onAnswered={onAnswered} onOutdated={onOutdated} proposalId={proposal.id} />}
       </article>
     </li>
   );

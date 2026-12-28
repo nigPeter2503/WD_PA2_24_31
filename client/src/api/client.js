@@ -21,6 +21,14 @@ export class ApiError extends Error {
 }
 
 /**
+ * Whether a refused change means that the screen shows old data: the record is gone or has another
+ * state by now. A clash is about the values that were sent, so it stays with its form.
+ */
+export function isOutdated(error) {
+  return error.status === 404 || (error.status === 409 && error.code !== 'SCHEDULE_CLASH');
+}
+
+/**
  * Registers a function called after a 401 from a request sent with the token of the session that
  * was current at that moment. It gets that session, which may have ended or been replaced since.
  * Returns a function that removes it (for an effect's cleanup).

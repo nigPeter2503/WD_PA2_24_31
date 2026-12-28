@@ -1,41 +1,81 @@
-# GradStudio (PA#3)
+# GradStudio
 
-GradStudio PA#3 is the GradStudio React front end, built on the API contract in `docs/api/` and a Node mock that answers it.
+GradStudio is a booking site for a graduation photo studio. Customers chat with the studio, agree on a time, pay a 30% deposit and later the remaining 70% through the VNPay sandbox, choose their photos and receive them. It is the team project of CSC13008.
+
+**Current milestone: PA#5, harness and AI dossier.** Due 30 December 2026, 22:00 ICT. The product was built in PA#2 to PA#4. PA#5 adds the checks that run without us and the record of how the team worked with AI. [PA5-TASKS.md](PA5-TASKS.md) says who does what.
 
 ## Folders
 
 | Folder | What it holds |
 |---|---|
-| `client/` | The React app (React 18, Vite, React Router with `HashRouter`, plain CSS) |
+| `client/` | The React app: React 18, Vite, React Router with `HashRouter`, plain CSS |
+| `server/` | The API: Node 22, Express 5 and PostgreSQL 17, with its schema in `server/db/` and its tests in `server/test/` |
 | `docs/api/` | The API contract: base path, auth header, error shape, status codes and one file per resource |
-| `mock/` | The mock API, `mock/server.mjs`, Node built-in modules only, with its starting data in `mock/data/` |
+| `checks/` | Evidence files of the checks. Today it holds the HTML validation of PA#3 |
+| `mock/` | The PA#3 mock API, kept as history. It lacks the endpoints that were added later, so use `server/` |
 
 ## How to run
 
-1. Start the mock from the repository root (Node built-ins only, no `npm install`):
+You need Node 22 and PostgreSQL 17. These steps use a new local database in Docker. Choose your own password.
+
+1. Start an empty database:
 
    ```sh
-   node mock/server.mjs
+   docker run --name gradstudio-pg -e POSTGRES_PASSWORD=<password> -p 127.0.0.1:5432:5432 -d postgres:17
    ```
 
-   `MOCK_MODE` sets how it answers: `normal` (default), `slow`, `error` or `empty`. `PORT` sets the port, 3001 by default.
-
-2. In `client/`, install and start the dev server (it forwards `/api` to `http://localhost:3001`):
+2. In `server/`, install the packages and create your settings file:
 
    ```sh
-   npm ci
+   npm ci --ignore-scripts
+   cp .env.example .env
+   ```
+
+   In `.env`, set `DATABASE_URL` to `postgres://postgres:<password>@localhost:5432/postgres` and `JWT_SECRET` to a long random value. Git ignores this file. Never commit it.
+
+3. Still in `server/`, load the sample data and start the API on port 3001:
+
+   ```sh
+   npm run seed
+   npm start
+   ```
+
+   `npm run seed` replaces the data in the database. It refuses a database made before 29 December 2026, because the schema has changed since. Use a new empty database then.
+
+4. In a second terminal, in `client/`, start the site. It forwards `/api` to `http://localhost:3001`:
+
+   ```sh
+   npm ci --ignore-scripts
    npm run dev
    ```
 
-3. Preview the build (`vite preview` forwards `/api` the same way):
+The demo accounts are in [BACKEND.md](BACKEND.md#3-demo-accounts). Payments also need the VNPay sandbox settings in `.env` and the built site on port 4173, as [FRONTEND.md](FRONTEND.md#2-how-to-run) describes. Reminder e-mails need a mail catcher such as Mailpit.
 
-   ```sh
-   npm run build
-   npx vite preview
-   ```
+## Checks
 
-## More
+| Check | Folder | Command | State |
+|---|---|---|---|
+| Client lint | `client/` | `npm run lint` | Works |
+| Client build | `client/` | `npm run build` | Works |
+| API tests | `server/` | `npm test` | Works. It replaces the data in the database of `DATABASE_URL` |
+| Formatter, client and server | | | Not set up yet (task M02) |
+| Server lint | | | Not set up yet (task M04) |
+| CI on every push | | | Not set up yet (tasks M05 to M08) |
 
-- [FRONTEND.md](FRONTEND.md): team, how to run, demo accounts, routes, product owner decisions, libraries, what is not done.
-- [docs/api/README.md](docs/api/README.md): the API contract and the table of every endpoint.
-- [AGENTS.md](AGENTS.md): the rules for everyone working on the project.
+The results of the last full run are in [BACKEND.md](BACKEND.md#8-payments-and-reminders).
+
+## Documents
+
+| File | What it holds |
+|---|---|
+| [PA5-TASKS.md](PA5-TASKS.md) | The PA#5 work plan: baseline, owners, tasks and schedule |
+| [AGENTS.md](AGENTS.md) | The rules for every assistant and team member |
+| [AI-LOG.md](AI-LOG.md) | What the team asked assistants for, and what was kept, changed or rejected |
+| [brief.md](brief.md) | The prompts of PA#4 |
+| [BACKEND.md](BACKEND.md) | The server: data model, rules and their tests, payments, open points |
+| [FRONTEND.md](FRONTEND.md) | The client: team, demo accounts, routes, libraries |
+| [docs/api/README.md](docs/api/README.md) | The API contract and the table of every endpoint |
+| [SELF_ASSESSMENT_REPORT.md](SELF_ASSESSMENT_REPORT.md) | The self-assessment of PA#4, to be replaced for PA#5 |
+| [PROTOTYPE.md](PROTOTYPE.md) | The PA#2 prototype |
+
+PA#5 still has to add `HARNESS.md`, `checks/gates-final.txt` and `checks/ci-runs.png`.

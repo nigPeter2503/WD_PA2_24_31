@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react';
-import { apiRequest } from '../api/client.js';
+import { apiRequest, isOutdated } from '../api/client.js';
 import useAuth from '../auth/useAuth.js';
 import { SCHEDULE_FIELDS, tieResourceErrors, toScheduleBody, validateProposalText, validateSchedule } from '../utils/schedule.js';
 import ScheduleFields from './ScheduleFields.jsx';
@@ -8,8 +8,9 @@ const FIELD_ORDER = [...SCHEDULE_FIELDS, 'text'];
 
 // The proposal form (G5): POST /api/conversations/:id/proposals. The values live in the parent
 // so a suggested time from the clash check can fill them. A clash comes back as a 409 whose
-// message gives every reason; it is shown as it is.
-function ProposalForm({ conversationId, values, onValuesChange, packages, resources, resourcesNote, onProposed, titleRef }) {
+// message gives every reason; it is shown as it is. wantsMakeup: the customer's request names
+// the make-up extra. The server allows a time without an artist, so this is a reminder only.
+function ProposalForm({ conversationId, values, onValuesChange, packages, resources, resourcesNote, onOutdated, onProposed, titleRef, wantsMakeup }) {
   const { token } = useAuth();
   const fieldRefs = useRef({});
   const [hasTriedSubmit, setHasTriedSubmit] = useState(false);
@@ -70,6 +71,10 @@ function ProposalForm({ conversationId, values, onValuesChange, packages, resour
       setHasTriedSubmit(false);
       onProposed(conversation);
     } catch (error) {
+      if (isOutdated(error)) {
+        onOutdated(error);
+        return;
+      }
       if (error.status === 400) {
         setApiFieldErrors(error.fields);
         focusFirstError(error.fields);
@@ -117,6 +122,11 @@ function ProposalForm({ conversationId, values, onValuesChange, packages, resour
           <p className='form-note' id='proposal-text-hint'>Tối đa 1000 ký tự.</p>
           {errors.text && <p className='field-error' id='proposal-text-error'>{errors.text}</p>}
         </div>
+        {wantsMakeup && !values.makeupArtistId && (
+          <p className='form-alert' role='status'>
+            Khách có xin makeup nhưng đề xuất chưa có chuyên viên. Sau khi khách đồng ý thì không thêm được người, nên hãy chọn chuyên viên makeup trước khi gửi.
+          </p>
+        )}
         <button className='button button-primary' disabled={isSending} type='submit'>
           {isSending ? 'Đang gửi…' : 'Gửi đề xuất'}
         </button>

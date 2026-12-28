@@ -2,7 +2,9 @@ import { createHmac, randomBytes } from 'node:crypto';
 import { isText } from './auth.js';
 import { findBookingWithPayments, findPaymentBooking } from './booking-reads.js';
 import { withTransaction } from './db.js';
-import { ApiError, invalidFields } from './errors.js';
+import { ApiError } from './errors.js';
+import { isCalendarDate, isTime, refuseInvalid } from './messages.js';
+import { INVALID_DATE } from './resources.js';
 
 export const START_PAYMENT_PATH = /^\/api\/bookings\/[^/]+\/payments\/?$/i;
 export const PAYMENT_PATH = /^\/api\/payments\/[^/]+\/?$/i;
@@ -11,7 +13,7 @@ const LIFETIME_MS = 15 * 60 * 1000;
 const VIETNAM_OFFSET_MS = 7 * 60 * 60 * 1000;
 const GATEWAY_HOSTS = new Set(['sandbox.vnpaytest.vn', 'sandbox.vnpayment.vn']);
 
-function pathId(req) {
+export function pathId(req) {
   const segment = req.path.split('/')[3];
   try {
     return decodeURIComponent(segment);
@@ -24,7 +26,11 @@ function bookingMissing(id) {
   return new ApiError(404, 'NOT_FOUND', 'Không tìm thấy booking ' + id + '.');
 }
 
-function conflict(code, message) {
+export function paymentMissing(id) {
+  return new ApiError(404, 'NOT_FOUND', 'Không tìm thấy giao dịch ' + id + '.');
+}
+
+export function conflict(code, message) {
   throw new ApiError(409, code, message);
 }
 
@@ -89,6 +95,27 @@ function prepareAttempt(draft, gateway) {
   };
 }
 
+// date and time name the schedule on the customer's screen. They are optional, but
+// only together. null counts as left out.
+function readStart({ kind, date, time }) {
+  const hasSeen = [date, time].some((value) => value !== undefined && value !== null);
+  refuseInvalid({
+    kind: kind === 'deposit' || kind === 'remainder' ? undefined : 'Vui lòng chọn loại thanh toán: deposit hoặc remainder.',
+    date: hasSeen && !isCalendarDate(date) ? INVALID_DATE : undefined,
+    time: hasSeen && !isTime(time) ? 'Giờ không hợp lệ (dạng HH:MM, phút là 00 hoặc 30).' : undefined,
+  });
+  return { kind, seen: hasSeen ? { date, time } : null };
+}
+
+// An attempt pays for the schedule the customer saw.
+function checkSeenSchedule({ date, milestones }, seen) {
+  const { from } = milestones.find(({ kind }) => kind === 'shoot');
+  if (seen && (seen.date !== date || seen.time !== from)) {
+    conflict('INVALID_STATE', 'Lịch chụp đã đổi sang ' + from + ' ngày ' + date.split('-').reverse().join('/')
+      + '. Vui lòng xem lại lịch mới trước khi thanh toán.');
+  }
+}
+
 function checkStartState(booking, kind, open) {
   if (booking.status === 'Đã hủy') {
     conflict('INVALID_STATE', 'Booking ' + booking.id + ' đã hủy.');
@@ -124,7 +151,7 @@ function checkStartState(booking, kind, open) {
   }
 }
 
-const REMAINDER_PREREQUISITE_MESSAGES = {
+export const REMAINDER_PREREQUISITE_MESSAGES = {
   shoot: 'Cần hoàn thành buổi chụp trước khi thanh toán phần còn lại.',
   choice: 'Cần chọn ảnh trước khi thanh toán phần còn lại.',
 };
@@ -186,14 +213,15 @@ async function insertAttempt(client, booking, attempt) {
   );
 }
 
-async function decideStart(client, user, bookingId, kind, config, prepared) {
+async function decideStart(client, user, bookingId, { kind, seen }, config, prepared) {
   // Calendar writers take this settings row before the booking. Starts only
   // read the calendar, so different bookings can share the settings row lock.
   await client.query('SELECT id FROM gradstudio.settings WHERE id = 1 FOR SHARE');
   const { rows: [locked] } = await client.query(
     `SELECT number, schedule_version AS "scheduleVersion",
             EXISTS (SELECT 1 FROM gradstudio.payment_results r JOIN gradstudio.payments p ON p.id = r.payment_id
-                     WHERE p.booking_id = bookings.id AND r.result = 'warning') AS "hasWarning"
+                     WHERE p.booking_id = bookings.id AND r.result = 'warning'
+                       AND r.settlement_id IS NULL) AS "hasWarning"
        FROM gradstudio.bookings WHERE id = $1 AND customer_id = $2 FOR UPDATE`,
     [bookingId, user.id],
   );
@@ -205,6 +233,7 @@ async function decideStart(client, user, bookingId, kind, config, prepared) {
     [bookingId, kind],
   );
   checkStartState(booking, kind, open);
+  checkSeenSchedule(booking, seen);
   if (kind === 'remainder') {
     const missing = await missingRemainderPrerequisite(client, bookingId);
     if (missing) conflict('INVALID_STATE', REMAINDER_PREREQUISITE_MESSAGES[missing]);
@@ -236,15 +265,12 @@ async function decideStart(client, user, bookingId, kind, config, prepared) {
 
 export function createStartPayment({ pool, vnpay }) {
   return async (req, res) => {
-    const { kind } = req.body;
-    if (kind !== 'deposit' && kind !== 'remainder') {
-      throw invalidFields({ kind: 'Vui lòng chọn loại thanh toán: deposit hoặc remainder.' });
-    }
+    const start = readStart(req.body);
 
     let prepared;
     for (let round = 0; round < 3; round += 1) {
       const decision = await withTransaction(pool, (client) => (
-        decideStart(client, req.user, req.paymentBookingId, kind, vnpay, prepared)
+        decideStart(client, req.user, req.paymentBookingId, start, vnpay, prepared)
       ));
       if (decision.reply) {
         const { status, payment, redirectUrl } = decision.reply;
@@ -262,7 +288,7 @@ export function createReadPayment({ pool }) {
   return async (req, res) => {
     const id = pathId(req);
     const stored = isText(id) && await findPaymentBooking(pool, id, req.user);
-    if (!stored) throw new ApiError(404, 'NOT_FOUND', 'Không tìm thấy giao dịch ' + id + '.');
+    if (!stored) throw paymentMissing(id);
     return res.json(stored);
   };
 }

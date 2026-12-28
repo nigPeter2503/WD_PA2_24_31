@@ -33,8 +33,8 @@ async function validatePhotos(files) {
   return '';
 }
 
-function PreviewUploadForm({ endpoint, onSaved }) {
-  const { send, isSending, error, clearError } = useApiAction();
+function PreviewUploadForm({ endpoint, onOutdated, onSaved }) {
+  const { send, isSending, error, clearError } = useApiAction({ onOutdated });
   const validation = useRef(null);
   const [isChecking, setIsChecking] = useState(false);
   const [inputKey, setInputKey] = useState(0);

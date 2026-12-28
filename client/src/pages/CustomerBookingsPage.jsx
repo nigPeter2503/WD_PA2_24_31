@@ -7,6 +7,21 @@ import usePageTitle from '../hooks/usePageTitle.js';
 import { formatDate, formatMoment, statusClass } from '../utils/format.js';
 import '../styles/customer-bookings.css';
 
+// A reminder keeps the text that was sent, also when its booking is moved or cancelled later.
+function describeChange(reminder, booking) {
+  if (booking?.status === 'Đã hủy') {
+    return `Booking ${booking.id} đã hủy, bạn không cần đến theo lời nhắc này.`;
+  }
+  if (!booking || booking.milestones.length === 0) {
+    return null;
+  }
+  const isCurrent = reminder.text.includes(`ngày ${formatDate(booking.date)}`)
+    && booking.milestones.every(({ from, to }) => reminder.text.includes(`${from}–${to}`));
+  return isCurrent
+    ? null
+    : `Lịch đã đổi sau lời nhắc này. Giờ hiện tại: ${booking.milestones[0].from} ngày ${formatDate(booking.date)}.`;
+}
+
 function CustomerBookingsPage() {
   usePageTitle('Lịch chụp của tôi');
   const bookings = useApiData('/api/bookings');
@@ -74,10 +89,14 @@ function CustomerBookingsPage() {
   } else {
     reminderList = (
       <ul className='customer-booking-list'>
-        {reminders.data.map((reminder) => (
+        {reminders.data.map((reminder) => ({
+          ...reminder,
+          change: describeChange(reminder, bookings.data?.find(({ id }) => id === reminder.bookingId)),
+        })).map((reminder) => (
           <li className='card customer-booking-stack' key={reminder.id}>
             <h3>Booking {reminder.bookingId}</h3>
             <p>{reminder.text}</p>
+            {reminder.change && <p><strong>{reminder.change}</strong></p>}
             <dl className='customer-booking-facts'>
               <div><dt>Thời điểm gửi</dt><dd><time dateTime={reminder.sendAt}>{formatMoment(reminder.sendAt)}</time></dd></div>
               <div>

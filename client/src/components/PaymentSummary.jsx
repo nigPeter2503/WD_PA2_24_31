@@ -2,6 +2,9 @@ import { formatMoney, formatMoment, statusClass } from '../utils/format.js';
 import { paymentKindLabels } from '../utils/payment.js';
 
 function PaymentSummary({ payment, booking }) {
+  // The message of an applied deposit says that the slot is held. After a cancellation it is not.
+  const isReleased = booking.status === 'Đã hủy' && payment.outcome === 'applied';
+
   return (
     <>
       <p className='customer-booking-status'>
@@ -19,7 +22,8 @@ function PaymentSummary({ payment, booking }) {
       {payment.expiresAt && payment.outcome === 'waiting' && (
         <p>Hạn tiếp tục giao dịch: <time dateTime={payment.expiresAt}>{formatMoment(payment.expiresAt)}</time></p>
       )}
-      {payment.message && <p>{payment.message}</p>}
+      {isReleased ? <p>Studio đã nhận khoản tiền này. Booking đã hủy nên lịch không còn được giữ.</p>
+        : payment.message && <p>{payment.message}</p>}
     </>
   );
 }

@@ -4,7 +4,7 @@ Step G8: a staff member sees their assigned work (when, where, what) and updates
 
 ## The job object
 
-A job is one milestone of work for one staff member. A booking's jobs are created when its deposit succeeds (`06-payments.md`), move when the Admin changes its time, and are removed when it is cancelled (`05-bookings.md`). The clash check and the resource calendar read the same jobs (`04-schedule.md`).
+A job is one milestone of work for one staff member. A booking's jobs are created when its deposit succeeds (`06-payments.md`), move and go back to `Chưa bắt đầu` when the Admin changes its time, and are removed when it is cancelled (`05-bookings.md`). The clash check and the resource calendar read the same jobs (`04-schedule.md`).
 
 | Field | Type | Meaning |
 |---|---|---|
@@ -254,3 +254,4 @@ Content-Type: application/json
 
 - 2026-12-02: first version, written before any front-end code calls these endpoints.
 - 2026-12-22: the examples use `GS-1022-shoot` from the seed instead of a job that only a paid GS-1024 has, so the file can be checked alone; added Hà's own list and a corrected status; said how the shoot job decides whether the remainder can be paid. Setup: none; the file runs on a fresh seed and leaves `GS-1022-shoot` as it found it.
+- 2026-12-29: said that a moved job goes back to `Chưa bắt đầu`, because the work at the new time is not done yet (`05-bookings.md`). No endpoint, field or example changed. Setup: none, as before.

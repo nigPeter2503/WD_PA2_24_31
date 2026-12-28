@@ -131,11 +131,12 @@ async function cancelBooking(client, { id }) {
   await stopReminder(client, id);
 }
 
-// A job keeps its id, its person and its status: finished work stays finished.
+// A job keeps its id and its person. Its work starts again, because what was done
+// at the old time does not count for the new one.
 async function moveJobs(client, { id, date, milestones }) {
   for (const { kind, from, to } of milestones) {
     const { rowCount } = await client.query(
-      `UPDATE gradstudio.jobs SET work_date = $3, starts_at = $4, ends_at = $5
+      `UPDATE gradstudio.jobs SET work_date = $3, starts_at = $4, ends_at = $5, status = 'Chưa bắt đầu'
         WHERE booking_id = $1 AND kind = $2`,
       [id, kind, date, from, to],
     );

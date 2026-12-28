@@ -9,7 +9,7 @@ const APPLIED_MESSAGES = {
 const SECOND_RECEIPT = 'Đã nhận thêm một khoản tiền cho phần đã thanh toán. Studio sẽ đối soát và liên hệ với bạn.';
 const NEEDS_CHECK = 'Đã nhận tiền nhưng cần kiểm tra lại các giao dịch của booking. Studio sẽ đối soát và liên hệ với bạn.';
 
-// By the review_reason of a receipt.
+// By the review_reason of a receipt that no Admin has settled.
 const REVIEW_MESSAGES = {
   booking_cancelled: 'Đã nhận tiền nhưng booking đã hủy. Studio sẽ đối soát và liên hệ với bạn.',
   already_paid: SECOND_RECEIPT,
@@ -21,13 +21,15 @@ const REVIEW_MESSAGES = {
 
 // An open attempt without an expiry never had a gateway page to go back to, so
 // it is not offered as one that can be continued.
-function readOutcome({ status, isApplied, expiresAt }, now) {
+function readOutcome({ status, isApplied, reviewReasons, expiresAt }, now) {
   if (status === 'Thất bại') {
     return 'failed';
   }
   if (status === 'Thành công') {
-    // Money received is not the same as money applied to the booking.
-    return isApplied ? 'applied' : 'review';
+    // Money received is not the same as money applied to the booking. Without a
+    // receipt that still waits, it was given back.
+    if (isApplied) return 'applied';
+    return reviewReasons.length > 0 ? 'review' : 'refunded';
   }
   return expiresAt !== null && now <= Date.parse(expiresAt) ? 'waiting' : 'unknown';
 }
@@ -77,6 +79,8 @@ function describe(payment, isRetryable, booking, payments) {
       return isRetryable
         ? 'Thanh toán chưa thành công, bạn có thể thử lại.'
         : 'Thanh toán chưa thành công. Hiện không thể bắt đầu thanh toán mới cho khoản này.';
+    case 'refunded':
+      return 'Studio đã hoàn lại khoản tiền này.' + (isRetryable ? ' Bạn có thể thanh toán lại.' : '');
     default:
       // The newest receipt says why its money waits.
       return REVIEW_MESSAGES[payment.reviewReasons.at(-1)] ?? NEEDS_CHECK;

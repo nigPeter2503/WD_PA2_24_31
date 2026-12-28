@@ -27,8 +27,8 @@ function validateFinalLink({ finalLink }) {
   return {};
 }
 
-function AdminBookingActions({ booking, endpoint, onSaved }) {
-  const { send, isSending, error, clearError } = useApiAction();
+function AdminBookingActions({ booking, endpoint, onOutdated, onSaved }) {
+  const { send, isSending, error, clearError } = useApiAction({ onOutdated });
   const [action, setAction] = useState('');
   const [notice, setNotice] = useState('');
   const [isConfirming, setIsConfirming] = useState(false);

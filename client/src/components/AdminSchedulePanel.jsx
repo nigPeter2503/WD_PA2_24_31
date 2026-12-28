@@ -1,7 +1,7 @@
 import { useRef, useState } from 'react';
 import useApiData from '../hooks/useApiData.js';
 import { describeMilestone, formatDate } from '../utils/format.js';
-import { EMPTY_SCHEDULE, findLatest, listPackages } from '../utils/schedule.js';
+import { EMPTY_SCHEDULE, findLatest, listPackages, MAKEUP_EXTRA } from '../utils/schedule.js';
 import EmptyState from './EmptyState.jsx';
 import ProposalForm from './ProposalForm.jsx';
 import ResourceCalendar from './ResourceCalendar.jsx';
@@ -10,7 +10,8 @@ import ScheduleCheckForm from './ScheduleCheckForm.jsx';
 // G5 on the Admin's conversation screen: the resource calendar for the requested day
 // (GET /api/resources?date=…), the clash check and the proposal form.
 // catalog: the GET /api/catalog answer (packages). onConversationChange: the proposal's answer.
-function AdminSchedulePanel({ conversation, catalog, onConversationChange }) {
+// onOutdated: the conversation has changed elsewhere and is read again.
+function AdminSchedulePanel({ conversation, catalog, onConversationChange, onOutdated }) {
   const { request, proposal: latestProposal } = findLatest(conversation.messages);
   const packages = listPackages(catalog);
   const requestedPackage = request ? packages.find((item) => item.shootType === request.shootType) : null;
@@ -65,7 +66,10 @@ function AdminSchedulePanel({ conversation, catalog, onConversationChange }) {
     proposalContent = (
       <section aria-labelledby='proposal-title' className='admin-card'>
         <h3 id='proposal-title'>Đề xuất giờ cho khách</h3>
-        <p>Khách đã chốt lịch nên không gửi đề xuất mới. Giờ đã chốt được đổi trên booking.</p>
+        <p>
+          Khách đã chốt lịch nên không gửi đề xuất mới. Giờ đã chốt được đổi trên booking.
+          Nếu booking đã hủy hoặc hoàn thành, khách mở cuộc trò chuyện mới khi gửi yêu cầu đặt lịch tiếp theo.
+        </p>
       </section>
     );
   } else if (isWaiting) {
@@ -91,6 +95,7 @@ function AdminSchedulePanel({ conversation, catalog, onConversationChange }) {
     proposalContent = (
       <ProposalForm
         conversationId={conversation.id}
+        onOutdated={onOutdated}
         onProposed={handleProposed}
         onValuesChange={setProposalValues}
         packages={packages}
@@ -98,6 +103,7 @@ function AdminSchedulePanel({ conversation, catalog, onConversationChange }) {
         resourcesNote={resourcesNote}
         titleRef={proposalTitleRef}
         values={proposalValues}
+        wantsMakeup={Boolean(request?.extras.some(({ id }) => id === MAKEUP_EXTRA))}
       />
     );
   }
