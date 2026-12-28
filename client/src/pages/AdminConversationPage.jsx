@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import AdminSchedulePanel from '../components/AdminSchedulePanel.jsx';
 import BookingCreatePanel from '../components/BookingCreatePanel.jsx';
@@ -6,6 +7,7 @@ import ChatMessageForm from '../components/ChatMessageForm.jsx';
 import EmptyState from '../components/EmptyState.jsx';
 import ErrorState from '../components/ErrorState.jsx';
 import LoadingState from '../components/LoadingState.jsx';
+import OutdatedNotice from '../components/OutdatedNotice.jsx';
 import useApiData from '../hooks/useApiData.js';
 import usePageTitle from '../hooks/usePageTitle.js';
 import { statusClass } from '../utils/format.js';
@@ -17,8 +19,9 @@ import '../styles/admin.css';
 // Requests: GET /api/conversations/:id, GET /api/catalog; the panels load the rest.
 function AdminConversationPage() {
   const { id } = useParams();
-  const conversation = useApiData(`/api/conversations/${encodeURIComponent(id)}`);
+  const conversation = useApiData(`/api/conversations/${encodeURIComponent(id)}`, { keepData: true });
   const catalog = useApiData('/api/catalog');
+  const [refusal, setRefusal] = useState(null);
   const customerName = conversation.data?.customerName;
   usePageTitle(customerName ? `Trò chuyện với ${customerName}` : 'Cuộc trò chuyện');
 
@@ -32,12 +35,23 @@ function AdminConversationPage() {
     }
   };
 
+  const handleOutdated = (error) => {
+    setRefusal(error);
+    conversation.retry();
+  };
+
+  const handleConversationChange = (next) => {
+    setRefusal(null);
+    conversation.setData(next);
+  };
+
   const handleBookingCreated = (booking) => {
+    setRefusal(null);
     conversation.setData({ ...conversation.data, bookingId: booking.id });
   };
 
   let content;
-  if (conversation.isLoading || catalog.isLoading) {
+  if ((conversation.isLoading && !conversation.data) || catalog.isLoading) {
     content = <LoadingState message='Đang tải cuộc trò chuyện…' />;
   } else if (conversation.error || catalog.error) {
     content = <ErrorState error={conversation.error ?? catalog.error} onRetry={handleRetry} />;
@@ -68,15 +82,27 @@ function AdminConversationPage() {
           <ChatMessageForm
             conversationId={data.id}
             label={`Trả lời ${data.customerName}`}
-            onSent={conversation.setData}
+            onSent={handleConversationChange}
             submitLabel='Gửi trả lời'
             title='Trả lời khách'
           />
         </section>
 
-        <AdminSchedulePanel key={data.id} catalog={catalog.data} conversation={data} onConversationChange={conversation.setData} />
+        <AdminSchedulePanel
+          key={data.id}
+          catalog={catalog.data}
+          conversation={data}
+          onConversationChange={handleConversationChange}
+          onOutdated={handleOutdated}
+        />
 
-        <BookingCreatePanel key={data.id} catalog={catalog.data} conversation={data} onCreated={handleBookingCreated} />
+        <BookingCreatePanel
+          key={data.id}
+          catalog={catalog.data}
+          conversation={data}
+          onCreated={handleBookingCreated}
+          onOutdated={handleOutdated}
+        />
       </div>
     );
   }
@@ -88,6 +114,7 @@ function AdminConversationPage() {
         <h1>{customerName ? `Trò chuyện với ${customerName}` : 'Cuộc trò chuyện'}</h1>
         <p><Link className='nav-link' to='/admin/conversations'>Về danh sách cuộc trò chuyện</Link></p>
       </header>
+      <OutdatedNotice refusal={refusal} />
       {content}
     </div>
   );

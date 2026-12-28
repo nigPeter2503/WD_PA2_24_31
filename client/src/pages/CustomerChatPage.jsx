@@ -6,6 +6,7 @@ import ChatMessageForm from '../components/ChatMessageForm.jsx';
 import EmptyState from '../components/EmptyState.jsx';
 import ErrorState from '../components/ErrorState.jsx';
 import LoadingState from '../components/LoadingState.jsx';
+import OutdatedNotice from '../components/OutdatedNotice.jsx';
 import useApiData from '../hooks/useApiData.js';
 import usePageTitle from '../hooks/usePageTitle.js';
 import { statusClass } from '../utils/format.js';
@@ -29,15 +30,39 @@ function CustomerChatPage() {
   ));
   const openConversation = isListReady ? conversations.data.find((item) => !endedBy(item)) : undefined;
   const conversationId = isListReady ? id ?? openConversation?.id ?? conversations.data[0]?.id ?? null : null;
-  const conversation = useApiData(conversationId ? `/api/conversations/${encodeURIComponent(conversationId)}` : null);
+  const conversation = useApiData(
+    conversationId ? `/api/conversations/${encodeURIComponent(conversationId)}` : null,
+    { keepData: true },
+  );
   const catalog = useApiData('/api/catalog');
   const [answerMessage, setAnswerMessage] = useState('');
+  const [refusal, setRefusal] = useState(null);
+
+  // The notices belong to the conversation that was on the screen.
+  const handleLeave = () => {
+    setRefusal(null);
+    setAnswerMessage('');
+  };
+
+  const handleOutdated = (error) => {
+    setRefusal(error);
+    setAnswerMessage('');
+    conversation.retry();
+  };
 
   const handleAnswered = (nextConversation, answer) => {
+    setRefusal(null);
     conversation.setData(nextConversation);
     setAnswerMessage(answer === 'agree'
       ? 'Bạn đã đồng ý giờ đề xuất. Studio sẽ tạo booking; lịch chỉ được giữ sau khi bạn đặt cọc 30% thành công.'
       : 'Bạn đã từ chối giờ đề xuất. Studio sẽ đề xuất giờ khác trong cuộc trò chuyện.');
+  };
+
+  // The request was refused because another tab has opened a conversation.
+  const handleShowOpen = () => {
+    conversations.retry();
+    bookings.retry();
+    navigate('/customer/chat');
   };
 
   const handleOpened = (opened) => {
@@ -82,11 +107,11 @@ function CustomerChatPage() {
         <EmptyState message='Bạn chưa có cuộc trò chuyện nào với studio. Gửi yêu cầu đặt lịch để bắt đầu.' />
         <section aria-labelledby='request-title' className='request-panel'>
           <h2 id='request-title'>Gửi yêu cầu đặt lịch</h2>
-          {renderRequestForm({ onSent: handleOpened })}
+          {renderRequestForm({ onSent: handleOpened, onShowOpen: handleShowOpen })}
         </section>
       </div>
     );
-  } else if (conversation.isLoading) {
+  } else if (conversation.isLoading && !conversation.data) {
     content = <LoadingState message='Đang tải tin nhắn…' />;
   } else if (conversation.error) {
     content = <ErrorState error={conversation.error} onRetry={handleRetry} />;
@@ -99,7 +124,7 @@ function CustomerChatPage() {
       requestContent = (
         <>
           <p>Cuộc trò chuyện này đã kết thúc cùng booking {endedBooking.id} ({endedBooking.status}).</p>
-          <div><Link className='button button-primary' to='/customer/chat'>Về cuộc trò chuyện hiện tại</Link></div>
+          <div><Link className='button button-primary' onClick={handleLeave} to='/customer/chat'>Về cuộc trò chuyện hiện tại</Link></div>
         </>
       );
     } else {
@@ -111,7 +136,7 @@ function CustomerChatPage() {
             Lịch chỉ được giữ sau khi bạn đặt cọc 30% thành công.
           </p>
           {renderRequestForm(endedBooking
-            ? { onSent: handleOpened }
+            ? { onSent: handleOpened, onShowOpen: handleShowOpen }
             : { conversationId: data.id, onSent: conversation.setData })}
         </>
       );
@@ -142,7 +167,13 @@ function CustomerChatPage() {
           ) : (
             <ol aria-label='Tin nhắn, cũ nhất trước' className='chat-message-list'>
               {data.messages.map((message) => (
-                <ChatMessage key={message.id} message={message} onAnswered={handleAnswered} viewerRole='customer' />
+                <ChatMessage
+                  key={message.id}
+                  message={message}
+                  onAnswered={handleAnswered}
+                  onOutdated={handleOutdated}
+                  viewerRole='customer'
+                />
               ))}
             </ol>
           )}
@@ -159,7 +190,7 @@ function CustomerChatPage() {
               <ul className='chat-conversation-list'>
                 {otherConversations.map((item) => (
                   <li key={item.id}>
-                    <Link className='nav-link' to={`/customer/chat/${encodeURIComponent(item.id)}`}>
+                    <Link className='nav-link' onClick={handleLeave} to={`/customer/chat/${encodeURIComponent(item.id)}`}>
                       {item.topic}{item.bookingId ? ` · booking ${item.bookingId}` : ''} · {item.status}
                     </Link>
                   </li>
@@ -180,6 +211,7 @@ function CustomerChatPage() {
         <p className='page-lead'>Nhắn tin cho GradStudio hoặc gửi yêu cầu đặt lịch. Mỗi booking có một cuộc trò chuyện riêng.</p>
         <p><Link className='nav-link' to='/customer'>Về Tài khoản khách hàng</Link></p>
       </header>
+      <OutdatedNotice refusal={refusal} />
       {content}
     </div>
   );

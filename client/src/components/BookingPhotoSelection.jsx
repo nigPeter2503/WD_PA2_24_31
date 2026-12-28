@@ -21,8 +21,10 @@ function validateSelection(photoIds, { photos, limit }) {
 }
 
 // paymentCheck, optional: why no payment can be offered yet, while the booking is not up to date.
-function BookingPhotoSelection({ booking, gallery, onSaved, onRefresh, onPreviewFailure, paymentCheck, previewReloadKey }) {
-  const { send, isSending, error, clearError } = useApiAction();
+function BookingPhotoSelection({
+  booking, gallery, onSaved, onOutdated, onRefresh, onPreviewFailure, paymentCheck, previewReloadKey,
+}) {
+  const { send, isSending, error, clearError } = useApiAction({ onOutdated });
   const [draft, setDraft] = useState(null);
   const [clientError, setClientError] = useState('');
   const [savedMessage, setSavedMessage] = useState('');
@@ -136,7 +138,7 @@ function BookingPhotoSelection({ booking, gallery, onSaved, onRefresh, onPreview
         paymentCheck ? <p role='status'>{paymentCheck}</p>
           : remainder.message ? <p>{remainder.message}</p>
             : selectedCount > 0 && !hasChanges ? (
-              <StartPaymentForm booking={booking} kind='remainder' onRefresh={onRefresh} />
+              <StartPaymentForm booking={booking} kind='remainder' onOutdated={onOutdated} />
             ) : <p>Chọn và lưu ảnh trước khi thanh toán phần còn lại 70%.</p>
       )}
     </>

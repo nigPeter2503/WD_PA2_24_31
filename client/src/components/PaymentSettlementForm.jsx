@@ -24,8 +24,8 @@ function listActions({ outcome }) {
 }
 
 // The Admin's POST /api/payments/:id/settle for one payment that needs review.
-function PaymentSettlementForm({ payment, onSettled }) {
-  const { send, isSending, error, clearError } = useApiAction();
+function PaymentSettlementForm({ payment, onOutdated, onSettled }) {
+  const { send, isSending, error, clearError } = useApiAction({ onOutdated });
   const [action, setAction] = useState(null);
   const alertRef = useRef(null);
   const fieldError = error?.status === 400 ? error.fields.action : null;

@@ -1,6 +1,6 @@
 import { useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { apiRequest } from '../api/client.js';
+import { apiRequest, isOutdated } from '../api/client.js';
 import useAuth from '../auth/useAuth.js';
 import useApiData from '../hooks/useApiData.js';
 import { countCharacters, describeMilestone, formatDate, formatMoney } from '../utils/format.js';
@@ -41,7 +41,7 @@ function validate(values, extraIds, isPerPerson) {
 // reason next to it, until the conversation has an agreed proposal; then POST /api/bookings
 // creates the booking (Chờ cọc 30%) and the panel shows it, linked to the conversation.
 // A conversation that already has a booking shows it from GET /api/bookings/:id.
-function BookingCreatePanel({ conversation, catalog, onCreated }) {
+function BookingCreatePanel({ conversation, catalog, onCreated, onOutdated }) {
   const { token } = useAuth();
   const fieldRefs = useRef({});
   const [createdBooking, setCreatedBooking] = useState(null);
@@ -125,6 +125,10 @@ function BookingCreatePanel({ conversation, catalog, onCreated }) {
       setCreatedBooking(booking);
       onCreated(booking);
     } catch (error) {
+      if (isOutdated(error)) {
+        onOutdated(error);
+        return;
+      }
       if (error.status === 400) {
         const { conversationId: conversationError, ...fields } = error.fields;
         setApiFieldErrors(fields);

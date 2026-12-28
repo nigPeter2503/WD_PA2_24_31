@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react';
-import { apiRequest } from '../api/client.js';
+import { apiRequest, isOutdated } from '../api/client.js';
 import useAuth from '../auth/useAuth.js';
 import { countCharacters } from '../utils/format.js';
 
@@ -8,7 +8,8 @@ const TEXT_MAX = 1000;
 
 // G6: the customer agrees to or declines a waiting proposal, with an optional message.
 // The conversation the API answers with (the new answer message last) replaces the one on screen.
-function ProposalAnswerForm({ proposalId, onAnswered }) {
+// onOutdated: the proposal was answered elsewhere, so the page reads the conversation again.
+function ProposalAnswerForm({ proposalId, onAnswered, onOutdated }) {
   const { token } = useAuth();
   const textRef = useRef(null);
   const [text, setText] = useState('');
@@ -44,6 +45,10 @@ function ProposalAnswerForm({ proposalId, onAnswered }) {
       });
       onAnswered(conversation, answer);
     } catch (error) {
+      if (isOutdated(error)) {
+        onOutdated(error);
+        return;
+      }
       if (error.status === 400 && error.fields.text) {
         setTextError(error.fields.text);
         textRef.current.focus();

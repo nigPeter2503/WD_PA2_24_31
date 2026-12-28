@@ -1,8 +1,10 @@
 import { useEffect, useRef, useState } from 'react';
-import { apiRequest } from '../api/client.js';
+import { apiRequest, isOutdated } from '../api/client.js';
 import useAuth from '../auth/useAuth.js';
 
-function useApiAction() {
+// onOutdated(error), optional: takes over a refusal that means the screen shows old data, so that
+// the page can show the reason and read its data again.
+function useApiAction({ onOutdated } = {}) {
   const { token } = useAuth();
   const pending = useRef(null);
   const [isSending, setIsSending] = useState(false);
@@ -25,7 +27,10 @@ function useApiAction() {
         onSuccess(data);
       }
     } catch (requestError) {
-      if (!controller.signal.aborted) {
+      if (controller.signal.aborted) return;
+      if (onOutdated && isOutdated(requestError)) {
+        onOutdated(requestError);
+      } else {
         setError(requestError);
         onError?.(requestError);
       }

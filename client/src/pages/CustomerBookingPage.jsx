@@ -7,6 +7,7 @@ import EmptyState from '../components/EmptyState.jsx';
 import { getPaymentOffer } from '../utils/payment.js';
 import FinalPhotosPanel from '../components/FinalPhotosPanel.jsx';
 import LoadingState from '../components/LoadingState.jsx';
+import OutdatedNotice from '../components/OutdatedNotice.jsx';
 import StartPaymentForm from '../components/StartPaymentForm.jsx';
 import useApiData from '../hooks/useApiData.js';
 import usePageTitle from '../hooks/usePageTitle.js';
@@ -21,6 +22,7 @@ function CustomerBookingPage() {
   const booking = bookingRead.data;
   const [previewError, setPreviewError] = useState(null);
   const [previewReloadKey, setPreviewReloadKey] = useState(0);
+  const [refusal, setRefusal] = useState(null);
   const error = bookingRead.error?.message || gallery.error?.message || previewError;
   const isLoading = bookingRead.isLoading || gallery.isLoading;
   usePageTitle(`Booking ${id}`);
@@ -33,8 +35,16 @@ function CustomerBookingPage() {
     paymentCheck = 'Chưa kiểm tra được trạng thái thanh toán. Vui lòng bấm Thử lại.';
   }
 
+  // Photos that are ticked but not saved stay, because both reads keep their data.
+  const handleOutdated = (error) => {
+    setRefusal(error);
+    bookingRead.retry();
+    gallery.retry();
+  };
+
   const handleRetry = () => {
     if (isLoading) return;
+    setRefusal(null);
     setPreviewError(null);
     setPreviewReloadKey((key) => key + 1);
     bookingRead.retry();
@@ -42,11 +52,13 @@ function CustomerBookingPage() {
   };
 
   const handleSelectionSaved = (saved) => {
+    setRefusal(null);
     gallery.setData(saved);
     bookingRead.retry();
   };
 
   const handleReceived = (saved) => {
+    setRefusal(null);
     bookingRead.setData((previous) => ({ ...saved, payments: previous.payments }));
     bookingRead.retry();
   };
@@ -68,6 +80,7 @@ function CustomerBookingPage() {
           booking={booking}
           gallery={gallery.data}
           key={id}
+          onOutdated={handleOutdated}
           onPreviewFailure={setPreviewError}
           onRefresh={handleRetry}
           onSaved={handleSelectionSaved}
@@ -122,7 +135,7 @@ function CustomerBookingPage() {
                         booking={booking}
                         describedBy='customer-booking-deposit-note'
                         kind='deposit'
-                        onRefresh={handleRetry}
+                        onOutdated={handleOutdated}
                       />
                     </>
                   )
@@ -135,7 +148,7 @@ function CustomerBookingPage() {
           {galleryContent}
         </section>
         {Array.isArray(booking.payments) && <BookingPayments booking={booking} canOpenPayment />}
-        <FinalPhotosPanel booking={booking} onReceived={handleReceived} onRefresh={handleRetry} />
+        <FinalPhotosPanel booking={booking} onOutdated={handleOutdated} onReceived={handleReceived} onRefresh={handleRetry} />
       </>
     );
   }
@@ -152,6 +165,7 @@ function CustomerBookingPage() {
           <button className='button button-secondary' disabled={isLoading} onClick={handleRetry} type='button'>Thử lại</button>
         </div>
       )}
+      <OutdatedNotice refusal={refusal} />
       {content}
     </div>
   );

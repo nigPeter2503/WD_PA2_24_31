@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react';
-import { apiRequest } from '../api/client.js';
+import { apiRequest, isOutdated } from '../api/client.js';
 import useAuth from '../auth/useAuth.js';
 import { SCHEDULE_FIELDS, tieResourceErrors, toScheduleBody, validateProposalText, validateSchedule } from '../utils/schedule.js';
 import ScheduleFields from './ScheduleFields.jsx';
@@ -9,7 +9,7 @@ const FIELD_ORDER = [...SCHEDULE_FIELDS, 'text'];
 // The proposal form (G5): POST /api/conversations/:id/proposals. The values live in the parent
 // so a suggested time from the clash check can fill them. A clash comes back as a 409 whose
 // message gives every reason; it is shown as it is.
-function ProposalForm({ conversationId, values, onValuesChange, packages, resources, resourcesNote, onProposed, titleRef }) {
+function ProposalForm({ conversationId, values, onValuesChange, packages, resources, resourcesNote, onOutdated, onProposed, titleRef }) {
   const { token } = useAuth();
   const fieldRefs = useRef({});
   const [hasTriedSubmit, setHasTriedSubmit] = useState(false);
@@ -70,6 +70,10 @@ function ProposalForm({ conversationId, values, onValuesChange, packages, resour
       setHasTriedSubmit(false);
       onProposed(conversation);
     } catch (error) {
+      if (isOutdated(error)) {
+        onOutdated(error);
+        return;
+      }
       if (error.status === 400) {
         setApiFieldErrors(error.fields);
         focusFirstError(error.fields);

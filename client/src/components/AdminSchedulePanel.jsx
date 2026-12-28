@@ -10,7 +10,8 @@ import ScheduleCheckForm from './ScheduleCheckForm.jsx';
 // G5 on the Admin's conversation screen: the resource calendar for the requested day
 // (GET /api/resources?date=…), the clash check and the proposal form.
 // catalog: the GET /api/catalog answer (packages). onConversationChange: the proposal's answer.
-function AdminSchedulePanel({ conversation, catalog, onConversationChange }) {
+// onOutdated: the conversation has changed elsewhere and is read again.
+function AdminSchedulePanel({ conversation, catalog, onConversationChange, onOutdated }) {
   const { request, proposal: latestProposal } = findLatest(conversation.messages);
   const packages = listPackages(catalog);
   const requestedPackage = request ? packages.find((item) => item.shootType === request.shootType) : null;
@@ -94,6 +95,7 @@ function AdminSchedulePanel({ conversation, catalog, onConversationChange }) {
     proposalContent = (
       <ProposalForm
         conversationId={conversation.id}
+        onOutdated={onOutdated}
         onProposed={handleProposed}
         onValuesChange={setProposalValues}
         packages={packages}

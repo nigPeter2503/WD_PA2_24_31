@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import LoadingState from '../components/LoadingState.jsx';
+import OutdatedNotice from '../components/OutdatedNotice.jsx';
 import PreviewUploadForm from '../components/PreviewUploadForm.jsx';
 import ReadOnlyGallery from '../components/ReadOnlyGallery.jsx';
 import useApiData from '../hooks/useApiData.js';
@@ -15,10 +16,22 @@ function StaffBookingPhotosPage() {
   const endpoint = '/api/bookings/' + encodeURIComponent(id) + '/photos';
   const gallery = useApiData(endpoint);
   const [previewError, setPreviewError] = useState(null);
+  const [refusal, setRefusal] = useState(null);
   const error = gallery.error?.message || previewError;
+
+  const handleOutdated = (error) => {
+    setRefusal(error);
+    gallery.retry();
+  };
+
+  const handleSaved = (saved) => {
+    setRefusal(null);
+    gallery.setData(saved);
+  };
 
   const handleRetry = () => {
     if (gallery.isLoading) return;
+    setRefusal(null);
     setPreviewError(null);
     gallery.retry();
   };
@@ -35,6 +48,7 @@ function StaffBookingPhotosPage() {
           <button className='button button-secondary' onClick={handleRetry} type='button'>Thử lại</button>
         </div>
       )}
+      <OutdatedNotice refusal={refusal} />
       {gallery.isLoading && <LoadingState message='Đang tải ảnh xem trước…' />}
       {gallery.data && (
         <div className='management-columns'>
@@ -42,7 +56,7 @@ function StaffBookingPhotosPage() {
             <h2 id='staff-gallery-title'>Ảnh đã tải lên</h2>
             <ReadOnlyGallery onPreviewFailure={setPreviewError} photos={gallery.data.photos} />
           </section>
-          <PreviewUploadForm endpoint={endpoint} key={id} onSaved={gallery.setData} />
+          <PreviewUploadForm endpoint={endpoint} key={id} onOutdated={handleOutdated} onSaved={handleSaved} />
         </div>
       )}
     </div>

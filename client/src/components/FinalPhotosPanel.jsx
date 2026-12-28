@@ -1,7 +1,7 @@
 import useApiAction from '../hooks/useApiAction.js';
 
-function FinalPhotosPanel({ booking, onReceived, onRefresh }) {
-  const { send, isSending, error } = useApiAction();
+function FinalPhotosPanel({ booking, onOutdated, onReceived, onRefresh }) {
+  const { send, isSending, error } = useApiAction({ onOutdated });
   const { id, finalLink, status, paymentStatus } = booking;
   const isFullyPaid = paymentStatus === 'Đã thanh toán đủ';
   const canReceive = status === 'Đã đặt lịch' && isFullyPaid && Boolean(finalLink);
