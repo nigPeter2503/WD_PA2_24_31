@@ -8,7 +8,7 @@ The examples run in order on a fresh seed and need no payment. They use three bo
 
 ## How a payment runs
 
-1. The customer presses the pay button. The front end calls `POST /api/bookings/:id/payments` with the `kind`. The server works out the amount, saves an attempt and answers with the payment and a `redirectUrl` on the gateway.
+1. The customer presses the pay button. The front end calls `POST /api/bookings/:id/payments` with the `kind` and the date and time that the screen shows. The server checks that the booking still has that schedule, works out the amount, saves an attempt and answers with the payment and a `redirectUrl` on the gateway.
 2. The browser leaves the app for `redirectUrl` as a full page. The customer pays, or cancels, on the gateway's page.
 3. The gateway sends the browser back to the app with a signed result in the address.
 4. The front end sends that signed text, unchanged, to `POST /api/payments/confirm`. The server verifies it and decides. The browser never says whether a payment succeeded.
@@ -238,7 +238,7 @@ A verified success is always kept, because the customer has paid. It is not appl
 
 ### When the schedule changes
 
-An attempt pays for the schedule the customer saw. After a move, the attempt belongs to an earlier version for good.
+An attempt pays for the schedule the customer saw. The front end therefore sends the date and time on its screen when it starts a payment. When the booking has another schedule by then, the server refuses with 409 and makes no attempt, so nobody pays for a time they have not seen. After a move, an attempt that was already made belongs to an earlier version for good.
 
 | What happened after the payment started | Starting again | A verified success |
 |---|---|---|
@@ -275,6 +275,10 @@ Body:
 | Field | Type | Required | Limits |
 |---|---|---|---|
 | `kind` | string | yes | `deposit` or `remainder`. |
+| `date` | string | no, but needed with `time` | `YYYY-MM-DD`, a real calendar date. The booking's `date` as the customer's screen shows it. |
+| `time` | string | no, but needed with `date` | `HH:MM`, minutes `00` or `30`. The start (`from`) of the booking's `shoot` milestone as the customer's screen shows it. |
+
+`date` and `time` only say which schedule the customer has seen. They never change the booking. Without both of them the payment starts for the current schedule, as before; the screens of the app always send them.
 
 An `amount`, a `price`, a currency or any other field is ignored and never stored.
 
@@ -295,6 +299,7 @@ Errors:
 | Status | `code` | When | `message` and `fields` |
 |---|---|---|---|
 | 400 | `VALIDATION_ERROR` | `kind` is missing or another value. | `fields.kind`: `Vui lòng chọn loại thanh toán: deposit hoặc remainder.` |
+| 400 | `VALIDATION_ERROR` | A sent `date` or `time` breaks its limit, or only one of the two is sent: then the missing one gets its message. | `fields.date`: `Ngày không hợp lệ (dạng YYYY-MM-DD).`; `fields.time`: `Giờ không hợp lệ (dạng HH:MM, phút là 00 hoặc 30).` |
 | 401 | `UNAUTHORIZED` | No token, or an unknown token. | `Bạn cần đăng nhập để tiếp tục.` |
 | 403 | `FORBIDDEN` | Admin, staff or Superadmin. | `Tài khoản của bạn không có quyền thực hiện thao tác này.` |
 | 404 | `NOT_FOUND` | No booking with this id, or another customer's booking. | `Không tìm thấy booking <id>.` |
@@ -311,9 +316,10 @@ The 409 answers, in the order they are checked:
 | 4 | `PAYMENT_IN_REVIEW` | Received money or a possible-debit warning waits for the studio's review, including on a different attempt. | `Booking <id> có khoản thanh toán đang chờ studio đối soát.` |
 | 5 | `PAYMENT_PENDING` | An earlier attempt has expired without a result. | `Giao dịch <payment id> chưa có kết quả từ cổng thanh toán. Vui lòng không thanh toán lại, studio sẽ đối soát.` |
 | 6 | `PAYMENT_PENDING` | An earlier attempt has not expired and has no result, but the booking was moved after it was started. | `Lịch chụp đã thay đổi khi giao dịch <payment id> chưa có kết quả. Chưa thể bắt đầu thanh toán mới, vui lòng liên hệ studio.` |
-| 7 | `INVALID_STATE` | A remainder before the shoot is done. | `Cần hoàn thành buổi chụp trước khi thanh toán phần còn lại.` |
-| 8 | `INVALID_STATE` | A remainder without a saved choice of photos. | `Cần chọn ảnh trước khi thanh toán phần còn lại.` |
-| 9 | `SCHEDULE_CLASH` | A deposit, and the agreed time is no longer free. | `Giờ đã chốt không còn trống, vui lòng liên hệ studio để chọn giờ khác.` |
+| 7 | `INVALID_STATE` | The sent `date` and `time` are not the booking's current ones. | `Lịch chụp đã đổi sang <HH:MM> ngày <DD/MM/YYYY>. Vui lòng xem lại lịch mới trước khi thanh toán.` |
+| 8 | `INVALID_STATE` | A remainder before the shoot is done. | `Cần hoàn thành buổi chụp trước khi thanh toán phần còn lại.` |
+| 9 | `INVALID_STATE` | A remainder without a saved choice of photos. | `Cần chọn ảnh trước khi thanh toán phần còn lại.` |
+| 10 | `SCHEDULE_CLASH` | A deposit, and the agreed time is no longer free. | `Giờ đã chốt không còn trống, vui lòng liên hệ studio để chọn giờ khác.` |
 
 #### Example: 401, no token
 
@@ -416,6 +422,42 @@ Content-Type: application/json
 {"error": {"code": "VALIDATION_ERROR", "message": "Dữ liệu chưa hợp lệ, vui lòng kiểm tra lại các trường được đánh dấu.", "fields": {"kind": "Vui lòng chọn loại thanh toán: deposit hoặc remainder."}}}
 ```
 
+#### Example: 400, a date that does not exist and no time
+
+```http
+POST /api/bookings/GS-1018/payments
+Authorization: Bearer {{token:linh}}
+Content-Type: application/json
+
+{"kind": "deposit", "date": "2026-02-30"}
+```
+
+```http
+HTTP/1.1 400 Bad Request
+Content-Type: application/json
+
+{"error": {"code": "VALIDATION_ERROR", "message": "Dữ liệu chưa hợp lệ, vui lòng kiểm tra lại các trường được đánh dấu.", "fields": {"date": "Ngày không hợp lệ (dạng YYYY-MM-DD).", "time": "Giờ không hợp lệ (dạng HH:MM, phút là 00 hoặc 30)."}}}
+```
+
+#### Example: 409, the screen shows another time than the booking has
+
+GS-1018 is at 10:00 on 30/10/2026. A screen that was opened before a move can still show another time.
+
+```http
+POST /api/bookings/GS-1018/payments
+Authorization: Bearer {{token:linh}}
+Content-Type: application/json
+
+{"kind": "deposit", "date": "2026-10-29", "time": "10:00"}
+```
+
+```http
+HTTP/1.1 409 Conflict
+Content-Type: application/json
+
+{"error": {"code": "INVALID_STATE", "message": "Lịch chụp đã đổi sang 10:00 ngày 30/10/2026. Vui lòng xem lại lịch mới trước khi thanh toán."}}
+```
+
 #### Example: 409, the remainder before the deposit
 
 ```http
@@ -442,7 +484,7 @@ POST /api/bookings/GS-1018/payments
 Authorization: Bearer {{token:linh}}
 Content-Type: application/json
 
-{"kind": "deposit"}
+{"kind": "deposit", "date": "2026-10-30", "time": "10:00"}
 ```
 
 ```http
@@ -1024,3 +1066,4 @@ Passing these offline tests does not replace the sandbox checks of both amounts.
 - 2026-12-22: made the rules for late, repeated and refused payments agree with each other, because some cases had two answers. A cancelled or finished booking refuses new payments but never the result of an earlier attempt; an exact repetition is recognised before a contradiction; a result that is not final never changes a payment; `canRetry` decides for old payments too, and a failed payment that cannot be repeated has its own message; settling a payment outside the app does not open the booking for a new one; the signed `redirectUrl` is the only place where the merchant reference leaves the server; another customer gets 404 and another role 403. No endpoint, field or example changed. Setup: as before, a fresh seed and the gateway's settings; only the gateway can produce a signed result, so these cases are listed in "Checks that need the gateway".
 - 2026-12-22: said that `canRetry` speaks only about an installment that already has a payment, because the earlier sentence could hide the button for a first deposit, or for a first remainder after a paid deposit. The first payment of a kind follows the booking and the conditions of that installment. No endpoint, field, message or example changed. Setup: unchanged, a fresh seed and the gateway's settings; only the gateway can produce a signed result, so those cases stay in "Checks that need the gateway".
 - 2026-12-23: clarified sandbox request defaults and result classification, retained a booking-wide hold for a verified possible debit to prevent a second charge, and clarified terminal bookings and additional receipts. Setup: unchanged, a fresh seed and the gateway settings. The existing examples still show refusal of unsigned or malformed results. Signed-result acceptance and the local return setup still need a sandbox check.
+- 2026-12-29: `POST /api/bookings/:id/payments` takes the optional `date` and `time` that the customer's screen shows and refuses a schedule that has changed, because a customer whose page was open during a move could pay for a time they had never seen. A request without the two fields works as before. Added two refusals to the examples and the two fields to the first start. Setup: unchanged, a fresh seed and the gateway settings; no example needs a move.
