@@ -1556,6 +1556,85 @@ Content-Type: application/json
 {"error": {"code": "NOT_FOUND", "message": "Không tìm thấy booking GS-1021."}}
 ```
 
+### After a cancellation
+
+A cancelled booking never comes back. Its customer opens a new conversation (`POST /api/conversations`, `03-conversations.md`), and the Admin proposes, waits for the agreement and creates a new booking there.
+
+#### Example: Thảo cancels GS-1024
+
+```http
+PATCH /api/bookings/GS-1024
+Authorization: Bearer {{token:thao}}
+Content-Type: application/json
+
+{"status": "Đã hủy"}
+```
+
+```http
+HTTP/1.1 200 OK
+Content-Type: application/json
+
+{
+  "id": "GS-1024",
+  "status": "Đã hủy",
+  "paymentStatus": "Chưa thanh toán",
+  "customerId": "u-linh",
+  "customerName": "Linh",
+  "conversationId": "c-linh",
+  "packageId": "pk-graduation-premium",
+  "packageName": "Gói Tốt nghiệp Premium",
+  "shootType": "Tốt nghiệp cá nhân",
+  "durationMinutes": 120,
+  "editedPhotos": 30,
+  "groupSize": null,
+  "extras": [],
+  "date": "2026-10-24",
+  "milestones": [
+    {"kind": "makeup", "from": "13:00", "to": "14:00", "staffId": "u-mai", "staffName": "Mai", "roomId": null, "place": "Khu makeup"},
+    {"kind": "shoot", "from": "14:00", "to": "16:00", "staffId": "u-tuan", "staffName": "Tuấn", "roomId": "room-b", "place": "Phòng B"}
+  ],
+  "price": 1800000,
+  "deposit": 540000,
+  "remainder": 1260000,
+  "note": "Khách mang thêm một bộ áo dài cá nhân. Chuẩn bị áo cử nhân và bằng tốt nghiệp cho buổi chụp.",
+  "finalLink": null
+}
+```
+
+#### Example: Linh asks for another time in a new conversation
+
+This request belongs to `03-conversations.md`. Before the cancellation it is refused with 409.
+
+```http
+POST /api/conversations
+Authorization: Bearer {{token:linh}}
+Content-Type: application/json
+
+{"text": "Mình muốn đặt lại sang tuần sau ạ.", "shootType": "Tốt nghiệp cá nhân", "date": "2026-10-31", "time": "14:00", "extraIds": []}
+```
+
+```http
+HTTP/1.1 201 Created
+Content-Type: application/json
+
+{
+  "id": "c-linh-2",
+  "customerId": "u-linh",
+  "customerName": "Linh",
+  "topic": "Tốt nghiệp cá nhân",
+  "status": "Chưa trả lời",
+  "bookingId": null,
+  "agreedProposalId": null,
+  "lastMessage": "Mình muốn đặt lại sang tuần sau ạ.",
+  "lastMessageAt": "…",
+  "messages": [
+    {"id": "c-linh-2-m1", "kind": "request", "senderId": "u-linh", "senderName": "Linh", "senderRole": "customer", "text": "Mình muốn đặt lại sang tuần sau ạ.", "sentAt": "…",
+      "request": {"shootType": "Tốt nghiệp cá nhân", "date": "2026-10-31", "time": "14:00", "extras": []},
+      "proposal": null}
+  ]
+}
+```
+
 ## Changes
 
 - 2026-12-02: first version, written before any front-end code calls these endpoints.
@@ -1564,3 +1643,4 @@ Content-Type: application/json
 - 2026-12-22: said that a list of `payments` is out of date after a change of the booking and must be read again before the screen offers to pay, because a move or a cancellation can close a payment that looked open; and that settling a payment outside the app does not open the booking for a new one. No answer or example changed: `payments` stays in the two reads only. Setup: as before, an agreement in `c-linh` made by the second and third examples. This file starts no payment; money that arrives after a move or a cancellation needs the gateway (`06-payments.md`).
 - 2026-12-29: said that the jobs of a moved booking go back to `Chưa bắt đầu`, because a booking whose shoot was `Đã xong` could be moved to a later day and its remainder paid before the new shoot, against rule R6. Said that sending the current date and time is not a move. No endpoint, field, message or example changed. Setup: as before, an agreement in `c-linh` made by the second and third examples; the case needs GS-1019, whose shoot is done in the seed, and is a check in the server's own tests.
 - 2026-12-29: said that an Admin can settle a payment that needs review, because such a payment closed the booking for good (`06-payments.md`). No endpoint, field, message or example of this file changed. Setup: as before.
+- 2026-12-29: showed at the end how Linh books again after GS-1024 was cancelled, with the new `POST /api/conversations` of `03-conversations.md`. No endpoint of this file changed. Setup: as before, an agreement in `c-linh` made by the second and third examples; the last two examples cancel GS-1024 and leave `c-linh-2` open.

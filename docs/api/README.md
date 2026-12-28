@@ -150,6 +150,7 @@ These rules hold for every endpoint with a JSON body or a query.
 | `POST` | `/api/auth/login` | visitor (no token) | `01-auth.md` | G2 |
 | `GET` | `/api/catalog` | anyone (no token) | `02-catalog.md` | G1, G3, G5 |
 | `GET` | `/api/conversations` | customer (own), admin | `03-conversations.md` | G3, G4 |
+| `POST` | `/api/conversations` | customer | `03-conversations.md` | G3 |
 | `GET` | `/api/conversations/:id` | customer (own), admin | `03-conversations.md` | G3, G4, G5, G6 |
 | `POST` | `/api/conversations/:id/messages` | customer (own), admin | `03-conversations.md` | G3, G4 |
 | `POST` | `/api/conversations/:id/proposals` | admin | `03-conversations.md` | G5 |
@@ -336,6 +337,7 @@ A refused request uses up no number. The seed never holds a record with one of t
 
 | Record | New id | First one in the examples |
 |---|---|---|
+| Conversation | `c-` followed by the customer's id without `u-`. If that id is taken, append the first available suffix in the sequence `-2`, `-3`, and so on. | `c-linh-2` (`05-bookings.md`) |
 | Message | `<conversation id>-m<n>`, n = number of messages + 1 | `c-khanh-m2` (`03-conversations.md`), `c-linh-m2` (`05-bookings.md`) |
 | Proposal | `<conversation id>-p<n>`, n = number of proposals + 1 | `c-khanh-p1`, `c-linh-p1` |
 | Booking | `GS-` + (highest booking number + 1) | `GS-1024` |
@@ -357,7 +359,7 @@ Each file is checked alone: stop the server, run the seed, start the server, the
 | `02-catalog.md` | nothing | nothing |
 | `03-conversations.md` | nothing: it sends the request, the reply and the proposal before the answer | `c-khanh`: messages m2–m5, `c-khanh-p1` agreed, Đã chốt lịch, no booking |
 | `04-schedule.md` | nothing | nothing |
-| `05-bookings.md` | an agreement in `c-linh`: it sends the proposal and Linh's answer first, then creates GS-1024 | `c-linh` agreed and linked to GS-1024; GS-1022 moved and moved back; GS-1023 cancelled; GS-1021's link replaced; GS-1020 linked and Hoàn thành |
+| `05-bookings.md` | an agreement in `c-linh`: it sends the proposal and Linh's answer first, then creates GS-1024 | `c-linh` agreed and linked to GS-1024; GS-1022 moved and moved back; GS-1023 cancelled; GS-1021's link replaced; GS-1020 linked and Hoàn thành; at the end GS-1024 cancelled and `c-linh-2` opened |
 | `06-payments.md` | nothing: it chooses a photo of GS-1019 before it starts that remainder. The server needs the gateway's settings to start a payment | `pay-1018-1` and `pay-1019-2` started and left `Chờ thanh toán`; GS-1019's choice made and cleared |
 | `07-jobs.md` | nothing: it uses `GS-1022-shoot` | `GS-1022-shoot` marked done and put back |
 | `08-photos.md` | previews in GS-1022: Tuấn uploads them first; the files are in `docs/api/fixtures/` | GS-1022 has three previews and no choice; GS-1019 has 30 photos chosen; GS-1018 cancelled |
@@ -405,6 +407,7 @@ These are the team's choices where the brief leaves room. They are not product-o
 - A booking's payment status is one of `Chưa thanh toán`, `Đã cọc 30%`, `Đã thanh toán đủ`.
 - When a verified final failure or gateway cancellation closes an unresolved deposit attempt, only that payment becomes `Thất bại`. The booking keeps its current status. A booking awaiting its deposit stays `Chờ cọc 30%`. A booking already cancelled stays `Đã hủy`. The payment message is `Thanh toán chưa thành công, bạn có thể thử lại.` when `canRetry` is `true` and `Thanh toán chưa thành công. Hiện không thể bắt đầu thanh toán mới cho khoản này.` when it is `false` (`06-payments.md`).
 - A conversation becomes `Hoàn thành` when its booking becomes `Hoàn thành`.
+- A customer has one open conversation at most. It ends when its booking is `Đã hủy` or `Hoàn thành`, and the customer then opens the next one with a booking request (`03-conversations.md`). The ended conversation, its agreement and its booking stay as they are.
 
 The contract also uses these choices:
 
@@ -468,3 +471,4 @@ Asking for a jump that is not in the table is refused by what was sent. A known 
 - 2026-12-29: a move puts the booking's jobs back to `Chưa bắt đầu`, because the remainder may be paid only after the shoot (R6) and the shoot at the new time has not happened. Setup: this file has no examples and section 6 is unchanged.
 - 2026-12-29: a payment start may say which schedule the customer saw and is refused when it has changed (`06-payments.md`), so that nobody pays for a time they have not seen. Setup: unchanged, this file has no examples.
 - 2026-12-29: added `POST /api/payments/:id/settle` for the Admin, the outcome `refunded` and their rules, because an attempt without a result or money under review closed a booking for good. A booking still moves only on money that the gateway has confirmed. Setup: unchanged, this file has no examples.
+- 2026-12-29: added `POST /api/conversations` and the ids of new conversations, so that a customer can book again after a booking was cancelled or finished. Setup: this file has no examples; section 6 says what `05-bookings.md` leaves behind now.

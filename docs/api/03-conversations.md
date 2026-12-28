@@ -49,11 +49,16 @@ Every message has the same fields; `request` and `proposal` are `null` when they
 
 | Event | New status |
 |---|---|
+| The customer opens the conversation with a booking request | `Chưa trả lời` |
 | The customer sends a text or a booking request | `Chưa trả lời`, unless the conversation is `Đã chốt lịch` or `Hoàn thành` (then it stays) |
 | The Admin sends a text or a proposal | `Đang tư vấn`, unless the conversation is `Đã chốt lịch` or `Hoàn thành` (then it stays) |
 | The customer agrees to a proposal | `Đã chốt lịch` |
 | The customer declines a proposal | `Đang tư vấn` |
 | The conversation's booking becomes `Hoàn thành` (Nhận ảnh, `05-bookings.md`) | `Hoàn thành` |
+
+### When a conversation has ended
+
+A conversation has ended when its booking is `Đã hủy` or `Hoàn thành`. It keeps its status, its agreement and its booking, and messages can still be sent in it, but it takes no other proposal or booking. The customer then opens a new conversation with `POST /api/conversations`. Until then the customer has one open conversation at most.
 
 Agreeing to a proposal does not hold the slot. The slot is held only when the deposit succeeds (`06-payments.md`).
 
@@ -265,6 +270,94 @@ HTTP/1.1 404 Not Found
 Content-Type: application/json
 
 {"error": {"code": "NOT_FOUND", "message": "Không tìm thấy cuộc trò chuyện c-linh."}}
+```
+
+### POST /api/conversations
+
+Open a new conversation with a booking request, for the first booking or after an earlier one has ended. Who may call: a customer, for themself.
+
+Path and query parameters: none.
+
+Body: `shootType`, `date`, `time`, `extraIds` and `text`, with the limits that `POST /api/conversations/:id/messages` gives for `kind` `request`. There is no `kind` and no customer in the body: the conversation belongs to the signed-in customer, and any other field is ignored.
+
+Success: `201 Created` with the new conversation. Its `topic` is the `shootType`, its `status` is `Chưa trả lời`, and its only message is the request. Earlier conversations and bookings do not change.
+
+Errors:
+
+| Status | `code` | When | `message` and `fields` |
+|---|---|---|---|
+| 400 | `VALIDATION_ERROR` | A field breaks a limit. | `fields.shootType`, `fields.date`, `fields.time`, `fields.extraIds` and `fields.text` with the messages of `POST /api/conversations/:id/messages`. |
+| 401 | `UNAUTHORIZED` | No token, or an unknown token. | `Bạn cần đăng nhập để tiếp tục.` |
+| 403 | `FORBIDDEN` | Admin, staff or Superadmin. | `Tài khoản của bạn không có quyền thực hiện thao tác này.` |
+| 409 | `ALREADY_EXISTS` | The customer has a conversation that has not ended. Of two requests sent at once, one opens it and the other gets this answer. | `Bạn đang có cuộc trò chuyện chưa kết thúc với studio, hãy gửi yêu cầu trong cuộc trò chuyện đó.` |
+
+There is no 404 for this endpoint. Linh and Khánh both have an open conversation in the seed, so this file shows the refusals. `05-bookings.md` ends with the success: it has a booking of Linh that it can cancel first.
+
+#### Example: 409, Linh still has an open conversation
+
+```http
+POST /api/conversations
+Authorization: Bearer {{token:linh}}
+Content-Type: application/json
+
+{"shootType": "Chân dung cá nhân", "date": "2026-10-28", "time": "10:00", "extraIds": []}
+```
+
+```http
+HTTP/1.1 409 Conflict
+Content-Type: application/json
+
+{"error": {"code": "ALREADY_EXISTS", "message": "Bạn đang có cuộc trò chuyện chưa kết thúc với studio, hãy gửi yêu cầu trong cuộc trò chuyện đó."}}
+```
+
+#### Example: 400, a request without a shoot type and with a wrong date and time
+
+```http
+POST /api/conversations
+Authorization: Bearer {{token:linh}}
+Content-Type: application/json
+
+{"date": "2026-02-30", "time": "20:00", "extraIds": ["ex-unknown"]}
+```
+
+```http
+HTTP/1.1 400 Bad Request
+Content-Type: application/json
+
+{"error": {"code": "VALIDATION_ERROR", "message": "Dữ liệu chưa hợp lệ, vui lòng kiểm tra lại các trường được đánh dấu.", "fields": {"shootType": "Vui lòng chọn loại buổi chụp.", "date": "Ngày không hợp lệ (dạng YYYY-MM-DD).", "time": "Giờ mong muốn phải trong giờ mở cửa 08:00–20:00.", "extraIds": "Dịch vụ thêm không có trong danh mục."}}}
+```
+
+#### Example: 401, no token
+
+```http
+POST /api/conversations
+Content-Type: application/json
+
+{"shootType": "Chân dung cá nhân", "date": "2026-10-28", "time": "10:00", "extraIds": []}
+```
+
+```http
+HTTP/1.1 401 Unauthorized
+Content-Type: application/json
+
+{"error": {"code": "UNAUTHORIZED", "message": "Bạn cần đăng nhập để tiếp tục."}}
+```
+
+#### Example: 403, the Admin cannot open a conversation for a customer
+
+```http
+POST /api/conversations
+Authorization: Bearer {{token:thao}}
+Content-Type: application/json
+
+{"shootType": "Chân dung cá nhân", "date": "2026-10-28", "time": "10:00", "extraIds": []}
+```
+
+```http
+HTTP/1.1 403 Forbidden
+Content-Type: application/json
+
+{"error": {"code": "FORBIDDEN", "message": "Tài khoản của bạn không có quyền thực hiện thao tác này."}}
 ```
 
 ### POST /api/conversations/:id/messages
@@ -811,3 +904,4 @@ For a waiting proposal, sending `{"answer": "decline", "text": "Giờ này mình
 - 2026-12-02: first version, written before any front-end code calls these endpoints.
 - 2026-12-02: clarified the opening and closing limits and when the time error applies, so the booking-request form validates the same start times as the API (no behaviour change; the mock already worked this way).
 - 2026-12-22: the examples that send, propose and answer now use Khánh's conversation `c-khanh` instead of `c-linh`, so that `05-bookings.md` can make Linh's agreement itself and each file can be checked alone; added Thảo's and Khánh's reads of `c-linh` to show who may open it; said that optional notes are counted before trimming and which errors are left out when `kind` or `packageId` is invalid. Setup: none; the file runs on a fresh seed, and its own request, reply and proposal come before the answer that needs them.
+- 2026-12-29: added `POST /api/conversations`, because a conversation takes one agreement and one booking, so a customer whose booking was cancelled or finished could never book again. A conversation ends with its booking, and the customer then opens the next one with a booking request. The earlier endpoints did not change. Setup: none; the refusals run on a fresh seed, and the success is at the end of `05-bookings.md`, which has a booking to cancel.
