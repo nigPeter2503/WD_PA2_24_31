@@ -69,6 +69,8 @@ function CustomerBookingPage() {
   } else if (booking) {
     const needsDeposit = booking.status === 'Chờ cọc 30%' && booking.paymentStatus === 'Chưa thanh toán';
     const deposit = getPaymentOffer(booking, 'deposit');
+    const isCancelled = booking.status === 'Đã hủy';
+    const isInReview = booking.payments?.some((payment) => payment.needsReview);
     let galleryContent;
     if (!gallery.data) {
       galleryContent = gallery.isLoading
@@ -92,6 +94,17 @@ function CustomerBookingPage() {
 
     content = (
       <>
+        {(isCancelled || isInReview) && (
+          <section className='card customer-booking-stack' aria-labelledby='customer-booking-next-title'>
+            <h2 id='customer-booking-next-title'>{isCancelled ? 'Booking đã hủy' : 'Giao dịch đang chờ đối soát'}</h2>
+            <p>
+              {isCancelled
+                ? 'Studio không còn giữ lịch này. Nếu bạn đã thanh toán, hãy nhắn studio để thống nhất về khoản tiền đó. Bạn cũng có thể gửi yêu cầu đặt lịch mới trong trang chat.'
+                : 'Studio đang kiểm tra khoản thanh toán của booking này. Hãy nhắn studio nếu bạn cần đổi giờ hoặc hỏi về giao dịch.'}
+            </p>
+            <div><Link className='button button-primary' to='/customer/chat'>Chat với studio</Link></div>
+          </section>
+        )}
         <div className='customer-booking-columns'>
           <section className='card customer-booking-stack' aria-labelledby='customer-booking-package-title'>
             <header className='customer-booking-stack'>

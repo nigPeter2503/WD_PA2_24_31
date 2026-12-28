@@ -155,7 +155,8 @@ function BookingCreatePanel({ conversation, catalog, onCreated, onOutdated }) {
         <>
           <p className='booking-created' role='status'>
             {booking === createdBooking ? 'Đã tạo booking' : 'Cuộc trò chuyện này đã có booking'} {booking.id} ({booking.status}).
-            Lịch chỉ được giữ sau khi khách đặt cọc 30% thành công.
+            {booking.status === 'Chờ cọc 30%' && ' Lịch chỉ được giữ sau khi khách đặt cọc 30% thành công.'}
+            {booking.status === 'Đã hủy' && ' Khách có thể mở cuộc trò chuyện mới để đặt lại.'}
           </p>
           <BookingSummary booking={booking} />
           <div>
