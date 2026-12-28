@@ -4,7 +4,7 @@ import { apiRequest, isOutdated } from '../api/client.js';
 import useAuth from '../auth/useAuth.js';
 import useApiData from '../hooks/useApiData.js';
 import { countCharacters, describeMilestone, formatDate, formatMoney } from '../utils/format.js';
-import { listPackages } from '../utils/schedule.js';
+import { listPackages, MAKEUP_EXTRA } from '../utils/schedule.js';
 import BookingSummary from './BookingSummary.jsx';
 import EmptyState from './EmptyState.jsx';
 import ErrorState from './ErrorState.jsx';
@@ -62,6 +62,15 @@ function BookingCreatePanel({ conversation, catalog, onCreated, onOutdated }) {
   const agreedPackage = agreedProposal ? listPackages(catalog).find((item) => item.id === agreedProposal.packageId) : null;
   const isPerPerson = agreedPackage?.priceUnit === 'người';
   const extraIds = catalog.extras.map((extra) => extra.id);
+  // The server accepts both cases, so these are reminders and never stop the booking.
+  const hasArtist = Boolean(agreedProposal?.milestones.some(({ kind }) => kind === 'makeup'));
+  const sellsMakeup = values.extraIds.includes(MAKEUP_EXTRA);
+  let makeupWarning = null;
+  if (agreedPackage && !agreedPackage.includesMakeup && sellsMakeup !== hasArtist) {
+    makeupWarning = sellsMakeup
+      ? 'Giờ đã chốt chưa có chuyên viên makeup. Nếu vẫn thêm dịch vụ này, khách trả tiền makeup nhưng chưa ai được giao việc.'
+      : 'Giờ đã chốt có chuyên viên makeup nhưng booking chưa tính dịch vụ makeup.';
+  }
 
   const clientErrors = hasTriedSubmit ? validate(values, extraIds, isPerPerson) : {};
   const errors = {};
@@ -229,6 +238,7 @@ function BookingCreatePanel({ conversation, catalog, onCreated, onOutdated }) {
             Chọn tối đa 3 dịch vụ thêm; giá được cộng vào booking. Gói đã gồm makeup thì không cần chọn makeup.
           </p>
           {fieldError('extraIds')}
+          {makeupWarning && <p className='form-alert' role='status'>{makeupWarning}</p>}
         </fieldset>
 
         {isPerPerson && (

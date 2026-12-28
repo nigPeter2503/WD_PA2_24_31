@@ -1,7 +1,7 @@
 import { useRef, useState } from 'react';
 import useApiData from '../hooks/useApiData.js';
 import { describeMilestone, formatDate } from '../utils/format.js';
-import { EMPTY_SCHEDULE, findLatest, listPackages } from '../utils/schedule.js';
+import { EMPTY_SCHEDULE, findLatest, listPackages, MAKEUP_EXTRA } from '../utils/schedule.js';
 import EmptyState from './EmptyState.jsx';
 import ProposalForm from './ProposalForm.jsx';
 import ResourceCalendar from './ResourceCalendar.jsx';
@@ -103,6 +103,7 @@ function AdminSchedulePanel({ conversation, catalog, onConversationChange, onOut
         resourcesNote={resourcesNote}
         titleRef={proposalTitleRef}
         values={proposalValues}
+        wantsMakeup={Boolean(request?.extras.some(({ id }) => id === MAKEUP_EXTRA))}
       />
     );
   }
