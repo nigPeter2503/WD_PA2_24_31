@@ -8,7 +8,7 @@ export const roleHomes = {
   superadmin: { path: '/superadmin', title: 'Quản trị hệ thống', label: 'Superadmin' },
 };
 
-const PAYMENT_PATHS = ['/test-payment', '/payments'];
+const PAYMENTS_PATH = '/payments';
 
 // The router ignores letter case in paths, so this does too.
 function isUnder(pathname, base) {
@@ -26,7 +26,7 @@ export function getReturnPath(route) {
   }
   // The base only lets URL resolve dot segments; it is never opened.
   const { pathname, search, searchParams } = new URL(route, 'http://localhost');
-  const hasGatewayResult = PAYMENT_PATHS.some((base) => isUnder(pathname, base))
+  const hasGatewayResult = isUnder(pathname, PAYMENTS_PATH)
     || [...searchParams.keys()].some((key) => key.toLowerCase().startsWith('vnp_'));
   return hasGatewayResult ? pathname : `${pathname}${search}`;
 }
@@ -39,7 +39,9 @@ export function getSignInTarget(role, from) {
     return home;
   }
   const pathname = target.split('?')[0];
-  const owner = PAYMENT_PATHS.some((base) => isUnder(pathname, base))
+  // Let the return route guard explain insufficient access after signing in.
+  if (pathname.toLowerCase() === '/payments/return') return target;
+  const owner = isUnder(pathname, PAYMENTS_PATH)
     ? 'customer'
     : Object.keys(roleHomes).find((key) => isUnder(pathname, roleHomes[key].path));
   return owner === role ? target : home;

@@ -243,6 +243,13 @@ No `.skip`, `.only` or `todo`. A test changes only when the rule itself changed,
 
 **Commits.** One finished step at a time, committed when it is finished, on the machine and under the identity of the member who did it. Create a checkpoint before each request to an assistant, so each change is its own diff. One concern per commit, with a message that says what changed.
 
+### R7 booking changes and C5a
+
+- Use [the booking PATCH contract](docs/api/05-bookings.md#patch-apibookingsid) together with the [schedule](docs/api/04-schedule.md), [payment](docs/api/06-payments.md#when-the-schedule-changes) and [reminder](docs/api/09-reminders.md#when-the-booking-changes) rules. An accepted move rechecks clashes without the booking's own jobs and advances its schedule version, including a move back to an earlier time. A move or cancellation preserves existing payment records. Apply the documented reminder transitions, including a definite SMTP refusal after a move and a delivery that may already have reached SMTP.
+- Preserve the first C5a test and fixture from commit `551d7dc0225fac038c5f136e741940e4040bf7c6` and the five-file candidate recorded in `AI-LOG.md`. If a work order depends on their replay, verify their provenance from the preserved checkout or handoff. Keep them intact and report any mismatch before editing.
+- C5a-F1 records a failed assertion at line 633 when GS-1019 wins a competing move. That move changes the date and keeps its milestone times, people and room. The date is stored on the booking, so the logical rows in `booking_milestones` can stay identical. Preserve the original result and report the conflict if it recurs. Do not change the test, seed, contract or stored data just to satisfy that assertion.
+- In a separately authorized verification, cover both legal winner outcomes and a control that changes the shoot time. For each winner, verify one 200 and one 409, the winning schedule version and persisted state, the losing booking's unchanged state, the old and new calendars, and the applicable reminder and payment state. Cover clashes by person and by room. Independent evidence adds coverage alongside the original replay. Report GREEN only after the required original replay and full suite pass.
+
 ## 14. Prompts and log
 
 - `brief.md` holds the exact prompts sent for PA#4, in order, including reviews and corrections. It replaces the PA#3 text, which stays in the Git history. Never reconstruct missing wording.

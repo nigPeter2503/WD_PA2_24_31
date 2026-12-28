@@ -1,3 +1,4 @@
+import { useEffect } from 'react';
 import { HashRouter, Route, Routes } from 'react-router-dom';
 import Layout from './components/Layout.jsx';
 import RequireRole from './components/RequireRole.jsx';
@@ -19,11 +20,14 @@ import StaffHomePage from './pages/StaffHomePage.jsx';
 import SuperadminAdminsPage from './pages/SuperadminAdminsPage.jsx';
 import SuperadminHomePage from './pages/SuperadminHomePage.jsx';
 import SuperadminSettingsPage from './pages/SuperadminSettingsPage.jsx';
-import TestPaymentPage from './pages/TestPaymentPage.jsx';
+import PaymentReturnPage from './pages/PaymentReturnPage.jsx';
+import { watchPaymentReturnExpiry } from './utils/payment.js';
 import './styles/foundation.css';
 
 // Route map: FRONTEND.md, section 4. Each role's routes sit under its RequireRole.
 function App() {
+  useEffect(watchPaymentReturnExpiry, []);
+
   return (
     <HashRouter>
       <Layout>
@@ -35,7 +39,7 @@ function App() {
             <Route path='/customer/chat' element={<CustomerChatPage />} />
             <Route path='/customer/bookings' element={<CustomerBookingsPage />} />
             <Route path='/customer/bookings/:id' element={<CustomerBookingPage />} />
-            <Route path='/test-payment/:paymentId' element={<TestPaymentPage />} />
+            <Route path='/payments/return' element={<PaymentReturnPage />} />
             <Route path='/payments/:paymentId' element={<PaymentResultPage />} />
           </Route>
           <Route element={<RequireRole role='admin' />}>

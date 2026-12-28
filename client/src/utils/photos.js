@@ -1,3 +1,1 @@
-export function previewUrl(url) {
-  return url.startsWith('/samples/') ? `${import.meta.env.BASE_URL}${url.slice(1)}` : url;
-}
+export const PRIVATE_PREVIEW_PATH = /^\/api\/photos\/[A-Za-z0-9-]+\/file$/;

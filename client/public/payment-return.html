@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="referrer" content="no-referrer">
+    <title>Xác minh thanh toán · GradStudio</title>
+    <script>
+      (() => {
+        // Keep this key aligned with src/utils/payment.js. Never interpret the query here.
+        const key = 'gradstudio.payment-return';
+        const text = window.location.search.slice(1);
+        const target = new URL('./#/payments/return', window.location.href);
+        window.history.replaceState(null, '', window.location.pathname);
+        try {
+          if (text) {
+            window.sessionStorage.setItem(key, JSON.stringify({ text, receivedAt: Date.now() }));
+          } else {
+            window.sessionStorage.removeItem(key);
+          }
+        } catch {
+          // The return screen can still open when storage is unavailable.
+        }
+        window.location.replace(target.href);
+      })();
+    </script>
+  </head>
+  <body>
+    <main>
+      <h1>Xác minh thanh toán</h1>
+      <p>Đang quay về GradStudio…</p>
+      <p><a href="./#/customer/bookings">Về Lịch chụp của tôi</a></p>
+    </main>
+  </body>
+</html>

@@ -26,11 +26,7 @@ function PaymentResultPage() {
           <Link className='button button-primary' to={`/customer/bookings/${encodeURIComponent(booking.id)}`}>
             Về booking {booking.id}
           </Link>
-          {payment.status === 'Chờ thanh toán' && (
-            <Link className='button button-secondary' to={`/test-payment/${encodeURIComponent(payment.id)}`}>
-              Đến cổng thanh toán thử nghiệm
-            </Link>
-          )}
+
         </div>
       </section>
     );

@@ -1,49 +1,27 @@
+import { useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
-import EmptyState from '../components/EmptyState.jsx';
-import ErrorState from '../components/ErrorState.jsx';
 import LoadingState from '../components/LoadingState.jsx';
 import PreviewUploadForm from '../components/PreviewUploadForm.jsx';
+import ReadOnlyGallery from '../components/ReadOnlyGallery.jsx';
 import useApiData from '../hooks/useApiData.js';
 import usePageTitle from '../hooks/usePageTitle.js';
-import { previewUrl } from '../utils/photos.js';
 import '../styles/customer-bookings.css';
 import '../styles/management.css';
 
 function StaffBookingPhotosPage() {
   const { id } = useParams();
-  const title = `Ảnh xem trước · Booking ${id}`;
+  const title = 'Ảnh xem trước · Booking ' + id;
   usePageTitle(title);
-  const endpoint = `/api/bookings/${encodeURIComponent(id)}/photos`;
+  const endpoint = '/api/bookings/' + encodeURIComponent(id) + '/photos';
   const gallery = useApiData(endpoint);
+  const [previewError, setPreviewError] = useState(null);
+  const error = gallery.error?.message || previewError;
 
-  let content;
-  if (gallery.isLoading) {
-    content = <LoadingState message='Đang tải ảnh xem trước…' />;
-  } else if (gallery.error) {
-    content = <ErrorState error={gallery.error} onRetry={gallery.retry} />;
-  } else {
-    const { photos } = gallery.data;
-    content = (
-      <div className='management-columns'>
-        <section aria-labelledby='staff-gallery-title' className='card management-stack'>
-          <h2 id='staff-gallery-title'>Ảnh đã tải lên</h2>
-          {photos.length === 0 ? (
-            <EmptyState message='Booking này chưa có ảnh xem trước.' />
-          ) : (
-            <ul className='customer-gallery-grid'>
-              {photos.map((photo) => (
-                <li className='customer-gallery-item' key={photo.id}>
-                  <img alt={`Ảnh xem trước ${photo.fileName}`} loading='lazy' src={previewUrl(photo.url)} />
-                  <p>{photo.fileName}{photo.selected && ' · Đã chọn'}</p>
-                </li>
-              ))}
-            </ul>
-          )}
-        </section>
-        <PreviewUploadForm endpoint={endpoint} key={id} onSaved={gallery.setData} />
-      </div>
-    );
-  }
+  const handleRetry = () => {
+    if (gallery.isLoading) return;
+    setPreviewError(null);
+    gallery.retry();
+  };
 
   return (
     <div className='management-page'>
@@ -51,7 +29,22 @@ function StaffBookingPhotosPage() {
         <h1>{title}</h1>
         <div><Link className='nav-link' to='/staff'>Về Công việc của tôi</Link></div>
       </header>
-      {content}
+      {error && (
+        <div className='data-state data-state-error' role='alert'>
+          <p>{error}</p>
+          <button className='button button-secondary' onClick={handleRetry} type='button'>Thử lại</button>
+        </div>
+      )}
+      {gallery.isLoading && <LoadingState message='Đang tải ảnh xem trước…' />}
+      {gallery.data && (
+        <div className='management-columns'>
+          <section aria-labelledby='staff-gallery-title' className='card management-stack'>
+            <h2 id='staff-gallery-title'>Ảnh đã tải lên</h2>
+            <ReadOnlyGallery onPreviewFailure={setPreviewError} photos={gallery.data.photos} />
+          </section>
+          <PreviewUploadForm endpoint={endpoint} key={id} onSaved={gallery.setData} />
+        </div>
+      )}
     </div>
   );
 }

@@ -32,6 +32,8 @@
    npx vite preview
    ```
 
+For the VNPay return flow, run the Express API on port 3001 and preview the built client on port 4173 with `npm run preview -- --port 4173 --strictPort`. The sandbox return address is `http://localhost:4173/payment-return.html`. The PA#3 mock does not implement signed payment confirmation.
+
 ## 3. Demo accounts
 
 | Name in examples | Role | E-mail | Password |
@@ -52,7 +54,8 @@
 | `/#/customer/chat` | customer | G3 (chat message and booking request), G6 (Đồng ý or Từ chối on a waiting proposal; on a fresh mock Linh has none until Thảo proposes in G5), G7 (link to the booking after G6) | `GET /api/conversations`, `GET /api/conversations/:id` (the customer's own, `c-linh` for `linh`), `POST /api/conversations/:id/messages`, `GET /api/catalog`, `POST /api/proposals/:id/answer` |
 | `/#/customer/bookings` | customer | G7 (Lịch chụp của tôi, booking and payment statuses, reminders) | `GET /api/bookings`, `GET /api/reminders` |
 | `/#/customer/bookings/GS-1024` | customer | G7 (booking detail and deposit), G9 (choose photos, pay the remainder, Nhận ảnh). Setup: not in the seed; on a fresh mock, sign in as `linh` after Thảo creates `GS-1024` in G6 (the first booking created). Shows the package, agreed times and deposit; before G6, shows the API's 404 | `GET /api/bookings/:id`, `POST /api/bookings/:id/payments`, `GET /api/bookings/:id/photos`, `PUT /api/bookings/:id/selection`, `POST /api/bookings/:id/receive` |
-| `/#/test-payment/pay-1024-1` | customer | G7, G9 (Thanh toán thử nghiệm). Setup: not in the seed; as `linh`, after starting the first deposit of `GS-1024` in G7 and before completing it. Shows the pending test checkout; before that, shows the API's 404 | `GET /api/payments/:id`, `POST /api/payments/:id/complete` |
+| `/payment-return.html` | gateway return | G7, G9. VNPay returns the browser here. The page transfers the unchanged query to tab storage and replaces its address. | none |
+| `/#/payments/return` | customer | G7, G9. Opens after the gateway return or after signing in again. Without a stored result, links back to the booking list. | `POST /api/payments/confirm` |
 | `/#/payments/pay-1024-1` | customer | G7, G9 (payment result and link back to the booking). Setup: not in the seed; as `linh`, after starting the first deposit of `GS-1024` in G7. Shows the payment's current status; before that, shows the API's 404 | `GET /api/payments/:id` |
 | `/#/admin` | admin | G2 (admin home, links to conversations and bookings) | none |
 | `/#/admin/conversations` | admin | G4 (conversation list with customer, topic, last message and status) | `GET /api/conversations` |
@@ -82,3 +85,23 @@ No product-owner decision is relied on yet.
 
 - A customer without an existing conversation cannot start one. The API has no endpoint to create a conversation.
 - The customer booking request cannot show current opening hours or validate against them before sending. The API checks these hours and returns the field message.
+
+## 8. PA4 demonstration checklist
+
+Build the client with `npm ci --ignore-scripts` and `npm run build` in `client/`. Start the API against a disposable seeded database as described in `BACKEND.md`. Use `npm run preview -- --port 4173 --strictPort` to serve the build.
+
+| Step | Demonstration |
+|---|---|
+| G1 | Open the home page and catalogue. |
+| G2 | Sign in with each demo role and sign out. |
+| G3 | As Linh, open chat and send a booking request. |
+| G4 | As Thảo, open the conversation and reply. |
+| G5 | Check the 24 October clash and propose a free time. |
+| G6 | As Linh, agree to the proposal, then create the booking as Thảo. |
+| G7 | Open the booking and reminders. Use the sandbox only with authorized settings. |
+| G8 | As assigned staff, open jobs and upload a preview. |
+| G9 | As the customer, choose photos. Check remainder prerequisites before payment. |
+| G10 | Open the admin booking and inspect payment and final-link controls. Booking changes remain incomplete. |
+| G11 | As superadmin, inspect admin accounts and settings. |
+
+This is a walkthrough plan. A complete run against the real API has not been recorded for this copy. The production build succeeded on this computer.
