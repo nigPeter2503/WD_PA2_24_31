@@ -137,17 +137,8 @@ async function readChoices(pool) {
   return choices;
 }
 
-// Returns only what will be stored. Without a valid kind the other fields cannot
-// be judged, and a text ignores the fields of a request.
-async function readMessage(body, user, pool) {
-  const { kind, text } = body;
-  refuseInvalid({ kind: checkKind(kind, user) });
-  if (kind === 'text') {
-    refuseInvalid({ text: checkText(text) });
-    return { kind, text: text.trim(), request: null };
-  }
-
-  const { shootType, date, time, extraIds } = body;
+// Returns only what will be stored of a booking request.
+export async function readRequest({ text, shootType, date, time, extraIds }, pool) {
   const choices = await readChoices(pool);
   refuseInvalid({
     text: checkNote(text),
@@ -156,7 +147,19 @@ async function readMessage(body, user, pool) {
     time: checkTime(time, choices),
     extraIds: checkExtraIds(extraIds, choices.extraIds),
   });
-  return { kind, text: trimNote(text), request: { shootType, date, time, extraIds: extraIds ?? [] } };
+  return { kind: 'request', text: trimNote(text), request: { shootType, date, time, extraIds: extraIds ?? [] } };
+}
+
+// Without a valid kind the other fields cannot be judged, and a text ignores the
+// fields of a request.
+async function readMessage(body, user, pool) {
+  const { kind, text } = body;
+  refuseInvalid({ kind: checkKind(kind, user) });
+  if (kind === 'text') {
+    refuseInvalid({ text: checkText(text) });
+    return { kind, text: text.trim(), request: null };
+  }
+  return readRequest(body, pool);
 }
 
 // --- Writing -----------------------------------------------------------------

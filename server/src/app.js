@@ -21,6 +21,7 @@ import {
   createReadConversation,
   createRequireConversation,
 } from './conversations.js';
+import { createOpenConversation } from './conversation-start.js';
 import { handleError, handleUnknownPath } from './errors.js';
 import { createListJobs, createRequireJob, createUpdateJob, JOB_PATH } from './jobs.js';
 import { createSendMessage } from './messages.js';
@@ -60,6 +61,13 @@ export function createApp({ config, pool }) {
 
   const requireChatRole = requireRole('customer', 'admin');
   app.get('/api/conversations', authenticate, requireChatRole, createListConversations({ pool }));
+  app.post(
+    '/api/conversations',
+    authenticate,
+    requireRole('customer'),
+    readJsonObject,
+    createOpenConversation({ appNow, pool }),
+  );
   app.get(CONVERSATION_PATH, authenticate, requireChatRole, createReadConversation({ pool }));
   app.post(
     CONVERSATION_MESSAGES_PATH,
