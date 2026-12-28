@@ -106,13 +106,23 @@ Verified R9 on `resume/integration` at `b4b456b` with Node 22.24.0, disposable P
 | Second run | The worker reported zero sent. Mailpit still held exactly one message with the same message ID. |
 | Cancellation before sending | Thảo cancelled GS-1022 through `PATCH /api/bookings/GS-1022` and received HTTP 200. The unsent reminder disappeared from the customer's list. The worker reported zero sent, and Mailpit remained empty. |
 
+### Browser, persistence and history checks
+
+These checks ran from `resume/integration` at `d844072`.
+
+| Check | Observed result |
+|---|---|
+| Browser at 360, 768 and 1280 px | Served the existing `client/dist` through a loopback proxy to Express and PostgreSQL 17. At each width, Edge loaded the public catalogue, customer chat and booking gallery, admin conversation and booking controls, staff jobs, and Superadmin accounts and settings. Tested pages had no horizontal page overflow. The three-width run checked screens and navigation. The sandbox payments were verified in the separate manual walkthrough. |
+| Persistence after restart | Before restarting Express, saved a customer chat message, moved GS-1022 to 18:00, and uploaded a private PNG preview. After restart with the same PostgreSQL database and upload storage, the browser showed the message and moved time and retrieved the preview bytes. The startup log showed no new seed during restart. |
+| History secret scan | Checked reachable history in the integration and preserved C5a checkouts, covering the seven GitHub branch tips. One GitHub-only tip was checked using its changed blob and its already-scanned parent. No committed secret-bearing environment filename or credible match was found for the configured token, key and credential URL patterns. One historical PostgreSQL URL match in `server/.env.example` used placeholders. The content scan covered text blobs and did not inspect binary contents or perform live credential validation. |
+
 ## 9. Product owner decisions
 
 No independently linked decision is included here.
 
 ## 10. Not done
 
-The full browser marking walkthrough at all three viewport widths remains unverified. The manual VNPay evidence covers the successful deposit and remainder on GS-1024 and the final delivery state.
+A replay of every browser write and sandbox payment at each of the three viewport widths remains outstanding. The manual VNPay evidence covers both successful installments on GS-1024 and the final delivery state.
 
 ## Manual business checks
 
