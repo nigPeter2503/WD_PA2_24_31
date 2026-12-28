@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate, useParams } from 'react-router-dom';
 import BookingRequestForm from '../components/BookingRequestForm.jsx';
 import ChatMessage from '../components/ChatMessage.jsx';
 import ChatMessageForm from '../components/ChatMessageForm.jsx';
@@ -13,11 +13,22 @@ import '../styles/customer-chat.css';
 
 // G3: the customer's own conversation, a chat message form and a booking request form.
 // G6: Đồng ý or Từ chối on a waiting proposal (POST /api/proposals/:id/answer).
-// Requests: GET /api/conversations, then GET /api/conversations/:id; GET /api/catalog for the form.
+// A conversation ends with its booking. The form then opens the next one (POST /api/conversations),
+// and the earlier ones stay readable at /customer/chat/:id.
+// Requests: GET /api/conversations and GET /api/bookings (which of them have ended), then
+// GET /api/conversations/:id; GET /api/catalog for the form.
 function CustomerChatPage() {
   usePageTitle('Chat với studio');
+  const { id } = useParams();
+  const navigate = useNavigate();
   const conversations = useApiData('/api/conversations');
-  const conversationId = conversations.data?.[0]?.id ?? null;
+  const bookings = useApiData('/api/bookings');
+  const isListReady = Boolean(conversations.data && bookings.data);
+  const endedBy = ({ bookingId }) => bookings.data.find((booking) => (
+    booking.id === bookingId && (booking.status === 'Đã hủy' || booking.status === 'Hoàn thành')
+  ));
+  const openConversation = isListReady ? conversations.data.find((item) => !endedBy(item)) : undefined;
+  const conversationId = isListReady ? id ?? openConversation?.id ?? conversations.data[0]?.id ?? null : null;
   const conversation = useApiData(conversationId ? `/api/conversations/${encodeURIComponent(conversationId)}` : null);
   const catalog = useApiData('/api/catalog');
   const [answerMessage, setAnswerMessage] = useState('');
@@ -29,10 +40,19 @@ function CustomerChatPage() {
       : 'Bạn đã từ chối giờ đề xuất. Studio sẽ đề xuất giờ khác trong cuộc trò chuyện.');
   };
 
+  const handleOpened = (opened) => {
+    conversations.setData((list) => [opened, ...list]);
+    setAnswerMessage('Đã gửi yêu cầu đặt lịch trong cuộc trò chuyện mới; studio sẽ kiểm tra lịch và đề xuất giờ.');
+    navigate('/customer/chat');
+  };
+
   // The screen's Thử lại loads again every part that failed, without a page reload.
   const handleRetry = () => {
     if (conversations.error) {
       conversations.retry();
+    }
+    if (bookings.error) {
+      bookings.retry();
     }
     if (conversation.error) {
       conversation.retry();
@@ -42,26 +62,59 @@ function CustomerChatPage() {
     }
   };
 
+  const renderRequestForm = (props) => {
+    if (catalog.isLoading) {
+      return <LoadingState message='Đang tải loại buổi chụp và dịch vụ thêm…' />;
+    }
+    return catalog.error
+      ? <ErrorState error={catalog.error} onRetry={catalog.retry} />
+      : <BookingRequestForm catalog={catalog.data} {...props} />;
+  };
+
   let content;
-  if (conversations.isLoading) {
+  if (conversations.isLoading || bookings.isLoading) {
     content = <LoadingState message='Đang tải cuộc trò chuyện…' />;
-  } else if (conversations.error) {
-    content = <ErrorState error={conversations.error} onRetry={handleRetry} />;
+  } else if (conversations.error || bookings.error) {
+    content = <ErrorState error={conversations.error ?? bookings.error} onRetry={handleRetry} />;
   } else if (!conversationId) {
-    content = <EmptyState message='Bạn chưa có cuộc trò chuyện nào với studio.' />;
+    content = (
+      <div className='chat-layout'>
+        <EmptyState message='Bạn chưa có cuộc trò chuyện nào với studio. Gửi yêu cầu đặt lịch để bắt đầu.' />
+        <section aria-labelledby='request-title' className='request-panel'>
+          <h2 id='request-title'>Gửi yêu cầu đặt lịch</h2>
+          {renderRequestForm({ onSent: handleOpened })}
+        </section>
+      </div>
+    );
   } else if (conversation.isLoading) {
     content = <LoadingState message='Đang tải tin nhắn…' />;
   } else if (conversation.error) {
     content = <ErrorState error={conversation.error} onRetry={handleRetry} />;
   } else {
     const { data } = conversation;
+    const endedBooking = endedBy(data);
+    const otherConversations = conversations.data.filter((item) => item.id !== data.id);
     let requestContent;
-    if (catalog.isLoading) {
-      requestContent = <LoadingState message='Đang tải loại buổi chụp và dịch vụ thêm…' />;
-    } else if (catalog.error) {
-      requestContent = <ErrorState error={catalog.error} onRetry={catalog.retry} />;
+    if (endedBooking && openConversation) {
+      requestContent = (
+        <>
+          <p>Cuộc trò chuyện này đã kết thúc cùng booking {endedBooking.id} ({endedBooking.status}).</p>
+          <div><Link className='button button-primary' to='/customer/chat'>Về cuộc trò chuyện hiện tại</Link></div>
+        </>
+      );
     } else {
-      requestContent = <BookingRequestForm catalog={catalog.data} conversationId={data.id} onSent={conversation.setData} />;
+      requestContent = (
+        <>
+          <p className='form-note'>
+            {endedBooking && `Booking ${endedBooking.id} ở trạng thái ${endedBooking.status}. Yêu cầu mới sẽ mở một cuộc trò chuyện mới; tin nhắn cũ vẫn xem lại được. `}
+            Studio kiểm tra lịch của nhân viên và phòng chụp rồi đề xuất giờ trong cuộc trò chuyện.
+            Lịch chỉ được giữ sau khi bạn đặt cọc 30% thành công.
+          </p>
+          {renderRequestForm(endedBooking
+            ? { onSent: handleOpened }
+            : { conversationId: data.id, onSent: conversation.setData })}
+        </>
+      );
     }
 
     content = (
@@ -98,12 +151,22 @@ function CustomerChatPage() {
         </section>
 
         <section aria-labelledby='request-title' className='request-panel'>
-          <h2 id='request-title'>Gửi yêu cầu đặt lịch</h2>
-          <p className='form-note'>
-            Studio kiểm tra lịch của nhân viên và phòng chụp rồi đề xuất giờ trong cuộc trò chuyện.
-            Lịch chỉ được giữ sau khi bạn đặt cọc 30% thành công.
-          </p>
+          <h2 id='request-title'>{endedBooking ? 'Đặt lịch mới' : 'Gửi yêu cầu đặt lịch'}</h2>
           {requestContent}
+          {otherConversations.length > 0 && (
+            <nav aria-labelledby='other-conversations-title'>
+              <h3 id='other-conversations-title'>Cuộc trò chuyện khác</h3>
+              <ul className='chat-conversation-list'>
+                {otherConversations.map((item) => (
+                  <li key={item.id}>
+                    <Link className='nav-link' to={`/customer/chat/${encodeURIComponent(item.id)}`}>
+                      {item.topic}{item.bookingId ? ` · booking ${item.bookingId}` : ''} · {item.status}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </nav>
+          )}
         </section>
       </div>
     );
@@ -114,7 +177,7 @@ function CustomerChatPage() {
       <header className='customer-chat-header'>
         <p className='eyebrow'>Khách hàng</p>
         <h1>Chat với studio</h1>
-        <p className='page-lead'>Nhắn tin cho GradStudio hoặc gửi yêu cầu đặt lịch. Mọi trao đổi nằm trong một cuộc trò chuyện.</p>
+        <p className='page-lead'>Nhắn tin cho GradStudio hoặc gửi yêu cầu đặt lịch. Mỗi booking có một cuộc trò chuyện riêng.</p>
         <p><Link className='nav-link' to='/customer'>Về Tài khoản khách hàng</Link></p>
       </header>
       {content}

@@ -65,7 +65,10 @@ function AdminSchedulePanel({ conversation, catalog, onConversationChange }) {
     proposalContent = (
       <section aria-labelledby='proposal-title' className='admin-card'>
         <h3 id='proposal-title'>Đề xuất giờ cho khách</h3>
-        <p>Khách đã chốt lịch nên không gửi đề xuất mới. Giờ đã chốt được đổi trên booking.</p>
+        <p>
+          Khách đã chốt lịch nên không gửi đề xuất mới. Giờ đã chốt được đổi trên booking.
+          Nếu booking đã hủy hoặc hoàn thành, khách mở cuộc trò chuyện mới khi gửi yêu cầu đặt lịch tiếp theo.
+        </p>
       </section>
     );
   } else if (isWaiting) {

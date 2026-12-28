@@ -51,7 +51,8 @@ For the VNPay return flow, run the Express API on port 3001 and preview the buil
 | `/#/` | everyone (the home chat box links signed-out visitors to sign-in and customers to `/#/customer/chat`) | G1 | `GET /api/catalog` |
 | `/#/sign-in` | signed-out users (a signed-in user is sent to their role home) | G2 | `POST /api/auth/login` |
 | `/#/customer` | customer | G2 (customer home, links to chat and Lịch chụp của tôi) | none |
-| `/#/customer/chat` | customer | G3 (chat message and booking request), G6 (Đồng ý or Từ chối on a waiting proposal; on a fresh mock Linh has none until Thảo proposes in G5), G7 (link to the booking after G6) | `GET /api/conversations`, `GET /api/conversations/:id` (the customer's own, `c-linh` for `linh`), `POST /api/conversations/:id/messages`, `GET /api/catalog`, `POST /api/proposals/:id/answer` |
+| `/#/customer/chat` | customer | G3 (chat message and booking request), G6 (Đồng ý or Từ chối on a waiting proposal; on a fresh mock Linh has none until Thảo proposes in G5), G7 (link to the booking after G6) | `GET /api/conversations`, `GET /api/bookings` (which conversations have ended), `GET /api/conversations/:id` (the customer's own, `c-linh` for `linh`), `POST /api/conversations/:id/messages`, `POST /api/conversations` (once the booking is cancelled or finished), `GET /api/catalog`, `POST /api/proposals/:id/answer` |
+| `/#/customer/chat/c-linh` | customer | G3 (one conversation by its id, for example an ended one). Seed: `c-linh`, as `linh`. An unknown id shows the API's 404 message | as `/#/customer/chat` |
 | `/#/customer/bookings` | customer | G7 (Lịch chụp của tôi, booking and payment statuses, reminders) | `GET /api/bookings`, `GET /api/reminders` |
 | `/#/customer/bookings/GS-1024` | customer | G7 (booking detail and deposit), G9 (choose photos, pay the remainder, Nhận ảnh). Setup: not in the seed; on a fresh mock, sign in as `linh` after Thảo creates `GS-1024` in G6 (the first booking created). Shows the package, agreed times and deposit; before G6, shows the API's 404 | `GET /api/bookings/:id`, `POST /api/bookings/:id/payments`, `GET /api/bookings/:id/photos`, `PUT /api/bookings/:id/selection`, `POST /api/bookings/:id/receive` |
 | `/payment-return.html` | gateway return | G7, G9. VNPay returns the browser here. The page transfers the unchanged query to tab storage and replaces its address. | none |
@@ -61,7 +62,7 @@ For the VNPay return flow, run the Express API on port 3001 and preview the buil
 | `/#/admin/conversations` | admin | G4 (conversation list with customer, topic, last message and status) | `GET /api/conversations` |
 | `/#/admin/conversations/c-linh` | admin | G4 (messages and reply), G5 (resource calendar for the requested day, clash check, proposal), G6 (Tạo booking, enabled once the customer agreed; links to GS-1024 after G6). Seed: `c-linh`, as `thao` on a fresh mock. Shows Linh's messages, with Tạo booking disabled until Linh agrees; an unknown id shows the API's 404 message | `GET /api/conversations/:id`, `GET /api/catalog`, `POST /api/conversations/:id/messages`, `GET /api/resources?date=`, `POST /api/schedule/check`, `POST /api/conversations/:id/proposals`, `POST /api/bookings`, `GET /api/bookings/:id` (when the conversation already has a booking) |
 | `/#/admin/bookings` | admin | G10 (all bookings and their payment statuses) | `GET /api/bookings` |
-| `/#/admin/bookings/GS-1022` | admin | G10 (details and milestones, change or cancel, add or replace the final file link). Seed: `GS-1022`, as `thao` on a fresh mock. Shows Khánh's booking, its payment status and the Admin actions; `GS-1024` also opens after G6 | `GET /api/bookings/:id`, `PATCH /api/bookings/:id`, `PUT /api/bookings/:id/final-link` |
+| `/#/admin/bookings/GS-1022` | admin | G10 (details and milestones, change or cancel, add or replace the final file link). Seed: `GS-1022`, as `thao` on a fresh mock. Shows Khánh's booking, its payment status and the Admin actions; `GS-1024` also opens after G6 | `GET /api/bookings/:id`, `GET /api/bookings/:id/photos`, `PATCH /api/bookings/:id`, `PUT /api/bookings/:id/final-link`, `POST /api/payments/:id/settle` (only for a payment that needs review) |
 | `/#/staff` | staff | G2 (staff home), G8 (assigned jobs, update a job's status and open its gallery) | `GET /api/jobs`, `PATCH /api/jobs/:id` |
 | `/#/staff/bookings/GS-1021/photos` | staff | G8 (view previews and upload photos for a booked shoot). Seed: `GS-1021`, as `tuan` on a fresh mock. Shows the six previews of a finished shoot, for viewing only: uploading needs an assigned booking that is `Đã đặt lịch`. `GS-1024` opens after the deposit succeeds in G7, before that the API returns 404 | `GET /api/bookings/:id/photos`, `POST /api/bookings/:id/photos` |
 | `/#/superadmin` | superadmin | G2 (superadmin home, links to Admin accounts and system settings) | none |
@@ -83,7 +84,6 @@ No product-owner decision is relied on yet.
 
 ## 7. Not done
 
-- A customer without an existing conversation cannot start one. The API has no endpoint to create a conversation.
 - The customer booking request cannot show current opening hours or validate against them before sending. The API checks these hours and returns the field message.
 
 ## 8. PA4 demonstration checklist

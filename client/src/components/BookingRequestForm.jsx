@@ -38,7 +38,8 @@ function validate(values, shootTypes, extraIds) {
 
 const FIELD_ORDER = ['shootType', 'date', 'time', 'extraIds', 'note'];
 
-// The booking request form (G3): shoot type and extras from GET /api/catalog.
+// The booking request form (G3): shoot type and extras from GET /api/catalog. Without a
+// conversationId the request opens a new conversation (POST /api/conversations).
 function BookingRequestForm({ catalog, conversationId, onSent }) {
   const { token } = useAuth();
   const fieldRefs = useRef({});
@@ -114,11 +115,12 @@ function BookingRequestForm({ catalog, conversationId, onSent }) {
 
     setIsSending(true);
     try {
-      const conversation = await apiRequest(`/api/conversations/${encodeURIComponent(conversationId)}/messages`, {
+      const path = conversationId ? `/api/conversations/${encodeURIComponent(conversationId)}/messages` : '/api/conversations';
+      const conversation = await apiRequest(path, {
         method: 'POST',
         token,
         body: {
-          kind: 'request',
+          ...(conversationId ? { kind: 'request' } : {}),
           text: values.note.trim(),
           shootType: values.shootType,
           date: values.date,
