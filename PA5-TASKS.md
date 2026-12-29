@@ -87,7 +87,7 @@ By hand: <what you did yourself, or none>
 - `Changed` and `Rejected` name things that a reader finds in the commits. If nothing went wrong, name the checks that ran. Never invent a problem.
 - The date of the entry is the date of its commit. The rubric compares the two.
 - Never edit or delete an old entry. A correction is a new entry with its own date.
-- `brief.md` is not part of the PA5 hand-in. State the request in `Asked for`, and do not refer to a prompt number.
+- `Asked for` states the request in one sentence. A member who keeps the full prompt puts it word for word into `brief.md`, under `## PA#5`, and names it in `Asked for`. The rubric does not ask for `brief.md`.
 - `AGENTS.md` still shows the PA4 template without `By hand`. Until N05 updates it, use the format above.
 
 ## Review round before every pull request
@@ -167,7 +167,7 @@ The rubric asks for a red run or commit for every gate in section 2. The client 
 
 | Step | Do | Check before you go on |
 |---|---|---|
-| 1 | D02. Give Minh the reason for the changed assertion in `454b09d` for section 2 | The text says what changed, why the old expectation was wrong, that the rule itself did not change, and that the first version still passes 15 of 16. Without it the rubric can count the test as weakened |
+| 1 | D02. Give Minh the reason for the changed assertion in `454b09d` for section 2 | The text says what changed, why the old expectation was wrong, that the rule itself did not change, and that the result of the first version depends on which booking wins the race: 15 of 16 or 16 of 16. Without it the rubric can count the test as weakened |
 | 2 | D03 and D04. Write each incident with the form below, starting from the two candidates | Run the check at the commit before the fix and see it fail, then at the fix and see it pass |
 | 3 | Ask Nghị for the rule each incident led to, or write why none was needed | The rule has a row in section 4 with the same SHA |
 | 4 | D05 to D07 on the current `main` | Each result names the revision and the environment |
@@ -189,8 +189,8 @@ The rubric asks for a red run or commit for every gate in section 2. The client 
 
 ### P0 — Trace failures to fixes
 
-- [ ] D01 Compare original RED tests with implementation commits and subsequent GREEN runs.
-- [ ] D02 Review the C5a date-only move assertion. Distinguish the original replay from the corrected integration suite, and write the reason for the change for `HARNESS.md`.
+- [x] D01 Compare original RED tests with implementation commits and subsequent GREEN runs.
+- [x] D02 Review the C5a date-only move assertion. Distinguish the original replay from the corrected integration suite, and write the reason for the change for `HARNESS.md`.
 - [ ] D03 Identify at least two PA4 incidents with evidence of an assistant mistake. Include an automated detection if available. An expected RED test alone does not establish an AI mistake.
 - [ ] D04 Match each incident to the faulty output, detecting check, fix SHA and resulting rule or reason no rule was needed.
 
