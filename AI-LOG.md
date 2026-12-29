@@ -797,3 +797,17 @@ Changed: `1a87c3a` adds two facts that the text had left out. `454b09d` changed 
 Rejected: Merging the first version, because a reader could take the rule for a protection that had worked, and the rewording for a change after the hand-in.
 
 By hand: Đạt asked for the review and decided on the corrections and the merge. The assistant read the diff, wrote the comments and the corrections, and ran the Git commands. Nghị and Minh have not reviewed the corrections yet.
+
+### 2026-12-29 — D02 and D01: the C5a expectation and the red and green commits of the tests
+
+Tool: Claude Code (Opus 5.6), one session for the prompt and the check, a separate one for the investigation
+
+Asked for: Explain why the C5a expectation was changed in `454b09d`, and find the red and the green commit of every server test file (full prompt in brief.md, Prompt 14).
+
+Kept: The findings of the report. A second run of all 22 pairs, of the C5a race and of two deliberate faults gave the same results.
+
+Changed: `f335d64` corrects BACKEND.md. The entry "Checks and records of the fixes" says that the first C5a test still passes 15 of 16. That is true only when GS-1019 wins the race; when GS-1022 wins it passes 16 of 16. `20c9fc2` corrects the same sentence in PA5-TASKS.md.
+
+Rejected: `551d7dc` as evidence, because it is not in this repository. The first attempt at the second run was also discarded: every file failed because of a mistake in the checking script, not in the code.
+
+By hand: Đạt reviewed the prompt, asked for it in English, sent it to the separate session and brought back the report. Whether Minh or an assistant decided on `454b09d` is not confirmed yet.
