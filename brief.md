@@ -16,6 +16,7 @@ The team supplied an edited compilation on 28 December 2026. The Vietnamese text
 | 9–10 | Fixes of 29 December, `2b29e2b` to `ca0200d` |
 | 11 | Approval of these fixes and the open product questions |
 | 12–13 | F14 and F13, `6c683b7` to `85632a3` |
+| 14 | PA5, tasks D02 and D01 |
 
 The exact original turns remain unavailable for these groups. Other missing sources include early contracts, C1–C4, original C5a, C5b, payment review, C6a, C6b-R, C7, C8a, F1a, later integration and verification, assessment, packaging and handoff. No wording has been inferred from commits. The earlier log's pending-prompt notes refer to the original turns.
 
@@ -116,3 +117,86 @@ The next sections give the text of the chat turns as they were sent, without a t
 > Sửa F14 và F13.
 > Update AI-LOG.
 > Commit/ push và mở PR
+
+## PA#5
+
+Prompts for separate sessions. Claude Code writes them, Đạt reviews and sends them.
+
+## 14. 29/12/2026 — D02 and D01: history of the C5a test
+
+Sent without a change. An earlier draft with the same content was in Vietnamese, and Đạt asked for English.
+
+````text
+# Prompt 1 — D02 and D01: history of the C5a test and the red → code → green pairs
+
+## Goal
+Produce evidence for HARNESS.md of GradStudio (PA#5). The graders open every commit we name and compare it with the Git history, so each conclusion needs a commit or a command result.
+- D02: explain the change of the C5a test expectation in `454b09d`. The rubric takes marks off for a loosened test unless HARNESS.md or the commit message gives a clear reason.
+- D01: build a table of red test → code commit → green for every server test file.
+Do D02 first. This is a verification task: do not change the repository and do not commit.
+
+## Sources
+- Repository: https://github.com/nigPeter2503/WD_PA2_24_31, branch `main` at `9b75e9e`.
+- Rubric: `D:\Do_AN\WEB\PA\PA5\PA5-rubric-harness-and-ai-dossier.pdf`, criteria 2 and 3.
+- Plan: `PA5-TASKS.md`, the section for Đạt. Team rules: `AGENTS.md`. Log: `AI-LOG.md`.
+
+## Environment
+- Clone the repository with its full history into your session's temporary folder and work only there.
+- Use Docker with `node:22-slim` and `postgres:17`. Prefix every container, network and volume you create with `gsd02-`, and remove exactly those at the end. Do not touch existing containers.
+- Give every parallel run its own empty database. The tests overwrite data.
+- Get the code of a commit with `git archive`, and install with `npm ci --ignore-scripts` from that commit's lockfile. Share one install where the lockfiles are identical.
+- Run tests with `npm test` or `npm exec -c "node --test ..."`. Calling `node --test` directly makes the reminder tests fail for a false reason.
+- See `server/.env.example` for the variable names. Use `APP_NOW=2026-10-23T17:00:00+07:00` and a dummy `JWT_SECRET`.
+
+## Task 1 — D02
+Known facts. Verify them yourself:
+- 2026-12-22 `7f3981f`: AGENTS.md gains the rule "A test changes only when the rule itself changed".
+- 2026-12-26 `30c334c`: first version of `server/test/c5a-booking-changes.test.js`, 16 tests.
+- 2026-12-27 16:40:58 `454b09d`: for GS-1019 in the test "R7 of two moves sent at once...", the expectation goes from three tables (`booking_milestones`, `bookings`, `jobs`) to two (`bookings`, `jobs`).
+- 2026-12-27 16:41:51 `9dafd39`: the code for moving a booking is committed.
+- 2026-12-28 `88fca96`: AGENTS.md forbids changing the test just to satisfy that assertion.
+- AI-LOG.md mentions `551d7dc`, but that commit is not in the repository. Do not use it as evidence.
+
+Answer with evidence:
+1. What exactly does the diff of `454b09d` change, and what does it leave alone?
+2. Why was the old expectation wrong? Compare it with PATCH booking in `docs/api/05-bookings.md` and with `server/db/schema.sql` (the date is in `bookings.shoot_date`; `booking_milestones` holds times only).
+3. Did the business rule or the contract change? If not, say plainly that this edit went against the rule of `7f3981f`.
+4. What does the first version of the test give on the code of `9b75e9e`? Run it at least 5 times, because the result depends on which booking wins. For each run, record the number of passes, the winner in each sending order, and the assertion that failed.
+5. What does the current version of the test give in 5 runs on the same code?
+6. Is the test weaker after the change? The assertion uses `assert.deepEqual` on the list of tables, so it may be as strict as before. Prove it with at least two deliberate faults in the code that moves bookings, only in a temporary copy. One fault must make the list of changed tables wrong when GS-1019 wins. Record which assertion catches each fault.
+7. Does the repository show who decided on the change: Minh, or a proposal of the assistant? If not, write "Not confirmed, ask Minh". Do not guess.
+
+## Task 2 — D01
+Build a table of all 22 files in `server/test/*.test.js`:
+- the first commit of the file, and the number of later commits that changed it;
+- the matching code commit: confirm it by reading the diff, not only by the order in time;
+- RED: run the test file at its own first commit and record passes and failures;
+- the reason it is red: missing endpoint, wrong business rule, or an environment error. An environment error does not count as red;
+- GREEN: run that same first version of the test at the code commit.
+Then run the full `npm test` once at `9b75e9e`.
+
+Three files, `c5a-booking-changes`, `c5a-race-verification` and `c8b-move-delivery`, all lead to `9dafd39`. Report each one separately.
+If a pair is not red, not green, or red for the wrong reason, list it separately and do not skip it. A test that is red as part of the process is not a mistake of an assistant. If you see signs of a real assistant mistake, list it as a candidate for D03 without drawing a conclusion.
+
+Run independent runs in parallel, each with its own database.
+
+## Limits
+- Do not commit, push, open a pull request or comment on GitHub.
+- The folders `D:\Do_AN\WEB\PA\GradStudio*` are read-only.
+- Do not open `.env`, `.env.local` or `marking.env`. Do not call the real VNPay and do not send e-mail outside.
+- Do not write passwords, tokens or keys into the report.
+- Do not change a test, the contract or the seed to get a better result.
+- Report the real results. For anything you did not run, write "Not run" and the reason.
+
+## Report
+Save it in English as `D:\Do_AN\WEB\PA\PA5\D02-D01_Test_History_2026-12-29.md`. If the file exists, add a suffix and do not overwrite it. Contents:
+1. Summary: 5 lines at most.
+2. D02 evidence: answers to the 7 questions, with a table of the runs and a table of the deliberate faults.
+3. Text for HARNESS section 2: one paragraph of 120 words at most. Say what changed, why the old expectation was wrong, that the business rule did not change, which team rule the edit went against, and why the test still catches faults. Include only what you proved.
+4. D01 table: 22 rows.
+5. Candidates for D03, if any.
+6. Not confirmed / Not run.
+7. How to reproduce: commands, environment, Node and PostgreSQL versions.
+
+Done when: all 7 questions are answered, the table has 22 rows, every commit named opens, and all `gsd02-` resources are removed. In your final reply give the path of the report, the D02 conclusion in 3 sentences, and the list of what is not confirmed.
+````
