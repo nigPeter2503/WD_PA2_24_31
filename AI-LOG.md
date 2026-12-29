@@ -783,3 +783,17 @@ Changed: Section 4 now distinguishes the five PA#2, three PA#3 and two PA#4 chan
 Rejected: None. Proposed N05 rules are labelled as pending, and `AGENTS.md` is unchanged.
 
 By hand: None in this task; the assistant researched and drafted the timeline and this entry. Team review is pending.
+
+### 2026-12-29 — Review of pull request 3 and corrections to the timeline
+
+Tool: Claude Code (Opus 5.6)
+
+Asked for: Review pull request 3, comment if something is wrong, then correct it on Nghị's behalf and merge it, so that the other members can start on their sections.
+
+Kept: The structure and all ten rows of the timeline. The dates, commits and rule changes matched `git log` and each patch, every quoted log title exists, and no earlier log entry had changed.
+
+Changed: `1a87c3a` adds two facts that the text had left out. `454b09d` changed the C5a expectation on 2026-12-27, one day before `88fca96` forbade it. `6e5a106` reworded nine PA#3 entries before the PA#3 archive was made, and a comparison found every line of that archive's log in the current file. `bb44408` names the log entry behind `4a63a88`. Reading the commit dates next to the text found the gaps; no automated check covers them.
+
+Rejected: Merging the first version, because a reader could take the rule for a protection that had worked, and the rewording for a change after the hand-in.
+
+By hand: Đạt asked for the review and decided on the corrections and the merge. The assistant read the diff, wrote the comments and the corrections, and ran the Git commands. Nghị and Minh have not reviewed the corrections yet.
