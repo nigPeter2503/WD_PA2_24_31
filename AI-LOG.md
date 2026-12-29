@@ -753,3 +753,47 @@ Kept: The contract rule that existing bookings keep their times. The server did 
 Changed: `85632a3` adds a note under the opening hours. A run against the API confirmed what it says: with an opening time of 11:00 the deposit of GS-1018 at 10:00 was refused. The assistant's own script for the contract checker had left out `10-admin.md` in the runs with a fresh seed for each file. It was corrected, and that file passed as well.
 
 Rejected: A list of the affected bookings and a clearer reason for the customer, because both need a change of the contract. BACKEND.md section 10 names them, together with F09 and F12, which the team left for later.
+
+## PA#5
+
+### 2026-12-29 — N02: Create the shared dossier structure
+
+Tool: Codex (GPT-6)
+
+Asked for: Complete Nghị's first assigned task by creating `pa5/ai-dossier` from the latest `origin/main`, adding the empty harness sections and the PA#5 log heading, and pushing the branch.
+
+Kept: The seven section names and their order from `PA5-TASKS.md`. Commit `4032a23` adds the headings without section text so each member can write their own sections.
+
+Changed: None after the structure was drafted. Assistant checks: `git diff --check` passed, and `git show --stat --oneline 4032a23` confirmed that the first commit contains only `HARNESS.md`. The branch starts at `2c16448`, the fetched `origin/main`. Application tests were not run for this documentation change. Team review has not happened yet.
+
+Rejected: None. No earlier log entry was edited.
+
+By hand: None in this task; the assistant performed the repository operations and drafted this entry. Minh's review is pending.
+
+### 2026-12-29 — N03 and N04: Trace the rules file and record its timeline
+
+Tool: Codex (GPT-6)
+
+Asked for: Trace the history of `AGENTS.md` and write the dated changes and their reasons in section 4 of `HARNESS.md`.
+
+Kept: All 10 changes returned by `git log --follow --reverse --date=short --format='%h %ad %s' -- AGENTS.md`, from `e9c3157` to `88fca96`. Each row records its date, milestone, SHA, affected rules and reason. The assistant opened every rules-file patch and checked the related log entries.
+
+Changed: Section 4 now distinguishes the five PA#2, three PA#3 and two PA#4 changes from the still-pending N05 work. It connects the spacing correction `4d592d2`, the log-template change `5d3dcb3` and the C5a preservation rules `88fca96` to their recorded evidence. Inspection of `6e5a106` confirms the older log rewrites; inspection of `454b09d` confirms the narrowed date-only assertion. Neither is described as an unchanged historical record. Assistant checks: `git diff --check` passed, the timeline has 10 rows and all seven section headings remain. Historical application checks were not rerun.
+
+Rejected: None. Proposed N05 rules are labelled as pending, and `AGENTS.md` is unchanged.
+
+By hand: None in this task; the assistant researched and drafted the timeline and this entry. Team review is pending.
+
+### 2026-12-29 — Review of pull request 3 and corrections to the timeline
+
+Tool: Claude Code (Opus 5.6)
+
+Asked for: Review pull request 3, comment if something is wrong, then correct it on Nghị's behalf and merge it, so that the other members can start on their sections.
+
+Kept: The structure and all ten rows of the timeline. The dates, commits and rule changes matched `git log` and each patch, every quoted log title exists, and no earlier log entry had changed.
+
+Changed: `1a87c3a` adds two facts that the text had left out. `454b09d` changed the C5a expectation on 2026-12-27, one day before `88fca96` forbade it. `6e5a106` reworded nine PA#3 entries before the PA#3 archive was made, and a comparison found every line of that archive's log in the current file. `bb44408` names the log entry behind `4a63a88`. Reading the commit dates next to the text found the gaps; no automated check covers them.
+
+Rejected: Merging the first version, because a reader could take the rule for a protection that had worked, and the rewording for a change after the hand-in.
+
+By hand: Đạt asked for the review and decided on the corrections and the merge. The assistant read the diff, wrote the comments and the corrections, and ran the Git commands. Nghị and Minh have not reviewed the corrections yet.
