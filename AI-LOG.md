@@ -753,3 +753,19 @@ Kept: The contract rule that existing bookings keep their times. The server did 
 Changed: `85632a3` adds a note under the opening hours. A run against the API confirmed what it says: with an opening time of 11:00 the deposit of GS-1018 at 10:00 was refused. The assistant's own script for the contract checker had left out `10-admin.md` in the runs with a fresh seed for each file. It was corrected, and that file passed as well.
 
 Rejected: A list of the affected bookings and a clearer reason for the customer, because both need a change of the contract. BACKEND.md section 10 names them, together with F09 and F12, which the team left for later.
+
+## PA#5
+
+### 2026-12-29 — N02: Create the shared dossier structure
+
+Tool: Codex (GPT-6)
+
+Asked for: Complete Nghị's first assigned task by creating `pa5/ai-dossier` from the latest `origin/main`, adding the empty harness sections and the PA#5 log heading, and pushing the branch.
+
+Kept: The seven section names and their order from `PA5-TASKS.md`. Commit `4032a23` adds the headings without section text so each member can write their own sections.
+
+Changed: None after the structure was drafted. Assistant checks: `git diff --check` passed, and `git show --stat --oneline 4032a23` confirmed that the first commit contains only `HARNESS.md`. The branch starts at `2c16448`, the fetched `origin/main`. Application tests were not run for this documentation change. Team review has not happened yet.
+
+Rejected: None. No earlier log entry was edited.
+
+By hand: None in this task; the assistant performed the repository operations and drafted this entry. Minh's review is pending.
