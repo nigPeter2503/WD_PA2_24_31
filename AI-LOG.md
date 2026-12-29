@@ -769,3 +769,17 @@ Changed: None after the structure was drafted. Assistant checks: `git diff --che
 Rejected: None. No earlier log entry was edited.
 
 By hand: None in this task; the assistant performed the repository operations and drafted this entry. Minh's review is pending.
+
+### 2026-12-29 — N03 and N04: Trace the rules file and record its timeline
+
+Tool: Codex (GPT-6)
+
+Asked for: Trace the history of `AGENTS.md` and write the dated changes and their reasons in section 4 of `HARNESS.md`.
+
+Kept: All 10 changes returned by `git log --follow --reverse --date=short --format='%h %ad %s' -- AGENTS.md`, from `e9c3157` to `88fca96`. Each row records its date, milestone, SHA, affected rules and reason. The assistant opened every rules-file patch and checked the related log entries.
+
+Changed: Section 4 now distinguishes the five PA#2, three PA#3 and two PA#4 changes from the still-pending N05 work. It connects the spacing correction `4d592d2`, the log-template change `5d3dcb3` and the C5a preservation rules `88fca96` to their recorded evidence. Inspection of `6e5a106` confirms the older log rewrites; inspection of `454b09d` confirms the narrowed date-only assertion. Neither is described as an unchanged historical record. Assistant checks: `git diff --check` passed, the timeline has 10 rows and all seven section headings remain. Historical application checks were not rerun.
+
+Rejected: None. Proposed N05 rules are labelled as pending, and `AGENTS.md` is unchanged.
+
+By hand: None in this task; the assistant researched and drafted the timeline and this entry. Team review is pending.
