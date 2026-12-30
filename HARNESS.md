@@ -384,19 +384,20 @@ One command does not undo these steps, so a person must decide on each of them. 
 | Merge of pull request 1 into `main` | Minh, by hand, 2026-12-28 | `fb8d0ab` |
 | Merges of pull requests 2 to 6 | An assistant with Đạt's account, each time on Đạt's order, 2026-12-29 and 2026-12-30 | `2c16448`, `9b75e9e`, `8d89cfb`, `6d8a13b`, `dcc03e4`; log entries "Independent review of pull request 6 and the record of the merges" and, for 6, "Second round of the review of pull request 6" |
 | Merges of pull requests 7 and 9 | An assistant with Đạt's account on Đạt's order, 2026-12-30, after Nghị approved both on GitHub | `81b4529`, `7890490`; log entry "Independent review of the dossier sections" |
+| Merge of pull request 8 | Đạt, by hand on GitHub, 2026-12-30 | `4be7587`; log entry "Self-assessment and the last records of section 6" |
 | 24 direct pushes to `main`, 2026-11-11 to 2026-12-23 | Đạt confirmed that an assistant (Claude Code) ran the 17 pushes from `dat532006`, with Đạt's permission and after Đạt's approval. Nghị confirmed that an assistant ran the five pushes from `bob35306`. The two pushes from `nigPeter2503` remain unconfirmed. | GitHub activity of `main`; log entries "Record push attribution" (Nghị) and "Self-assessment and the last records of section 6" (Đạt) |
 | Force push on `main`, 2026-11-11 | Nghị confirmed that he ran it from `bob35306`. The reason at the time remains unconfirmed. | The [tip comparison](https://github.com/nigPeter2503/WD_PA2_24_31/compare/fff6158...ea92e95) shows two old commits replaced by one Screen 2 documentation commit. |
 | Two payments on the VNPay sandbox | Minh, by hand, 2026-12-28 | `BACKEND.md`, section 8 (`9898e6c`) |
 | Three more payments on the VNPay sandbox, 2026-12-30 | Đạt, by hand: one left open and one that failed. An assistant at Đạt's request: one that succeeded | `BACKEND.md`, section 8; the two log entries "Sandbox run of the new payment flows" |
 | New seed, which empties the database | Assistants, on disposable databases. The members' own databases: not confirmed | [Database setup rules](AGENTS.md#stack-and-checks); `BACKEND.md`, "Mailpit acceptance" (fresh seeds, disposable database); log entry "Mailpit verification (28 December)" |
 | Reminder e-mails | Assistants, recorded only to Mailpit or the tests' own mail server. Members' own runs: not confirmed | Log entries "Mailpit verification (28 December)" and "D05, D06 and D07" |
-| Tag `final` and the submission | Planned: Đạt, by hand, after the last merge | Not done when this was written |
+| The last merge, the tag `final` and the submission | Planned: Đạt, by hand | Not done when this was written |
 
 The server refuses every payment page outside two sandbox hosts (`server/src/payments.js`). `npm run reminders` has no such check: it uses whatever mail server is set.
 
 **Work we kept for ourselves: the official screenshots and checker results of PA#2.** The first rules file (`e9c3157`) forbade assistants to create them, because "these must be real captures made by a team member". An assistant could have invented a result. The log entry "Sửa Screen 2" of 2026-11-11 leaves them to the members under Rejected. The PA#2 self-assessment says that we captured the nine screenshots and saved the three results (`d42a21c`). The final files are in `8f8fe1b`, which Codex packaged on request. Who made each capture is not recorded.
 
-**Secrets.** A scan of 208 commits on 2026-12-30 found no key or password of a real service (`BACKEND.md`, section 8). `server/.env.example` leaves the six private variables blank. The other eight have public defaults.
+**Secrets.** Three scans on 2026-12-30, the last one of 301 commits, found no key or password of a real service (`BACKEND.md`, section 8). `server/.env.example` leaves the six private variables blank. The other eight have public defaults.
 
 ## 7. What we would change
 
