@@ -67,4 +67,23 @@ Four incidents from three milestones: PA#2, PA#4 and the final build. An automat
 
 ## 6. Human gates
 
+One command does not undo these steps, so a person must decide on each of them. The barrier is a rule: [AGENTS.md](AGENTS.md), section 12, asks for a separate permission for every Git write and for reaching a database or a network service. No GitHub setting enforced it when we checked on 2026-12-30: the ruleset for `main` was switched off.
+
+| Step | Who ran it | Record |
+|---|---|---|
+| Merge of pull request 1 into `main` | Minh, by hand, 2026-12-28 | `fb8d0ab` |
+| Merges of pull requests 2 to 5 | An assistant with Đạt's account, each time on Đạt's order, 2026-12-29 and 2026-12-30 | `2c16448`, `9b75e9e`, `8d89cfb`, `6d8a13b`; log entry "Independent review of pull request 6 and the record of the merges" |
+| 24 direct pushes to `main`, 2026-11-11 to 2026-12-23 | The accounts `dat532006` (17), `bob35306` (5) and `nigPeter2503` (2). Not confirmed whether by hand | GitHub activity of `main` |
+| Force push that replaced two commits on `main` | The account `bob35306`, 2026-11-11. Not confirmed whether by hand | GitHub activity of `main`: `fff6158` to `ea92e95`. The old commit opens on GitHub only |
+| Two payments on the VNPay sandbox | Minh, by hand, 2026-12-28 | `BACKEND.md`, section 8 (`9898e6c`) |
+| New seed, which empties the database | Assistants, on disposable databases. The members' own databases: not confirmed | Never list in `AGENTS.md`; `BACKEND.md`, "Mailpit acceptance" (fresh seeds, disposable database); log entry "Mailpit verification (28 December)" |
+| Reminder e-mails | Assistants, recorded only to Mailpit or the tests' own mail server. Members' own runs: not confirmed | Log entries "Mailpit verification (28 December)" and "D05, D06 and D07" |
+| Tag `final` and the submission | Planned: Đạt, by hand, after the last merge | Not done when this was written |
+
+The server refuses every payment page outside two sandbox hosts (`server/src/payments.js`). `npm run reminders` has no such check: it uses whatever mail server is set.
+
+**Work we kept for ourselves: the official screenshots and checker results of PA#2.** The first rules file (`e9c3157`) forbade assistants to create them, because "these must be real captures made by a team member". An assistant could have invented a result. The log entry "Sửa Screen 2" of 2026-11-11 leaves them to the members under Rejected. The PA#2 self-assessment says that we captured the nine screenshots and saved the three results (`d42a21c`). The final files are in `8f8fe1b`, which Codex packaged on request. Who made each capture is not recorded.
+
+**Secrets.** A scan of 208 commits on 2026-12-30 found no key or password of a real service (`BACKEND.md`, section 8). `server/.env.example` leaves the six private variables blank. The other eight have public defaults.
+
 ## 7. What we would change

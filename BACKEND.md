@@ -202,7 +202,7 @@ Persistence and history were repeated on 30 December 2026 on `main` at `9b75e9e`
 | Server restart | A customer message, the move of GS-1022 to 18:00, two private previews (JPEG and PNG), a photo choice and a new conversation were the same after a restart without a new seed. The images came back with the same SHA-256. |
 | PostgreSQL restart | With the data kept and the server still running, every answer, the rows of all 28 tables and the uploaded files were the same. |
 | Sign-in after a restart | A token from before the restart still worked with the same `JWT_SECRET`. With another `JWT_SECRET` it got 401. |
-| History secret scan | 208 commits of the 11 GitHub branches and the pull requests, with 835 file versions: no key or password of a real service. The matches were demo accounts, test values and placeholders. The contents of 28 binary files and the text of pull request 3, which GitHub answers with 404, were not read. |
+| History secret scan | 208 commits of the 11 GitHub branches and the pull requests, with 835 file versions: no key or password of a real service. The matches were demo accounts, test values and placeholders. The contents of 28 binary files and the text of pull request 3, which GitHub answers with 404, were not read. A second scan the same day covered 225 commits and looked for 32 capital letters in a row, a form that a signing key can have, because the first patterns could miss a key without digits. It found nothing. |
 
 Both restarts were clean stops. A crash or a power cut was not tried.
 
@@ -224,6 +224,9 @@ The changes of 29 December 2026 leave these points open:
 - After a change of the opening hours the settings screen reminds the Superadmin of existing bookings, but it does not list them. A customer whose waiting booking is now outside the hours is told that the time is no longer free.
 - The settlement and the check of the seen schedule have not run against the live VNPay sandbox.
 - No test covers a booking that is cancelled while its previews are being uploaded. The contract asks for 404 and no stored file (`08-photos.md`).
+- A cancelled or refused payment has not been tried on the page of the VNPay sandbox. The tests use results that they sign themselves.
+- The screens changed on 29 December were checked for horizontal overflow at 360 px only, not at 768 and 1280 px.
+- `npm run seed` and `npm test` empty any unchanged version 2 database of this app, without a question. The demo needs a database of its own.
 
 ## Manual business checks
 

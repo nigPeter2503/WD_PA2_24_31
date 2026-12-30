@@ -937,3 +937,45 @@ Changed: The entry "Minh's answers on `9dafd39` and the `Tool` lines" is wrong a
 Rejected: Listing the mistake that `a379340` corrected as a mistake of an assistant in section 5 of HARNESS.md. The work order of 23 December asked to keep the status of a finished shoot after a move, and Đạt had approved that decision. The code did what was asked.
 
 By hand: Đạt confirmed who wrote the code. An assistant compared the files.
+
+### 2026-12-30 — D08 and D10: human gates and open gaps
+
+Tool: Claude Code (Opus 5.6), one session for the evidence and another for the prompt, the check and the documents
+
+Asked for: List the steps that one command does not undo, who ran each one and where that is recorded, find work that the team kept for itself, and list what was never verified (entry 17 of brief.md).
+
+Kept: The table of steps with its people and commits, the PA#2 screenshots and checker results as the work kept by the team, and three new gaps for BACKEND.md.
+
+Changed: `b8d7bff` adds section 6 to HARNESS.md and `6e2faf5` adds the gaps to section 10 of BACKEND.md. The check compared the merges and the force push with the activity list of GitHub, and the quoted rule with `e9c3157`. The report also found that the entry on `9dafd39` was wrong, which the correction above records. "Independent review of pull request 5" repeats the same wrong explanation, so the correction holds for it too.
+
+Rejected: The setup of the React project as work kept by the team. Its entry has `Tool: None`, but nothing says that this was a choice. The sandbox payments of 28 December are not used either until Minh says whether it was one. The report's proposal to count the mistake corrected in `a379340` as a mistake of an assistant, was not taken over either, because the code followed a work order that an assistant had drafted and Đạt had approved.
+
+By hand: Đạt read and approved the prompt before the session started.
+
+### 2026-12-30 — Independent review of pull request 6 and the record of the merges
+
+Tool: Claude Code (Opus 5.6), the separate agent that also reviewed pull requests 4 and 5
+
+Asked for: Review section 6 of HARNESS.md and the open gaps against the report, the rubric, the history and the activity list of GitHub before the merge.
+
+Kept: The merges and the force push with their dates and accounts, the quoted rule of `e9c3157`, and the statements about the payment hosts and the reminder command.
+
+Changed: `dee9ea5` corrects section 6. It adds the 24 direct pushes to `main`, marks the tag and the submission as planned, names the log entries as records, and says that nobody recorded who made each PA#2 capture. `4f50c7d` corrects the gap about the seed, because the seed refuses an old or changed database. `542f4cb` opens D08 again, because two rows name only an account. `deee438` adds a second secret scan. The first one looked for keys of 32 characters with at least one digit, and the sandbox key has none. The second scan found nothing.
+
+Rejected: Nothing from the review. One superfluous comma in the entry on D08 and D10 stays, because entries are not edited.
+
+By hand: Đạt gave the order for each merge of pull requests 2 to 5. For 4 and 5 the order was to merge if the independent review passes. An assistant ran the merge commands with Đạt's account. No teammate approved pull requests 4 and 5.
+
+### 2026-12-30 — Second round of the review of pull request 6
+
+Tool: Claude Code (Opus 5.6), the same separate agent
+
+Asked for: Check the corrections of the first round and look for new mistakes in them.
+
+Kept: The other corrections of the first round. The reviewer repeated the second secret scan and also found nothing.
+
+Changed: `aea6837` corrects two cells of the table in section 6: the record for the seed, and who sent the reminder e-mails. `593c807` takes a detail about the sandbox key out of BACKEND.md. The previous entry does not say how the assistant knew the form of that key. Đạt had sent a picture of the gateway's e-mail in the chat, to ask which values the local sandbox run needs, and the test key was in it. The assistant did not copy the key into any file or command. Đạt fills in the settings himself.
+
+Rejected: A third round. The reviewer gave the wording for the two cells and agreed to the merge with it.
+
+By hand: Đạt had decided to merge after a review that passes. An assistant did the review, the corrections and the merge.
