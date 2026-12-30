@@ -21,6 +21,8 @@ Use two spaces, single quotes, semicolons and one function component per file. U
 
 Call relative `/api` paths from [the contract](docs/api/README.md). Review contract changes first, then commit failing HTTP tests before implementation. Record the failure and rerun the original tests and full suite. For every contract edit, run the course checker on a fresh disposable seed as soon as the endpoint responds. Read its notes and failures before accepting the change. See `1f8c477` and `8cf312e` for the conversation examples.
 
+Run timing-dependent tests at least five times and record every result.
+
 Check role and ownership on the server, parameterize SQL and validate file contents and size. Calculate prices on the server. Recheck availability under the scheduling lock before confirming a deposit or moving a booking. Verify gateway signatures and apply each result once.
 
 When a rule or query depends on booking status, name all four statuses and state how each is handled.
