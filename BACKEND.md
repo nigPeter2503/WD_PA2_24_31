@@ -98,7 +98,16 @@ On 28 December 2026 Minh verified the success path on one booking, `GS-1024`, us
 | G9 remainder | After photo selection, `pay-1024-2` succeeded for 1,260,000 VND. The booking showed `Đã thanh toán đủ`. |
 | G9 delivery | The customer confirmed receipt. The booking showed `Hoàn thành`, confirmed receipt and displayed the final photo link. |
 
-The other sandbox checks of `docs/api/06-payments.md` were not run in the sandbox.
+On 30 December 2026 the payment flows of 29 December ran on `sandbox.vnpaytest.vn`, with a fresh seed and the code of `8d89cfb` in a local Docker setup. The commits after it, up to `dcc03e4`, change documents only. Đạt did the first three rows by hand. An assistant did the last one at Đạt's request, with the NCB test card that VNPay publishes. Times are ICT.
+
+| Check on 30 December 2026 | Who | Observed result |
+|---|---|---|
+| Schedule changed while the customer's page is open | Đạt | GS-1018 moved from 10:00 to 11:00. The payment button on the old page answered "Lịch chụp đã đổi sang 11:00 ngày 30/10/2026" and did not open the gateway. |
+| Payment started and left | Đạt | `pay-1018-1`, 207,000 VND, started at 13:15:40. The gateway showed the right amount. Nothing was paid, and no result came back before it ended at 13:30:40. |
+| Failed payment | Đạt | `pay-1019-2`, 1,260,000 VND, came back as failed at 13:18:35. GS-1019 stayed `Đã cọc 30%` and the app offered another attempt. Whether it was cancelled or refused on the gateway's page was not recorded. |
+| Payment after a failure | Assistant | `pay-1019-3`, 1,260,000 VND, succeeded at 13:22:41. GS-1019 became `Đã thanh toán đủ`. |
+
+Not run in the sandbox: the settlement of a payment without a result, the same returned text sent again, a changed or missing signature, and a result sent by another customer or the Admin. The server's tests cover them with results that they sign themselves.
 
 ### Integration checks
 
@@ -212,7 +221,7 @@ No independently linked decision is included here.
 
 ## 10. Not done
 
-A replay of every browser write and sandbox payment at each of the three viewport widths remains outstanding. The manual VNPay evidence covers both successful installments on GS-1024 and the final delivery state.
+A replay of every browser write and sandbox payment at each of the three viewport widths remains outstanding. The sandbox evidence in section 8 covers one width.
 
 The changes of 29 December 2026 leave these points open:
 
@@ -222,9 +231,9 @@ The changes of 29 December 2026 leave these points open:
 - Two people who change the same booking or the settings at once are not warned: the later save wins.
 - An Admin cannot withdraw a waiting proposal, and a customer can still agree to a time that was taken since. The deposit then refuses it.
 - After a change of the opening hours the settings screen reminds the Superadmin of existing bookings, but it does not list them. A customer whose waiting booking is now outside the hours is told that the time is no longer free.
-- The settlement and the check of the seen schedule have not run against the live VNPay sandbox.
+- The settlement of a payment has not run against the VNPay sandbox.
 - No test covers a booking that is cancelled while its previews are being uploaded. The contract asks for 404 and no stored file (`08-photos.md`).
-- A cancelled or refused payment has not been tried on the page of the VNPay sandbox. The tests use results that they sign themselves.
+- One failed payment came back from the VNPay sandbox. Cancelling and a refusal by the bank were not tried apart from each other there.
 - The screens changed on 29 December were checked for horizontal overflow at 360 px only, not at 768 and 1280 px.
 - `npm run seed` and `npm test` empty any unchanged version 2 database of this app, without a question. The demo needs a database of its own.
 
