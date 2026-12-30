@@ -1051,3 +1051,19 @@ Rejected: The client build remained an additional step because no independent bu
 By hand: Minh manually integrated the draft into HARNESS.md, reviewed the Markdown, committed section 2 as `4e2497a`, pushed it and checked GitHub Actions. Codex reviewed the evidence without rerunning the historical tests.
 
 Verification: Codex independently confirmed that all five jobs passed in the [M12 push run](https://github.com/nigPeter2503/WD_PA2_24_31/actions/runs/52708250516) for `4e2497a`.
+
+### 2026-12-30 — M13 Rehearse the gates in a fresh checkout and document the setup
+
+Tool: OpenAI Codex (GPT-6)
+
+Asked for: Guide Minh through a fresh-copy rehearsal and draft section 3 of `HARNESS.md` and the checks in `README.md`.
+
+Kept: Codex drafted the setup, commands and cleanup instructions in both files. Minh personally reviewed both files, accepted responsibility for their contents, and committed and pushed them as `e845222`.
+
+Changed: During setup, Minh found an empty image variable and no running rehearsal container. He resolved the image ID and started a disposable container. The draft uses a single-line Docker command, checks readiness and database identity, and puts cleanup in a PowerShell `finally` block.
+
+Rejected: None. Codex checked the syntax of all three PowerShell blocks and matched all six commands across the documents. Codex did not run the revised instructions end to end.
+
+By hand: Minh performed the rehearsal at `0650f45` in a fresh checkout using Node.js 22.24.0, npm 10.9.9 and disposable PostgreSQL 17.12. He verified zero initial public tables, installed both packages with `npm ci --ignore-scripts`, ran all five gates, built the client and checked its production files. All commands exited with `0`. The HTTP suite passed 267/267 in 135.954 seconds with no skips, cancellations or todos. Minh checked the Git diffs and confirmed removal of the container and temporary environment variables.
+
+Verification: Codex independently confirmed that all five jobs passed in the [M13 push run](https://github.com/nigPeter2503/WD_PA2_24_31/actions/runs/52728642582) for `e845222`.
