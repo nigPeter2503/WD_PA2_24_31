@@ -1389,3 +1389,45 @@ Changed: `a922b59` cites the five passing CI jobs on `81b4529`, the rehearsal at
 Rejected: Treating green CI on main as the final-tag rehearsal or marking the score as agreed.
 
 By hand: None for this assistant run. Team sign-off is pending.
+
+### 2026-12-30 — Apply the incident and review rules
+
+Tool: Codex (GPT-6)
+
+Asked for: Address Đạt's remaining rules and CI findings in PR #8.
+
+Kept: The checker rule in `176f75d` and the assertion rule in `bbaae03`.
+
+Changed: `348d610`, `edbff0f` and `6588d86` add I1, I3 and I4 in separate commits. `f522b98` documents CI on every push. `233f25d` restores owner approval, Git identity and commit attribution rules. Both package lint scripts passed locally.
+
+Rejected: Combining the three incident rules in a single commit.
+
+By hand: Đạt identified the missing rules in the PR review.
+
+### 2026-12-30 — Record push attribution
+
+Tool: Codex (GPT-6)
+
+Asked for: Resolve who operated the five ordinary pushes and the 11 November force push for `bob35306`.
+
+Kept: The GitHub event counts and the old and new tips, `fff6158` and `ea92e95`.
+
+Changed: `3750b40` records Nghị's confirmation in HARNESS §6. The two tips diverge from `bda59df`, with two commits on the old side and one Screen 2 documentation commit on the replacement side.
+
+Rejected: Recording a presumed reason for the force push as established fact.
+
+By hand: Nghị confirmed that an assistant ran all five ordinary pushes and that he ran the force push. The reason at the time was not confirmed.
+
+### 2026-12-30 — Reconcile contributions and propose revised marks
+
+Tool: Codex (GPT-6)
+
+Asked for: Credit each member's work and reassess PA#5 after integrating the gates.
+
+Kept: The planned 40/30/30 shares, the six rubric criteria and their evidence.
+
+Changed: `3750b40` adds the completed work to HARNESS §1 and reconciles §§4–5 with the rules commits. `851559a` proposes 83/100 across the six criteria and records the remaining checks.
+
+Rejected: Reusing the pre-integration estimate or reporting the revised estimate as a team decision.
+
+By hand: Nghị confirmed that team agreement is still pending.
