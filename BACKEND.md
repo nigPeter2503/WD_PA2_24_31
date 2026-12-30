@@ -117,7 +117,7 @@ The fixes of 29 December 2026 ran on Node 22 and PostgreSQL 17 with disposable d
 `454b09d` (2026-12-27) changed one expectation of `c5a-booking-changes.test.js`. In its race test two bookings ask for the same photographer at once. When GS-1019 wins, it goes to another day at the same time. The first version expected `booking_milestones`, `bookings` and `jobs` to change. The current one expects `bookings` and `jobs`.
 
 - **The old list was wrong.** The date is `bookings.shoot_date`. `booking_milestones` holds the times, people and room, and this move leaves them as they are.
-- **The rule did not change.** R7, the contract and the schema stayed the same, so the edit went against the team's own rule of `7f3981f`: a test changes only when the rule itself changed. Minh proposed the change, not an assistant, because the wrong list blocked C5a.
+- **The rule did not change.** R7, the contract and the schema stayed the same, so the edit went against the team's own rule of `7f3981f`: a test changes only when the rule itself changed. Minh proposed the change, because the wrong list blocked C5a.
 - **The test did not become weaker.** It still compares the list exactly. The table shows runs in which GS-1019 was made to win, with deliberate faults in temporary copies of the code at `9b75e9e`.
 
 | Fault | Current version | First version |
