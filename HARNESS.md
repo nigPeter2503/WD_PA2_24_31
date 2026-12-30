@@ -67,7 +67,7 @@ Four incidents from three milestones: PA#2, PA#4 and the final build. An automat
 
 ## 6. Human gates
 
-One command does not undo these steps, so a person must decide on each of them. The barrier is a rule: [AGENTS.md](AGENTS.md), section 12, asks for a separate permission for every Git write and for reaching a database or a network service. Since 2026-12-30, 13:37 a GitHub ruleset also guards `main`. It asks for a pull request with one approval and five green CI jobs, and it refuses a force push. Pull requests 1 to 3 were merged before the ruleset existed, and 4 to 6 while it was switched off.
+One command does not undo these steps, so a person must decide on each of them. The barrier is a rule: section 12 of `AGENTS.md`, in the version of `88fca96` that these steps were done under, asks for a separate permission for every Git write and for reaching a database or a network service. Since 2026-12-30, 13:37 a GitHub ruleset also guards `main`. It asks for a pull request with one approval and five green CI jobs, and it refuses a force push. Pull requests 1 to 3 were merged before the ruleset existed, and 4 to 6 while it was switched off.
 
 | Step | Who ran it | Record |
 |---|---|---|
