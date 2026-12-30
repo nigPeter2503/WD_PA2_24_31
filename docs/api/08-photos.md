@@ -1359,7 +1359,7 @@ The third refusal, for a booking in `Hoàn thành`, has no example here: on a fr
 
 ## Checks outside the examples
 
-The checker compares the status and, for JSON, the names of the fields. These points need tests of their own, each on a fresh seed. `server/test/c7b-photos.test.js` tests them, except a cancellation during an upload, which has no test yet.
+The checker compares the status and, for JSON, the names of the fields. These points need tests of their own, each on a fresh seed. `server/test/c7b-photos.test.js` tests them, with two exceptions. For the restart, `c7b-photos.test.js` and `c7c-selection.test.js` only make the app again on the same data, and a real restart was checked separately (`BACKEND.md`). A cancellation during an upload has no test yet.
 
 | Point | What the test compares |
 |---|---|
