@@ -867,3 +867,17 @@ Changed: Two blocking findings. A sentence in section 4 of HARNESS.md had become
 Rejected: Splitting `20c9fc2` and `a91b6b3`, which hold more than one concern, because pushed commits stay as they are.
 
 By hand: Đạt decided on this way of reviewing and on the merge after it. An assistant did the review. No teammate has approved the pull request.
+
+### 2026-12-30 — Second round of the review of pull request 4
+
+Tool: Claude Code (Opus 5.6), the same separate agent
+
+Asked for: Check the corrections of the first round and look for new mistakes in them.
+
+Kept: The corrections of the first round. The reviewer found all eleven findings closed.
+
+Changed: The previous entry says that every commit named in the text exists. `551d7dc` is the exception: it is not in this repository, and BACKEND.md says so. The reviewer compared the commits with the text and did not run lint, the contract checker or the tests. Those results come from the runs of D01 to D04. `7d8d70c` corrects PA5-TASKS.md, which called `454b09d` a decision of the team although Minh proposed it. `1bbf538` removes "not an assistant" from BACKEND.md, because Minh's answer does not say that.
+
+Rejected: A third round. The reviewer gave the wording of the corrections and agreed to the merge with them.
+
+By hand: Đạt had decided to merge after a review that passes. An assistant did the review and the corrections.
