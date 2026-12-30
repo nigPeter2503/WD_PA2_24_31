@@ -881,3 +881,17 @@ Changed: The previous entry says that every commit named in the text exists. `55
 Rejected: A third round. The reviewer gave the wording of the corrections and agreed to the merge with them.
 
 By hand: Đạt had decided to merge after a review that passes. An assistant did the review and the corrections.
+
+### 2026-12-30 — Minh's answers on `9dafd39` and the `Tool` lines
+
+Tool: none for the answers. Claude Code (Opus 5.6) wrote this entry.
+
+Asked for: Settle two open questions: who did the work in `9dafd39`, and whether the ten `Tool` lines that `c305690` shortened are right.
+
+Kept: Minh's answers on pull request 4. Minh did the work on moves and cancellations in `9dafd39`, with Codex as an adviser, and answers for the mistake that `a379340` corrected. All ten lines with `Tool: Codex` are right. Which model Codex used at that time is not confirmed.
+
+Changed: Nothing in the older entries. This entry completes "C5a handoff and integration", which names `9dafd39`.
+
+Rejected: `9dafd39` as a mistake of an assistant in section 5 of HARNESS.md, because Minh did that work.
+
+By hand: Minh gave the answers. Đạt explained the part on `9dafd39`.
