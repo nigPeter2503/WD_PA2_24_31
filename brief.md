@@ -18,6 +18,7 @@ The team supplied an edited compilation on 28 December 2026. The Vietnamese text
 | 12–13 | F14 and F13, `6c683b7` to `85632a3` |
 | 14 | PA5, tasks D02 and D01 |
 | 15 | PA5, tasks D03 and D04 |
+| 16 | PA5, tasks D05, D06 and D07 |
 
 The exact original turns remain unavailable for groups 1 to 8. Other missing sources include early contracts, C1–C4, original C5a, C5b, payment review, C6a, C6b-R, C7, C8a, F1a, later integration and verification, assessment, packaging and handoff. No wording has been inferred from commits. The earlier log's pending-prompt notes refer to the original turns.
 
@@ -286,4 +287,70 @@ Save it in English as `D:\Do_AN\WEB\PA\PA5\D03-D04_Incidents_2026-12-29.md`. If 
 8. How to reproduce: commands and versions.
 
 Done when: every incident has its wrong commit, its fix and a check that is red before and green after, every commit named opens, and all `gsd03-` resources are removed. In your final reply give the path of the report, one line for each incident saying whether it holds, and the list of what is not confirmed.
+````
+
+## 16. 30/12/2026 — D05, D06 and D07: reminders, persistence and secrets
+
+Sent without a change, with a short background note about the project. Đạt read and approved it shortly after the session had started.
+
+````text
+# Prompt 3 — D05, D06 and D07: reminders, persistence and secrets on the current code
+
+## Goal
+Repeat three checks of GradStudio (PA#5) on the current code and report the real results. The earlier results in `BACKEND.md` are from older revisions: the reminder code and the database schema have changed since. The results go into `BACKEND.md` and into section 6 (Human gates) of `HARNESS.md`. The graders open every commit we name.
+This is a verification task: do not change the repository and do not commit.
+
+## Sources
+- Repository: https://github.com/nigPeter2503/WD_PA2_24_31. Test the code of `main`, and name the exact commit in the report. The branches `pa5/backend-review` and `pa5/quality-gates` are open work: only scan them for secrets in D07.
+- `BACKEND.md` for the setup, the demo accounts and the earlier results ("Mailpit acceptance", "Browser, persistence and history checks").
+- `docs/api/05-bookings.md`, `docs/api/08-photos.md`, `docs/api/09-reminders.md`.
+- Rubric: `D:\Do_AN\WEB\PA\PA5\PA5-rubric-harness-and-ai-dossier.pdf`, criterion 5.
+
+## Environment
+- Clone the repository with its full history into your session's temporary folder and work only there.
+- Use Docker with `node:22-slim`, `postgres:17` and `axllent/mailpit`, all already on this computer. If Docker is still starting, wait for it. Prefix everything you create with `gsd05-` and remove exactly those at the end. Do not touch existing containers, and do not publish ports that they use.
+- `npm ci --ignore-scripts` in `server/`. Use `APP_NOW=2026-10-23T17:00:00+07:00`, dummy secrets and a new empty database for each scenario. `npm run seed` refuses a database with an older schema.
+- All mail goes to Mailpit inside your Docker network. Read the counts through its API.
+
+## D05 — Reminders with Mailpit
+Start each scenario with a new seed and an empty mailbox. Record the count before and after, the recipient, and the text of the message.
+1. **One due reminder.** Run `npm run reminders` once. Expect one message for GS-1022.
+2. **No duplicate.** Run it again, and again after a restart of the server. Expect no new message, and the same message id.
+3. **None after a cancellation.** Cancel GS-1022 as Admin Thảo through `PATCH /api/bookings/GS-1022` before the first run. Expect none, and no reminder of GS-1022 in the customer's list.
+4. **None for a finished booking.** See the row "Finished before sending" in `BACKEND.md` for the setup.
+5. **After a move.** Move GS-1022 to a free time before the first run. Compare what the customer's list says with what is sent, by the rules of `09-reminders.md`.
+
+## D06 — Data survives a restart
+1. With one database and one upload folder, make these changes through the API: a customer message, a move of a booking, a private preview uploaded by staff, a photo choice if the state allows it, and a new conversation if the state allows it.
+2. Read them back, stop the server, start it again **without a new seed**, and read them again. Compare the answers and the bytes of the image.
+3. Restart the PostgreSQL container as well, with its data kept, and read them once more.
+4. Sign in before the restart and use the same token after it, with the same `JWT_SECRET`. Then start with another `JWT_SECRET` and record the answer.
+
+## D07 — Secrets in the Git history
+1. Scan every commit on every branch and tag of the remote, and the commits of the pull requests: names of files that were ever committed, and the content of every text blob. List the exact patterns you used. Look for private keys, tokens of known services, payment-gateway keys, mail passwords, `JWT_SECRET` values and database URLs with a password.
+2. Look at binary files by name and type, and say what you did not inspect.
+3. Look at the workflow file on `pa5/quality-gates` and at the text of the pull requests and their comments.
+4. Check that `server/.env.example` lists the variables, and that the secret ones have no value.
+5. Sort every match into: a real secret, a value that works only on a local machine or in a test, a placeholder, or a false match. The rubric counts only keys and passwords of real services. **Never copy a value into the report**: give the commit, the file and the kind.
+6. If you find a real secret, stop this part and put it first in your final reply.
+
+## Limits
+- Do not commit, push, open a pull request or comment on GitHub.
+- The folders `D:\Do_AN\WEB\PA\GradStudio*` are read-only.
+- Do not open `.env`, `.env.local` or `marking.env`. Do not call the real VNPay and do not send e-mail outside. Do not download a scanning tool.
+- Do not write passwords, tokens or keys into the report, except to say that a demo account from `BACKEND.md` was used.
+- Report the real results. If something differs from what this prompt expects, report the difference and do not repeat the run until it fits. For anything you did not run, write "Not run" and the reason.
+
+## Report
+Save it in English as `D:\Do_AN\WEB\PA\PA5\D05-D07_Verification_2026-12-30.md`. If the file exists, add a suffix and do not overwrite it. Contents:
+1. Summary: 5 lines at most.
+2. D05: a table with one row for each scenario: setup, command, count before and after, result.
+3. D06: a table with one row for each piece of data: before, after the server restart, after the database restart.
+4. D07: the number of commits, branches and files scanned, the patterns, and the sorted matches.
+5. Text for `BACKEND.md`: two short tables in the style of the existing ones, with the revision and the environment.
+6. Differences from the earlier results in `BACKEND.md`.
+7. Not confirmed / Not run.
+8. How to reproduce: commands and versions.
+
+Done when: every scenario has a result with its revision, every commit named opens, and all `gsd05-` resources are removed. In your final reply give the path of the report, one line for each of D05, D06 and D07, and the list of what is not confirmed.
 ````
