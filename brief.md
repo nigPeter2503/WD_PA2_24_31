@@ -19,7 +19,7 @@ The team supplied an edited compilation on 28 December 2026. The Vietnamese text
 | 14 | PA5, tasks D02 and D01 |
 | 15 | PA5, tasks D03 and D04 |
 
-The exact original turns remain unavailable for these groups. Other missing sources include early contracts, C1–C4, original C5a, C5b, payment review, C6a, C6b-R, C7, C8a, F1a, later integration and verification, assessment, packaging and handoff. No wording has been inferred from commits. The earlier log's pending-prompt notes refer to the original turns.
+The exact original turns remain unavailable for groups 1 to 8. Other missing sources include early contracts, C1–C4, original C5a, C5b, payment review, C6a, C6b-R, C7, C8a, F1a, later integration and verification, assessment, packaging and handoff. No wording has been inferred from commits. The earlier log's pending-prompt notes refer to the original turns.
 
 ## Supplied compilation
 
