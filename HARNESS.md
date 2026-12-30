@@ -48,7 +48,7 @@ Four incidents from three milestones: PA#2, PA#4 and the final build. An automat
 
 - **Produced:** Claude Code wrote three contract examples in `a7ceb64` with the shoot type `Chân dung cá nhân`. The catalogue has no such type.
 - **Caught by:** the lecturer's contract checker, as soon as the code answered: 245 of 246 at `e144c19`, with 400 instead of 409.
-- **Fix:** `1f8c477`, 246 of 246. The same edit also replaced a correct value at line 97 of `docs/api/03-conversations.md`. The checker prints that as a note and not as a failure, so it stayed until PA#5. `aef00e1` puts it back.
+- **Fix:** `1f8c477`, 246 of 246. The same edit also replaced a correct value at line 97 of `docs/api/03-conversations.md`. The checker prints that as a note and not as a failure, so it stayed until PA#5. `8cf312e` puts it back.
 - **Rule:** proposed, not in `AGENTS.md` yet: "After a change in `docs/api/`, run the contract checker on a fresh seed as soon as the code answers, and read its notes as well as its failures."
 
 ### I3. A reminder for a finished booking (PA#4)
