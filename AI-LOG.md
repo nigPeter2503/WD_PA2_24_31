@@ -839,3 +839,17 @@ Changed: None. The output Minh shared showed no errors or warnings, so no source
 Rejected: None. The assistant reviewed the configuration and the supplied output without rerunning ESLint.
 
 By hand: Minh ran `npm --prefix client run lint` from the repository root in PowerShell and checked `$LASTEXITCODE`. It returned `0`.
+
+### 2026-12-30 — M04 Configure and run server ESLint
+
+Tool: OpenAI Codex (GPT-6)
+
+Asked for: Review the first local server lint result and record Minh's manual setup and verification.
+
+Kept: Commit `3f366b9` applies the recommended ESLint rules with Node.js globals to server modules, tests and `eslint.config.js`.
+
+Changed: Minh added the lint configuration, script and development dependencies in `3f366b9`. The first run flagged `no-unused-vars`, `no-control-regex`, `no-unsafe-finally` and `preserve-caught-error`. The commit left the source and tests unchanged so CI could reproduce the findings.
+
+Rejected: None. The assistant reviewed the commit and Minh's terminal output without rerunning ESLint.
+
+By hand: Minh configured ESLint for the server and ran `npm --prefix server run lint` in PowerShell. ESLint reported 28 errors and 0 warnings. Minh checked `$LASTEXITCODE` and confirmed exit code `1`.
