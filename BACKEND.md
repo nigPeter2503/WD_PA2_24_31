@@ -98,7 +98,7 @@ On 28 December 2026 Minh verified the success path on one booking, `GS-1024`, us
 | G9 remainder | After photo selection, `pay-1024-2` succeeded for 1,260,000 VND. The booking showed `Đã thanh toán đủ`. |
 | G9 delivery | The customer confirmed receipt. The booking showed `Hoàn thành`, confirmed receipt and displayed the final photo link. |
 
-On 30 December 2026 the payment flows of 29 December ran on `sandbox.vnpaytest.vn`, with a fresh seed and the code of `8d89cfb` in a local Docker setup. The commits after it, up to `dcc03e4`, change documents only. Đạt did the first three rows by hand. An assistant did the last one at Đạt's request, with the NCB test card that VNPay publishes. Times are ICT.
+On 30 December 2026 some of the payment flows of 29 December ran on `sandbox.vnpaytest.vn`, with a fresh seed and the code of `8d89cfb` in a local Docker setup. The commits after it, up to `dcc03e4`, change documents only. Đạt did the first three rows by hand. An assistant did the last one at Đạt's request, with the NCB test card that VNPay publishes. Times are ICT.
 
 | Check on 30 December 2026 | Who | Observed result |
 |---|---|---|
@@ -107,7 +107,7 @@ On 30 December 2026 the payment flows of 29 December ran on `sandbox.vnpaytest.v
 | Failed payment | Đạt | `pay-1019-2`, 1,260,000 VND, came back as failed at 13:18:35. GS-1019 stayed `Đã cọc 30%` and the app offered another attempt. Whether it was cancelled or refused on the gateway's page was not recorded. |
 | Payment after a failure | Assistant | `pay-1019-3`, 1,260,000 VND, succeeded at 13:22:41. GS-1019 became `Đã thanh toán đủ`. |
 
-Not run in the sandbox: the settlement of a payment without a result, the same returned text sent again, a changed or missing signature, and a result sent by another customer or the Admin. The server's tests cover them with results that they sign themselves.
+Not run in the sandbox: the settlement of a payment without a result, the same returned text sent again, a changed amount, a changed or missing signature, and a result sent by another customer or the Admin. The server's tests cover them with results that they sign themselves.
 
 ### Integration checks
 
@@ -221,7 +221,7 @@ No independently linked decision is included here.
 
 ## 10. Not done
 
-A replay of every browser write and sandbox payment at each of the three viewport widths remains outstanding. The sandbox evidence in section 8 covers one width.
+A replay of every browser write and sandbox payment at each of the three viewport widths remains outstanding. The sandbox evidence in section 8 does not say at which width it ran.
 
 The changes of 29 December 2026 leave these points open:
 
