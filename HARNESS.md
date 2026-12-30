@@ -2,6 +2,12 @@
 
 ## 1. Team
 
+| Member | PA#5 work evidenced so far | Evidence |
+|---|---|---|
+| Ngô Gia Minh (24120095) | Set up formatting, server lint and the Actions workflow. | `8dacad9`, `3f366b9`, `9d5e549` on `pa5/quality-gates` |
+| Nguyễn Đức Đạt (24120037) | Reviewed the C5a assertion and documented the test history. | `f335d64` on `pa5/backend-review` and the PR #3 review log |
+| Tô Lãng Nghị (24120101) | Prepared the shared outline and traced ten changes to the rules file. | `4032a23`, `442041e` and the N03/N04 log |
+
 ## 2. The gates
 
 ## 3. How to run them
@@ -38,3 +44,9 @@ For N05, [PA5-TASKS.md](PA5-TASKS.md) proposes an incident-linked contract-check
 ## 6. Human gates
 
 ## 7. What we would change
+
+We would run lint on the first prototype push. Replaying `npm run lint` at `ff07823` caught a title assignment during render. At `6434757` each page sets its title in an effect and lint passes. A required check would have surfaced this before the next screen was built.
+
+For concurrent booking moves, we would exercise each winner separately before accepting a green suite. The C5a-F1 log records a passing suite that missed the failing GS-1019 path. We would retain the first test, record both outcomes and review any change to the expected tables separately from the implementation.
+
+We would also check the log format at each review. The PA#3 review found nine earlier requests rewritten in `6e5a106`. An agreed template and dated corrections would preserve the original wording and the reason for each correction.
