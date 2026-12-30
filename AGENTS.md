@@ -36,7 +36,9 @@ When a rule or query depends on booking status, name all four statuses and state
 
 ## Review and log
 
-Ask the owner before changing dependencies, tests, the contract or lint rules. Keep one concern per commit under your own identity. Check the diff and send the comparison before opening a PR. Minh reviews Nghị, Nghị reviews Đạt and Đạt reviews Minh. Record findings, fix them separately, obtain approval and merge with a merge commit.
+Get explicit owner approval before each commit, push or merge and before changing dependencies, tests, the contract or lint rules. Keep your Git identity and omit AI attribution from commit messages.
+
+Keep one concern per commit. Check the diff and share the comparison before opening a PR. Minh reviews Nghị, Nghị reviews Đạt and Đạt reviews Minh. Fix findings separately and use a merge commit after review approval.
 
 Append a dated entry under `## PA#5` in `AI-LOG.md` after each task. Preserve earlier entries. Use separate paragraphs and distinguish assistant checks from human checks.
 
