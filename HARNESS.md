@@ -67,4 +67,22 @@ Four incidents from three milestones: PA#2, PA#4 and the final build. An automat
 
 ## 6. Human gates
 
+One command does not undo these steps, so a person decides on each of them. The barrier is a rule: [AGENTS.md](AGENTS.md), section 12, asks for a separate permission for every Git write. No GitHub setting enforced it when we checked on 2026-12-30: the ruleset for `main` was switched off.
+
+| Step | Who ran it | Record |
+|---|---|---|
+| Merge of pull request 1 into `main` | Minh, by hand, 2026-12-28 | `fb8d0ab` |
+| Merges of pull requests 2 to 5 | An assistant with Đạt's account, each time on Đạt's order, 2026-12-29 and 2026-12-30 | `2c16448`, `9b75e9e`, `8d89cfb`, `6d8a13b` |
+| Force push that replaced two commits on `main` | The account `bob35306`, 2026-11-11. Not confirmed whether by hand | GitHub activity of `main`: `fff6158` to `ea92e95` |
+| Two payments on the VNPay sandbox | Minh, by hand, 2026-12-28 | `BACKEND.md`, section 8 (`9898e6c`) |
+| New seed, which empties the database | Assistants and CI, recorded on disposable databases only | Never list in `AGENTS.md`; `BACKEND.md`, section 8 |
+| Reminder e-mails | Assistants, recorded to Mailpit only | `BACKEND.md`, section 8 |
+| Tag `final` and the submission | Đạt, by hand, after the last merge | The tag |
+
+The server refuses every payment page outside two sandbox hosts (`server/src/payments.js`). `npm run reminders` has no such check: it uses whatever mail server is set.
+
+**Work we kept for ourselves: the official screenshots and checker results of PA#2.** The first rules file (`e9c3157`) forbade assistants to create them, because "these must be real captures made by a team member". An assistant could have invented a result. The log entry "Sửa Screen 2" of 2026-11-11 leaves them to the members under Rejected. The files are in `18d196c` and `8f8fe1b`.
+
+**Secrets.** A scan of 208 commits on 2026-12-30 found no key or password of a real service (`BACKEND.md`, section 8).
+
 ## 7. What we would change
