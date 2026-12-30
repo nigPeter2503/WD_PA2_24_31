@@ -87,7 +87,7 @@ By hand: <what you did yourself, or none>
 - `Changed` and `Rejected` name things that a reader finds in the commits. If nothing went wrong, name the checks that ran. Never invent a problem.
 - The date of the entry is the date of its commit. The rubric compares the two.
 - Never edit or delete an old entry. A correction is a new entry with its own date.
-- `brief.md` is not part of the PA5 hand-in. State the request in `Asked for`, and do not refer to a prompt number.
+- `Asked for` states the request in one sentence. A member who keeps the full prompt puts it word for word into `brief.md`, under `## PA#5`, and names it in `Asked for`. The rubric does not ask for `brief.md`.
 - `AGENTS.md` still shows the PA4 template without `By hand`. Until N05 updates it, use the format above.
 
 ## Review round before every pull request
@@ -104,6 +104,8 @@ Every change passes one round **before** the pull request opens. The author chec
 2. The reviewer reads the whole diff against the same list and answers with findings, or with "no findings" and what was checked.
 3. The author fixes the findings in new commits and never rewrites the old ones. The reviewer looks at the fixes.
 4. The author opens the pull request. The reviewer approves it on GitHub, so that the review leaves a record, and then it is merged.
+
+**Exception since 30 December 2026.** Đạt decided for pull requests of the backend review that an independent review of the whole diff, by a reviewer who did not write it, takes the place of the approval by a teammate. The pull request opens first and names the result. `AI-LOG.md` says who reviewed it. Teammates can still comment.
 
 **Review list**
 
@@ -167,7 +169,7 @@ The rubric asks for a red run or commit for every gate in section 2. The client 
 
 | Step | Do | Check before you go on |
 |---|---|---|
-| 1 | D02. Give Minh the reason for the changed assertion in `454b09d` for section 2 | The text says what changed, why the old expectation was wrong, that the rule itself did not change, and that the first version still passes 15 of 16. Without it the rubric can count the test as weakened |
+| 1 | D02. Give Minh the reason for the changed assertion in `454b09d` for section 2 | The text says what changed, why the old expectation was wrong, that the rule itself did not change, and that the result of the first version depends on which booking wins the race: 15 of 16 or 16 of 16. Without it the rubric can count the test as weakened |
 | 2 | D03 and D04. Write each incident with the form below, starting from the two candidates | Run the check at the commit before the fix and see it fail, then at the fix and see it pass |
 | 3 | Ask Nghị for the rule each incident led to, or write why none was needed | The rule has a row in section 4 with the same SHA |
 | 4 | D05 to D07 on the current `main` | Each result names the revision and the environment |
@@ -176,7 +178,7 @@ The rubric asks for a red run or commit for every gate in section 2. The client 
 
 **Form for an incident:** what the assistant produced · which check caught it · the command that shows it · the commit of the fix · the rule added, or why none was needed.
 
-**Candidates from PA4:**
+**Candidates from PA4 and from the fixes of 29 December:**
 
 | Incident | Caught by | Commits |
 |---|---|---|
@@ -189,19 +191,19 @@ The rubric asks for a red run or commit for every gate in section 2. The client 
 
 ### P0 — Trace failures to fixes
 
-- [ ] D01 Compare original RED tests with implementation commits and subsequent GREEN runs.
-- [ ] D02 Review the C5a date-only move assertion. Distinguish the original replay from the corrected integration suite, and write the reason for the change for `HARNESS.md`.
-- [ ] D03 Identify at least two PA4 incidents with evidence of an assistant mistake. Include an automated detection if available. An expected RED test alone does not establish an AI mistake.
+- [x] D01 Compare original RED tests with implementation commits and subsequent GREEN runs.
+- [x] D02 Review the C5a date-only move assertion. Distinguish the original replay from the corrected integration suite, and write the reason for the change for `HARNESS.md`.
+- [x] D03 Identify at least two incidents from PA4 or from the fixes of 29 December, with evidence of an assistant mistake. Include an automated detection if available. An expected RED test alone does not establish an AI mistake.
 - [ ] D04 Match each incident to the faulty output, detecting check, fix SHA and resulting rule or reason no rule was needed.
 
 ### P1 — Verify remaining risks
 
-- [ ] D05 Check Mailpit for one due reminder, no duplicate on rerun and none after cancellation.
-- [ ] D06 Verify data persists across a server restart without reseeding.
-- [ ] D07 Review secret exposure across Git history. Report findings without copying secret values.
+- [x] D05 Check Mailpit for one due reminder, no duplicate on rerun and none after cancellation.
+- [x] D06 Verify data persists across a server restart without reseeding.
+- [x] D07 Review secret exposure across Git history. Report findings without copying secret values.
 - [ ] D08 Document who controlled irreversible operations and where each decision is recorded. Include one deliberately non-delegated task with a matching AI log entry.
 - [ ] D09 Write and commit sections 5–6 of `HARNESS.md` and check the incident references against Git.
-- [ ] D10 List remaining verification gaps, including any untested browser flows or viewport widths.
+- [x] D10 List remaining verification gaps, including any untested browser flows or viewport widths.
 
 **Done when** section 5 has at least three incidents together with the one from N07, and section 6 names a person and a record for every step. Identify the exact revision and environment for each reported test result.
 
@@ -222,7 +224,7 @@ Nghị owns `AGENTS.md` and `SELF_ASSESSMENT_REPORT.md`, and reviews the whole o
 
 **Candidate from PA2:** the assistant set `document.title` directly while a component rendered, in `src/App.jsx` at `ff07823`. ESLint reported "This value cannot be modified". Fixed in `6434757`, which moves the titles into effects.
 
-**Rules that can trace to an incident:** "Run the contract checker after every change of `docs/api/` and before the commit" to `1f8c477`, and "Never change an assertion to make a test pass. If the test is wrong, say why in the commit and in `HARNESS.md`" to `454b09d`. Add a rule only if the team will follow it.
+**Rules that can trace to an incident.** Section 5 of `HARNESS.md` proposes four, one for each incident: run lint before every commit (I1), run the contract checker after a change in `docs/api/` as soon as the code answers and read its notes (I2), name all four statuses in a rule that depends on the booking status (I3), and run a test that depends on timing at least five times (I4). Add each one in its own commit, add its row in section 4, and tell Đạt the commit for section 5. A rule that is not added needs a reason there. A fifth comes from `454b09d`, which Minh proposed: "Never change an assertion to make a test pass. If the test is wrong, say why in the commit and in `HARNESS.md`."
 
 **The short `AGENTS.md`** has about 500 words, down from almost 4,000. Keep the stack, the commands as in section 3, the conventions and the never list. Update the log template to the format above, and add the rules for English and for the review round. Remove the PA4 deadline, work orders and finished C5a instructions: Git keeps them. The never list is about this product, for example never commit `.env`, never edit or skip a test to make it pass, and never call the payment gateway outside its sandbox.
 

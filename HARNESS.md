@@ -43,7 +43,56 @@ The PA#5 rows above describe the private handoff prepared after the original ten
 
 ## 5. Self-review
 
+Four incidents from three milestones: PA#2, PA#4 and the final build. An automated check caught I1 and I2. Both checks were started by hand, because the repository had no CI yet. The milestone follows the date of the wrong commit: PA#4 closed on 2026-12-23. The log keeps the entries behind I2 and I4 under `## PA#4`, because that work completed PA#4. For each incident an entry in [AI-LOG.md](AI-LOG.md) names the assistant.
+
+### I1. Page title written during render (PA#2)
+
+- **Produced:** Codex built the placeholder routes in `ff07823`. `ScreenPlaceholder` in `src/App.jsx` assigned `document.title` while it rendered.
+- **Caught by:** ESLint, with `npm run lint`: 1 error at line 21, "This value cannot be modified". The build had passed. We ran lint again in PA#5: it fails at `ff07823` and passes at `6434757`.
+- **Fix:** `6434757` sets the titles in `useEffect`, in the files of `src/pages/`.
+- **Rule:** proposed, not in `AGENTS.md` yet: "Run `npm run lint` before every commit and fix every error without `eslint-disable`."
+
+### I2. A shoot type that does not exist (final build)
+
+- **Produced:** Claude Code wrote three contract examples in `a7ceb64` with the shoot type `Chân dung cá nhân`. The catalogue has no such type.
+- **Caught by:** the lecturer's contract checker, once the endpoint existed (`a8295ec`). We ran it again in PA#5: 245 of 246 at `e144c19`, the commit before the fix, with 400 instead of 409.
+- **Fix:** `1f8c477`, 246 of 246. The same edit also replaced a correct value at line 97 of `docs/api/03-conversations.md`. The checker prints that as a note and not as a failure, so it stayed until PA#5. `8cf312e` puts it back.
+- **Rule:** proposed, not in `AGENTS.md` yet: "After a change in `docs/api/`, run the contract checker on a fresh seed as soon as the code answers, and read its notes as well as its failures."
+
+### I3. A reminder for a finished booking (PA#4)
+
+- **Produced:** Codex wrote the reminder queries in `d8c30cd`. They left out only `Đã hủy`, so a customer who already had the photos could still get a reminder. The contract had not named this case.
+- **Caught by:** a review of the running application on 2026-12-28, then the tests in `b455b53`: 0 of 2.
+- **Fix:** the contract in `6c683b7` and the code in `d9fe8e3`: 2 of 2.
+- **Rule:** proposed, not in `AGENTS.md` yet: "A rule or query that depends on the booking status names all four statuses."
+
+### I4. Two check results reported wrongly (final build)
+
+- **Produced:** Claude Code wrote in `BACKEND.md` (`06c2547`) that the first C5a test "passes 15 of 16" and that the contract checker gives "no value notes".
+- **Caught by:** repeated runs in PA#5. The C5a test gave 15 of 16 nine times and 16 of 16 six times, because the winner of a race decides. The checker printed six notes. The assistant's script had looked for `NOTE`, and the tool prints `note`.
+- **Fix:** `f335d64` for the first sentence and `4a93cc7` for the second. `36c83f8` corrects a commit id in it.
+- **Rule:** proposed, not in `AGENTS.md` yet: "Run a test that depends on timing at least five times and report every result."
+
 ## 6. Human gates
+
+One command does not undo these steps, so a person must decide on each of them. The barrier is a rule: [AGENTS.md](AGENTS.md), section 12, asks for a separate permission for every Git write and for reaching a database or a network service. No GitHub setting enforced it when we checked on 2026-12-30: the ruleset for `main` was switched off.
+
+| Step | Who ran it | Record |
+|---|---|---|
+| Merge of pull request 1 into `main` | Minh, by hand, 2026-12-28 | `fb8d0ab` |
+| Merges of pull requests 2 to 5 | An assistant with Đạt's account, each time on Đạt's order, 2026-12-29 and 2026-12-30 | `2c16448`, `9b75e9e`, `8d89cfb`, `6d8a13b`; log entry "Independent review of pull request 6 and the record of the merges" |
+| 24 direct pushes to `main`, 2026-11-11 to 2026-12-23 | The accounts `dat532006` (17), `bob35306` (5) and `nigPeter2503` (2). Not confirmed whether by hand | GitHub activity of `main` |
+| Force push that replaced two commits on `main` | The account `bob35306`, 2026-11-11. Not confirmed whether by hand | GitHub activity of `main`: `fff6158` to `ea92e95`. The old commit opens on GitHub only |
+| Two payments on the VNPay sandbox | Minh, by hand, 2026-12-28 | `BACKEND.md`, section 8 (`9898e6c`) |
+| New seed, which empties the database | Assistants, on disposable databases. The members' own databases: not confirmed | Never list in `AGENTS.md`; `BACKEND.md`, "Mailpit acceptance" (fresh seeds, disposable database); log entry "Mailpit verification (28 December)" |
+| Reminder e-mails | Assistants, recorded only to Mailpit or the tests' own mail server. Members' own runs: not confirmed | Log entries "Mailpit verification (28 December)" and "D05, D06 and D07" |
+| Tag `final` and the submission | Planned: Đạt, by hand, after the last merge | Not done when this was written |
+
+The server refuses every payment page outside two sandbox hosts (`server/src/payments.js`). `npm run reminders` has no such check: it uses whatever mail server is set.
+
+**Work we kept for ourselves: the official screenshots and checker results of PA#2.** The first rules file (`e9c3157`) forbade assistants to create them, because "these must be real captures made by a team member". An assistant could have invented a result. The log entry "Sửa Screen 2" of 2026-11-11 leaves them to the members under Rejected. The PA#2 self-assessment says that we captured the nine screenshots and saved the three results (`d42a21c`). The final files are in `8f8fe1b`, which Codex packaged on request. Who made each capture is not recorded.
+
+**Secrets.** A scan of 208 commits on 2026-12-30 found no key or password of a real service (`BACKEND.md`, section 8). `server/.env.example` leaves the six private variables blank. The other eight have public defaults.
 
 ## 7. What we would change
 
