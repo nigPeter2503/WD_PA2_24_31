@@ -923,3 +923,17 @@ Changed: `5501b44` corrects 06-payments.md and the contract README, which still 
 Rejected: Deleting the sentence on `20fe913`, because the run is real. The first version of the four contract changes had searched for a few phrases only and missed the lines that the review found.
 
 By hand: Đạt read the report on D05 to D07 and approved the results. An assistant did the review and the corrections.
+
+### 2026-12-30 — Correction: the origin of the code in `9dafd39`
+
+Tool: Claude Code (Opus 5.6) for the comparison and this entry
+
+Asked for: Check again who wrote the code in `9dafd39`, because the entry of today that names Minh did not fit the files.
+
+Kept: Minh's part. Minh integrated and committed the change. The 18 added lines in `app.js` and `reminders.js` came with that integration.
+
+Changed: The entry "Minh's answers on `9dafd39` and the `Tool` lines" is wrong about the authorship. Claude Code (Opus 5.6) wrote the code for moves and cancellations on Đạt's computer on 2026-12-23. The other 247 of the 265 added lines, in `booking-changes.js`, `booking-reminders.js`, `bookings.js` and `resources.js`, are the same as in the handover package of that day, which is not in this repository. `ff2701c` adds the date of the sandbox payments and Minh's name to BACKEND.md.
+
+Rejected: Listing the mistake that `a379340` corrected as a mistake of an assistant in section 5 of HARNESS.md. The work order of 23 December asked to keep the status of a finished shoot after a move, and Đạt had approved that decision. The code did what was asked.
+
+By hand: Đạt confirmed who wrote the code. An assistant compared the files.
