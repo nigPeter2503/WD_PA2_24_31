@@ -2,12 +2,20 @@
 
 ## 1. Team
 
-The estimated work shares come from the [PA#5 work plan](PA5-TASKS.md#ownership).
+The parts of GradStudio come from the commits under each member's account. The [AI log](AI-LOG.md) says which code an assistant wrote.
 
-| Member | Estimated share | Contribution and evidence |
+| Member | Parts of GradStudio, PA#2 to PA#4 |
+|---|---|
+| Ngô Gia Minh (24120095) | PA#2: project setup, design tokens, shared layout and Screen 1 (`d818c53`, `ff07823`, `6434757`). PA#4: reminders, VNPay payments and the signed return, and the integration of moves and cancellations (`d8c30cd`, `9a9f9f2`, `30105f3`, `fe87b00`, `9dafd39`). |
+| Nguyễn Đức Đạt (24120037) | PA#2: Screen 3 (`10e66d8`). PA#3: the API contract, the mock and the React client (`3afb896`, `35150e7`, `ac475c0`). PA#4: the server foundation, schema and seed, sign-in, conversations, schedule, bookings, staff jobs and Admin settings (`9ff3f62`, `6c8276f`, `5af6b5e`, `5e4fd8c`, `f7b7557`, `4e3ee16`, `1fdac5a`, `309e1d9`). |
+| Tô Lãng Nghị (24120101) | PA#2: Screen 2 and the hand-in (`bda59df`, `8f8fe1b`, `d42a21c`). PA#4: private galleries, the photo choice, and the client flows for payment and gallery (`6ec9901`, `fe6f4fd`, `4856863`). |
+
+The estimated shares of the PA#5 work come from the [work plan](PA5-TASKS.md#ownership).
+
+| Member | Estimated share | PA#5 contribution and evidence |
 |---|---:|---|
 | Ngô Gia Minh (24120095) | 40% | Implemented and debugged the format, lint and CI gates (`8dacad9`, `3f366b9`, `9d5e549`). Wrote sections 2–3 and recorded the fresh-copy rehearsal (`4e2497a`, `e845222`, `d9491ed`). |
-| Nguyễn Đức Đạt (24120037) | 30% | Wrote sections 5–6 (`bcbf909`, `b8d7bff`). Led D01–D03 on test history, the C5a assertion and incident evidence, D05–D07 on reminders, persistence and the history scan, and D10 on remaining gaps (`f335d64`, `3a3ad7d`, `593c807`, `6e2faf5`). The [AI log](AI-LOG.md) records when assistants ran checks. |
+| Nguyễn Đức Đạt (24120037) | 30% | Wrote sections 5–6 (`bcbf909`, `b8d7bff`). Led D01–D03 on test history, the C5a assertion and incident evidence, D05–D07 on reminders, persistence and the history scan, and D10 on remaining gaps (`f335d64`, `81f7456`, `6e2faf5`). The [AI log](AI-LOG.md) records when assistants ran checks. |
 | Tô Lãng Nghị (24120101) | 30% | Prepared the shared outline, wrote sections 1, 4 and 7, shortened the rules, audited earlier logs and drafted the assessment (`4032a23`, `442041e`, `863458e`, `bbaae03`, `88599d4`, `a922b59`). Integrated the quality gate work in `c47b53a`. |
 
 ## 2. The gates
