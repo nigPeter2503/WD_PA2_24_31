@@ -226,7 +226,7 @@ The changes of 29 December 2026 leave these points open:
 - No test covers a booking that is cancelled while its previews are being uploaded. The contract asks for 404 and no stored file (`08-photos.md`).
 - A cancelled or refused payment has not been tried on the page of the VNPay sandbox. The tests use results that they sign themselves.
 - The screens changed on 29 December were checked for horizontal overflow at 360 px only, not at 768 and 1280 px.
-- `npm run seed` and `npm test` empty any database that this app created, without a question. The demo needs a database of its own.
+- `npm run seed` and `npm test` empty any unchanged version 2 database of this app, without a question. The demo needs a database of its own.
 
 ## Manual business checks
 
