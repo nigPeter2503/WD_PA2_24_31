@@ -951,3 +951,59 @@ Changed: [Run #1](https://github.com/nigPeter2503/WD_PA2_24_31/actions/runs/5266
 Rejected: None. Codex ran `npm --prefix server run format:check` locally (exit 0) and `npm --prefix server run lint` (exit 1). The 28 errors and 0 warnings matched [Server lint](https://github.com/nigPeter2503/WD_PA2_24_31/actions/runs/52675429189/job/163016486712). Lint fixes remain separate. Codex did not rerun HTTP tests locally because no disposable PostgreSQL 17 database was confirmed.
 
 By hand: Minh formatted the server files, ran checks, reviewed the changes for unintended logic edits, committed and pushed `9f3c384`, and shared the Actions run for verification.
+
+### 2026-12-30 — M04 group A — Resolve server source lint findings
+
+Tool: OpenAI Codex (GPT-6)
+
+Asked for: Address four source findings without changing booking responses, Express error handling or filename filtering.
+
+Kept: The four-parameter Express error handler and the existing booking response fields.
+
+Changed: In `ce1f9f0`, Minh removed two internal fields from a booking copy, referenced `next` without calling it and used the Unicode control character category for filename filtering. Local server lint fell from 28 errors to 24.
+
+Rejected: Keeping the old destructured parameter alongside the new local `booking` variable. ESLint reported a duplicate declaration, so Minh changed the parameter to `stored`.
+
+By hand: Minh edited all three modules, ran `npm --prefix server run lint` and committed the fixes.
+
+### 2026-12-30 — M04 group B — Remove unused test bindings
+
+Tool: OpenAI Codex (GPT-6)
+
+Asked for: Resolve unused bindings while retaining the expected objects in the HTTP tests.
+
+Kept: The fields excluded from expected objects and the C6b `scenario` re-export.
+
+Changed: In `fe99b62`, Minh removed unwanted fields from copies in the auth test and fixtures, including the integrated C5a helper. He removed the unused local `scenario` import in C6b.
+
+Rejected: Deleting fields directly from the original objects could change later comparisons. Neither C5a test file changed across groups A–D.
+
+By hand: Minh edited the test and fixture code and committed group B separately. Codex checked the diff against the preceding revision.
+
+### 2026-12-30 — M04 group C — Preserve reminder assertion failures during cleanup
+
+Tool: OpenAI Codex (GPT-6)
+
+Asked for: Resolve `no-unsafe-finally` in the two reminder tests while still releasing SMTP and waiting for the worker.
+
+Kept: Both tests release SMTP and await the worker in `finally`.
+
+Changed: In `093743c`, Minh moved the worker failure check after cleanup in C8b and C9e. If the assertion and worker both fail, the assertion now takes precedence. Prettier flagged indentation in C8b, which Minh corrected.
+
+Rejected: Throwing the worker error from `finally` could mask the original assertion failure.
+
+By hand: Minh edited both tests, ran the formatting and lint checks and committed the change. He reported a passing format check and 11 remaining lint errors.
+
+### 2026-12-30 — M04 group D — Verify fixture error reporting and the green CI run
+
+Tool: OpenAI Codex (GPT-6)
+
+Asked for: Review the remaining 11 `preserve-caught-error` findings and compare fixture behavior with synthetic data.
+
+Kept: The C1 helper pattern and each fixture's existing message and code filters. Codex compared `093743c` with `e929689` in memory using synthetic inputs and stubbed external calls. All 176 comparisons matched across 11 fixtures, including 16/16 for the integrated C5a helper.
+
+Changed: Minh extracted error helpers in `e929689`. [Server lint previously reported 28 errors](https://github.com/nigPeter2503/WD_PA2_24_31/actions/runs/52675429189/job/163016486712). Codex verified that [all five jobs passed](https://github.com/nigPeter2503/WD_PA2_24_31/actions/runs/52694474845) at `e929689`. The [backend suite](https://github.com/nigPeter2503/WD_PA2_24_31/actions/runs/52694474845/job/163078847599) passed 267/267 in 69.42 seconds with no skips, cancellations or todos.
+
+Rejected: Attaching raw exceptions as `cause` could expose request or child-process details. The comparison confirmed behavioral equivalence only. Both revisions displayed a synthetic marker in accepted codes in 10 fixtures and in allowed error messages in four.
+
+By hand: Minh edited the 11 fixtures, ran Prettier and ESLint locally, committed the changes, pushed the branch and checked the Actions results. Codex ran the synthetic comparisons and reviewed the CI logs.
