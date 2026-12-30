@@ -19,6 +19,7 @@ The team supplied an edited compilation on 28 December 2026. The Vietnamese text
 | 14 | PA5, tasks D02 and D01 |
 | 15 | PA5, tasks D03 and D04 |
 | 16 | PA5, tasks D05, D06 and D07 |
+| 17 | PA5, tasks D08 and D10 |
 
 The exact original turns remain unavailable for groups 1 to 8. Other missing sources include early contracts, C1–C4, original C5a, C5b, payment review, C6a, C6b-R, C7, C8a, F1a, later integration and verification, assessment, packaging and handoff. No wording has been inferred from commits. The earlier log's pending-prompt notes refer to the original turns.
 
@@ -122,7 +123,7 @@ The next sections give the text of the chat turns as they were sent, without a t
 
 ## PA#5
 
-Prompts for separate sessions. Claude Code writes them, and Đạt reviews them. Đạt sent entries 14 and 15. Claude Code sent entry 16.
+Prompts for separate sessions. Claude Code writes them, and Đạt reviews them. Đạt sent entries 14 and 15. Claude Code sent entries 16 and 17.
 
 ## 14. 29/12/2026 — D02 and D01: history of the C5a test
 
@@ -353,4 +354,62 @@ Save it in English as `D:\Do_AN\WEB\PA\PA5\D05-D07_Verification_2026-12-30.md`. 
 8. How to reproduce: commands and versions.
 
 Done when: every scenario has a result with its revision, every commit named opens, and all `gsd05-` resources are removed. In your final reply give the path of the report, one line for each of D05, D06 and D07, and the list of what is not confirmed.
+````
+
+## 17. 30/12/2026 — D08 and D10: human gates and open gaps
+
+Sent without a change, with a short background note about the project. Đạt read and approved it before the session started.
+
+````text
+# Prompt 4 — D08 and D10: human gates and open gaps
+
+## Goal
+Prepare the evidence and a draft for section 6 (Human gates) of HARNESS.md of GradStudio (PA#5), and an honest list of what was never verified. Criterion 5 of the rubric (10 points) asks for: the steps of this project that cannot be undone with one command, who ran each one, and where that is recorded; at least one piece of work that the team chose not to delegate, and why, with a matching `Tool: none` or Rejected entry in `AI-LOG.md`; no secret in the history. The graders compare every sentence with the Git history.
+This is a reading and writing task: do not change the repository and do not commit.
+
+## Sources
+- Repository: https://github.com/nigPeter2503/WD_PA2_24_31, `main` at `8d89cfb` or later. Also read the branch `pa5/quality-gates` for its workflow and log entries.
+- Rubric: `D:\Do_AN\WEB\PA\PA5\PA5-rubric-harness-and-ai-dossier.pdf`, criterion 5 and the description of section 6.
+- `AI-LOG.md`, `AGENTS.md` (sections 5, 8 and 12), `BACKEND.md` (sections 8 to 10), `HARNESS.md`, `PA5-TASKS.md`, `server/.env.example`.
+- GitHub, read-only through `gh`: pull requests, their merges and comments, and the protection of `main`. Pull request 3 answers 404 at the moment; use `9b75e9e` and the log for it.
+
+## Facts from Đạt's side
+- An assistant ran the merge commands of pull requests 2, 3 and 4 and the pushes of these branches with Đạt's account, after Đạt had ordered each merge in the chat. For pull request 4 the order was "merge if the independent review passes". Do not write that a person pressed the button.
+- Minh and Nghị were asked on pull request 4 which steps they ran themselves. Read the answers there if they exist. If not, write "Not confirmed, ask Minh" or "Not confirmed, ask Nghị".
+- Đạt plans to run the new payment flows on the VNPay sandbox by hand today, without an assistant, and to set the tag `final` and submit by hand. None of this has happened yet: put it under "Planned", never as done.
+
+## Task 1 — Steps that cannot be undone with one command (D08)
+1. Find the steps that really exist in this project. Consider: a push or merge to `main`; a reset or a new seed of the database, and the schema version 2 that refuses an old database; a reminder to a real e-mail address; a payment on the VNPay sandbox or outside it; a deposit, a settlement or a "refunded" mark inside the application; an upload that replaces private photos; the tag `final` and the submission.
+2. For each step give: why one command does not undo it; who ran it, and whether by hand or through an assistant; the date; where it is recorded (commit author, log entry with its title, a line of the never list with its section, a hook or CI setting); and what stops an assistant from doing it alone. If nothing stops it, say so.
+3. Check these controls in the code and in the settings, and do not take the documents' word for it: what the seed refuses, what the reminder command does with a real SMTP host, which gateway address the configuration accepts, and whether `main` is protected.
+4. List every merge to `main` with date, account and pull request.
+
+## Task 2 — Work that was not delegated (D08)
+1. Search `AI-LOG.md`, `brief.md` and `BACKEND.md` for work done without an assistant, for decisions of a member, and for Rejected entries where the team refused what an assistant proposed. Quote title and line.
+2. For each candidate say whether it is truly "chosen not to delegate, and why", or only "happened without an assistant". The setup of the React project on 2026-11-10 has `Tool: None.`: judge it by the same test. Minh's work on `pa5/quality-gates` may hold manual checks: look there too.
+3. Recommend the strongest one that is already true today, and say what is missing for the planned VNPay run to count.
+
+## Task 3 — Open gaps (D10)
+1. Compare `BACKEND.md` section 10 with the current state. Which points are still open, closed, or missing?
+2. List what was never verified on the current code: browser flows and the widths 360, 768 and 1280 px, the payment flows on the sandbox, the contract checker, reminders, the restart, and the submission package. Tasks D05 to D07 run in another session: mark them "in progress" and do not repeat them.
+3. For each gap give the risk for the PA#6 demo in one sentence, and the smallest check that would close it.
+
+## Limits
+- Do not commit, push, open or merge a pull request, or comment on GitHub.
+- The folders `D:\Do_AN\WEB\PA\GradStudio*` are read-only. If you need a checkout, clone into your session's temporary folder.
+- Do not open `.env`, `.env.local` or `marking.env`. Do not call VNPay and do not send e-mail.
+- No Docker is needed: another session is using it.
+- Never invent who did something. "Not confirmed" is a valid answer. Do not write passwords, tokens or keys into the report.
+
+## Report
+Save it in English as `D:\Do_AN\WEB\PA\PA5\D08-D10_Human_Gates_2026-12-30.md`. If the file exists, add a suffix and do not overwrite it. Contents:
+1. Summary: 5 lines at most.
+2. Table of the steps of Task 1, with a column "Evidence opened" (commit, file and line, or command).
+3. Work not delegated: candidates, judgement, recommendation.
+4. Draft for section 6 of HARNESS.md, 250 words and one table at most, with only confirmed facts. Mark each open spot as `<ask Minh>`, `<ask Nghị>` or `<planned: Đạt>`.
+5. Open gaps of Task 3 as a table: gap, risk, smallest check.
+6. Weak points a strict grader could raise, and the honest answer to each.
+7. Not confirmed.
+
+Done when: every step has a person or "Not confirmed", every commit named opens, and no planned step is written as done. In your final reply give the path of the report, the recommended piece of non-delegated work, and the list of what is not confirmed.
 ````
