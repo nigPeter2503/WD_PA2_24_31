@@ -36,7 +36,7 @@ When a rule or query depends on booking status, name all four statuses and state
 
 ## Review and log
 
-Get explicit owner approval before each commit, push or merge and before changing dependencies, tests, the contract or lint rules. Keep your Git identity.
+Get explicit approval from the project owner (Đạt) before each commit, push or merge and before changing dependencies, tests, the contract or lint rules. Keep your Git identity.
 
 Keep one concern per commit. Check the diff and share the comparison before opening a PR. Minh reviews Nghị, Nghị reviews Đạt and Đạt reviews Minh. Fix findings separately and use a merge commit after review approval.
 
