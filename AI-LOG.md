@@ -811,3 +811,17 @@ Changed: The assistant checked the installed executables directly because its sh
 Rejected: None. The inventory covered the manifests and tracked workflow paths. No lint, build or test command ran during this review.
 
 By hand: Minh reported enabling the ruleset for `main`, requiring a pull request with one approval, blocking force pushes, installing Node.js 22 and checking that GitHub Actions was available with no workflows. The assistant reviewed the local setup and drafted this entry.
+
+### 2026-12-30 — M02 Prettier checks for the client and server
+
+Tool: OpenAI Codex (GPT-6)
+
+Asked for: Review the formatter setup and explain why the first server check reported a missing file.
+
+Kept: A shared `.prettierrc.json` and separate `format:check` and `format:write` scripts in both packages. The check reports formatting issues without rewriting files.
+
+Changed: Minh removed `eslint.config.js` from both server scripts after the first check reported that the file did not exist. The server configuration is planned for M04. The client scripts still include the existing client ESLint configuration.
+
+Rejected: Counting the missing file as evidence of a formatting violation. After the correction, Minh reported exit code `1` from both `npm --prefix client run format:check` and `npm --prefix server run format:check`.
+
+By hand: Minh installed Prettier, configured both packages, corrected the server scripts and ran the checks locally. The assistant reviewed the file changes and drafted this entry without rerunning the checks.
