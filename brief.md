@@ -17,6 +17,7 @@ The team supplied an edited compilation on 28 December 2026. The Vietnamese text
 | 11 | Approval of these fixes and the open product questions |
 | 12–13 | F14 and F13, `6c683b7` to `85632a3` |
 | 14 | PA5, tasks D02 and D01 |
+| 15 | PA5, tasks D03 and D04 |
 
 The exact original turns remain unavailable for these groups. Other missing sources include early contracts, C1–C4, original C5a, C5b, payment review, C6a, C6b-R, C7, C8a, F1a, later integration and verification, assessment, packaging and handoff. No wording has been inferred from commits. The earlier log's pending-prompt notes refer to the original turns.
 
@@ -199,4 +200,90 @@ Save it in English as `D:\Do_AN\WEB\PA\PA5\D02-D01_Test_History_2026-12-29.md`. 
 7. How to reproduce: commands, environment, Node and PostgreSQL versions.
 
 Done when: all 7 questions are answered, the table has 22 rows, every commit named opens, and all `gsd02-` resources are removed. In your final reply give the path of the report, the D02 conclusion in 3 sentences, and the list of what is not confirmed.
+````
+
+## 15. 29/12/2026 — D03 and D04: records of the assistant's mistakes
+
+Sent without a change.
+
+````text
+# Prompt 2 — D03 and D04: records of the assistant's mistakes for HARNESS section 5
+
+## Goal
+Prepare the evidence and the text for section 5 (Self-review) of HARNESS.md of GradStudio (PA#5). The rubric gives 25 points for at least three incidents from at least two milestones. Each incident needs: what the assistant produced, which check caught it, the commit of the fix, and the rule added afterwards or why none was needed. At least one must be caught by an automated gate. The graders open every commit we name.
+This is a verification and writing task: do not change the repository and do not commit.
+
+## Sources
+- Repository: https://github.com/nigPeter2503/WD_PA2_24_31. Use `main` at `9b75e9e` and the branch `pa5/backend-review` at `aef00e1`. `f335d64` is only on that branch.
+- Rubric: `D:\Do_AN\WEB\PA\PA5\PA5-rubric-harness-and-ai-dossier.pdf`, criteria 1 and 3.
+- Earlier report, already checked: `D:\Do_AN\WEB\PA\PA5\D02-D01_Test_History_2026-12-29.md`.
+- Review of 28 December: `D:\Do_AN\WEB\PA\PA5\GradStudio_Logic_Flow_Review_2026-12-28.md`, findings F04 and F14.
+- Contract checker: `D:\Do_AN\WEB\PA\PA4\contract-check.mjs`, with its README in the same folder.
+- `AI-LOG.md`, `AGENTS.md`, and the plan in `PA5-TASKS.md`.
+
+## The four incidents
+The owner approved these. Verify every fact yourself. If one does not hold, say so and do not repair the story.
+
+| Id | What went wrong | Caught by | Wrong → fixed |
+|---|---|---|---|
+| I1 | `document.title` is assigned while a component renders, in `src/App.jsx` | ESLint | `ff07823` → `6434757` |
+| I2 | A contract example uses the shoot type `Chân dung cá nhân`, which is not in the catalogue | The contract checker | `a7ceb64` → `1f8c477` |
+| I3 | A finished booking (`Hoàn thành`) still gets a reminder e-mail | The review of 28 December (F14), then the failing tests in `b455b53` | `d8c30cd` → `d9fe8e3` |
+| I4 | `BACKEND.md` says that the first C5a test "passes 15 of 16", as if that were always so | Repeated runs of that test in task D02 | `06c2547` → `f335d64` |
+
+Reserve, not confirmed to be the work of an assistant:
+- R1: moving a booking keeps its shoot as `Đã xong` (`9dafd39` → `a379340`, failing tests in `85c4940`).
+- R2: the changed test expectation in `454b09d`.
+Write a record for each, marked "Reserve: ask Minh". Do not count them among the three.
+
+## Task 1 — Verify each incident
+For each of I1 to I4, R1 and R2:
+1. Open the wrong commit and quote the exact lines that are wrong, 5 lines at most.
+2. Open the fix commit and quote the lines that correct them.
+3. Find the evidence that an assistant produced the wrong part: the entry in `AI-LOG.md`, with its title and its `Tool` line. A Git author does not prove this. If there is no evidence, write "Not confirmed".
+4. Show the check failing before the fix and passing after it:
+   - I1: run `npm run lint` at `ff07823` and at `6434757`. At these commits the app is in the root folder.
+   - I2: run the contract checker with `--only 03-conversations.md`, and with all files, at `1f8c477^` (`e144c19`) and at `1f8c477`. The endpoint does not exist yet at `a7ceb64`, so do not run it there.
+   - I3 and R1: use the red and green results of the earlier report. Do not run them again.
+   - I4: use the 15 runs of the earlier report. Quote the sentence before and after the correction.
+   - R2: use the earlier report.
+5. Name the milestone by the date of the wrong commit. PA#4 was due on 2026-12-23, so commits of 2026-12-29 belong to the final build. Count how many different milestones the four incidents cover.
+6. Check whether a team rule already covered the case at that time (`git show <sha>:AGENTS.md`). If a rule existed and was not followed, say so.
+
+## Task 2 — Propose the rules
+For each incident, propose one rule for `AGENTS.md`, or explain why none is needed. Nghị owns that file and decides, so these are proposals.
+- One sentence each, about this product, that a member can follow and check.
+- Say which section 4 row and which commit it will need once Nghị adds it.
+- Do not write that a rule was added: no rule for these incidents is in the repository yet, except where you can show the commit.
+- Starting points: run the contract checker after every change of `docs/api/`; name every booking status in a rule that depends on the status; run a test whose result depends on timing several times before reporting it.
+
+## Task 3 — Find the weak points
+Read each record as a strict grader would. List what they could object to: a commit that does not show the claim, a check that was not automatic, a contract that had not named the case, a missing link to an assistant, or an incident too close to the deadline. Give the honest wording that answers each objection.
+
+## Environment
+- Clone the repository with its full history into your session's temporary folder and work only there.
+- Use Docker with `node:22-slim` and `postgres:17`. Prefix everything you create with `gsd03-` and remove exactly those at the end. Do not touch existing containers.
+- For the contract checker, use a new empty database, run `npm run seed`, and start the server again before every run. See `server/.env.example` for the variables, with `APP_NOW=2026-10-23T17:00:00+07:00` and dummy values for `JWT_SECRET`, `VNP_TMN_CODE` and `VNP_HASH_SECRET`.
+- Install with `npm ci --ignore-scripts`. Run independent checks in parallel.
+
+## Limits
+- Do not commit, push, open a pull request or comment on GitHub.
+- The folders `D:\Do_AN\WEB\PA\GradStudio*` are read-only.
+- Do not open `.env`, `.env.local` or `marking.env`. Do not call the real VNPay and do not send e-mail outside.
+- Do not write passwords, tokens or keys into the report.
+- Never invent a detail to make an incident look better. Write "Not confirmed" or "Not run" with the reason.
+- Do not use `551d7dc` as evidence: it is not in the repository.
+
+## Report
+Save it in English as `D:\Do_AN\WEB\PA\PA5\D03-D04_Incidents_2026-12-29.md`. If the file exists, add a suffix and do not overwrite it. Contents:
+1. Summary: 5 lines at most, with the number of incidents, milestones and automated checks.
+2. Evidence for each incident: the answers of Task 1, with the command and its result.
+3. Text for HARNESS section 5: I1 to I4, each as a short record of 90 words at most with these labels: Produced, Caught by, Fix, Rule. For a rule that Nghị has not added yet, write `Rule: <proposal, commit to be added>`.
+4. Text for R1 and R2 in the same form, marked as reserve.
+5. Rule proposals for Nghị, as a table: incident, rule, reason.
+6. Weak points and the honest answer to each.
+7. Not confirmed / Not run.
+8. How to reproduce: commands and versions.
+
+Done when: every incident has its wrong commit, its fix and a check that is red before and green after, every commit named opens, and all `gsd03-` resources are removed. In your final reply give the path of the report, one line for each incident saying whether it holds, and the list of what is not confirmed.
 ````
