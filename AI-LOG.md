@@ -895,3 +895,17 @@ Changed: Nothing in the older entries. This entry completes "C5a handoff and int
 Rejected: `9dafd39` as a mistake of an assistant in section 5 of HARNESS.md, because Minh did that work.
 
 By hand: Minh gave the answers. Đạt explained the part on `9dafd39`.
+
+### 2026-12-30 — D05, D06 and D07: reminders, persistence and secrets
+
+Tool: Claude Code (Opus 5.6), one session for the checks and another for the prompt, the repeat and the documents
+
+Asked for: Repeat the reminder check with Mailpit and the restart check on the current code, and scan the whole Git history for secrets (entry 16 of brief.md).
+
+Kept: The results. One due reminder gives one message, and none is sent twice or after a cancellation. All data and uploaded pictures were the same after a restart of the server and of PostgreSQL. The scan of 208 commits found no real secret. The second session repeated the due, second, restarted and cancelled runs, both restarts and a smaller scan, with the same results.
+
+Changed: `81f7456` adds the results to BACKEND.md. `c9dc9e2` removes lines from four contract files that still said that the reminder command, the return page or their checks did not exist. The report had named two of these files.
+
+Rejected: The first repeat of the restart check. It sent the message without its `kind` and got 400, so it showed nothing about messages. The second one sent it correctly. The statement that tests cover every extra check of the photo contract was also rejected: a cancellation during an upload has no test, and section 10 of BACKEND.md now says so.
+
+By hand: Đạt read and approved the prompt shortly after the session had started. The assistant checked the results, not a member.
