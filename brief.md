@@ -122,7 +122,7 @@ The next sections give the text of the chat turns as they were sent, without a t
 
 ## PA#5
 
-Prompts for separate sessions. Claude Code writes them, Đạt reviews and sends them.
+Prompts for separate sessions. Claude Code writes them, and Đạt reviews them. Đạt sent entries 14 and 15. Claude Code sent entry 16.
 
 ## 14. 29/12/2026 — D02 and D01: history of the C5a test
 
