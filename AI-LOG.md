@@ -1007,3 +1007,17 @@ Changed: `12982cd` adds the result to BACKEND.md and `607d196` adds the payments
 Rejected: Recording this payment as done by hand. An assistant made it. The settlement of GS-1018 was not run, so BACKEND.md lists it as open.
 
 By hand: Đạt agreed to the gateway's terms of use for this payment.
+
+### 2026-12-30 — Independent review of the sandbox record
+
+Tool: Claude Code (Opus 5.6), the separate agent that also reviewed pull requests 4 to 6
+
+Asked for: Compare the new parts of BACKEND.md and HARNESS.md with the database of the sandbox run, the settings of GitHub and the history, before the pull request opens.
+
+Kept: The amounts, times and states of the three payments. They match the database.
+
+Changed: `731d349` says that only some of the payment flows ran, adds the changed amount to the checks that did not, and takes back a claim about the width that nobody had recorded. `4547a5b` names the 17 pages. The nine pages of 29 December are not listed by name, so the 17 were opened at 360 px as well. `e04a462` corrects section 6: the ruleset was created on 30 December at 08:37, after pull requests 1 to 3. `c01cfaf` ends the exception for the approval in PA5-TASKS.md, because the ruleset asks for one.
+
+Rejected: Nothing from the review.
+
+By hand: None for this review.
