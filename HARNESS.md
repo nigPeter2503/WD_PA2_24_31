@@ -4,6 +4,130 @@
 
 ## 2. The gates
 
+### 2.1. Gate inventory
+
+The five gates run locally on demand and in the
+[Quality gates workflow](.github/workflows/quality-gates.yml)
+on every push. Commit `9d5e549` added the workflow.
+The commands below run from the repository root.
+CI runs the equivalent npm scripts from each package directory.
+
+| Gate | What it checks | Tool | Command | Trigger | Script added | RED evidence |
+|---|---|---|---|---|---|---|
+| Client format | Client source and configuration follow the formatting rules | Prettier | `npm --prefix client run format:check` | Local, every push | `8dacad9` | [65 files at 9d5e549](https://github.com/nigPeter2503/WD_PA2_24_31/actions/runs/52665753503) |
+| Server format | Server source, tests and ESLint configuration follow the formatting rules | Prettier | `npm --prefix server run format:check` | Local, every push | `8dacad9` | [68 files at 9d5e549](https://github.com/nigPeter2503/WD_PA2_24_31/actions/runs/52665753503) |
+| Client lint | JavaScript and React code comply with the configured rules | ESLint and React Hooks rules | `npm --prefix client run lint` | Local, every push | `d818c53` | `ff07823` and `1f1bde6`, local replay |
+| Server lint | Server modules, tests and ESLint configuration comply with the configured rules | ESLint | `npm --prefix server run lint` | Local, every push | `3f366b9` | [28 errors at 9d5e549](https://github.com/nigPeter2503/WD_PA2_24_31/actions/runs/52665753503) |
+| Server tests | HTTP behaviour, business rules and security checks against disposable PostgreSQL | Node.js test runner and Supertest | `npm --prefix server test` | Local, every push | `9ff3f62` | `b455b53`, local replay |
+
+The Client lint and build job also runs `npm --prefix client run build`
+and verifies the production output. We have no recorded independent
+build failure, so the build is listed as an additional step of this job.
+### 2.2. Failures and fixes
+
+#### Client format
+
+The [first CI run](https://github.com/nigPeter2503/WD_PA2_24_31/actions/runs/52665753503)
+at `9d5e549` reported 65 client files that differed from the
+configured Prettier output. The check exited with code 1.
+
+Minh applied Prettier in the separate formatting commit `4920b30`.
+Replaying Prettier against the preceding revision reproduced all
+65 changed files. The
+[client formatting and lint/build jobs](https://github.com/nigPeter2503/WD_PA2_24_31/actions/runs/52670540187)
+passed after the fix.
+
+#### Server format
+
+The first CI run reported 68 server files with formatting differences,
+including HTTP tests and fixtures. The check exited with code 1.
+
+Minh applied Prettier in `9f3c384`. The
+[server formatting check](https://github.com/nigPeter2503/WD_PA2_24_31/actions/runs/52675429189/job/163016486861)
+passed, and the
+[HTTP suite](https://github.com/nigPeter2503/WD_PA2_24_31/actions/runs/52675429189/job/163016486764)
+passed all 267 tests. The server lint job still reported its original
+28 errors, which were handled separately.
+
+#### Client lint
+
+At PA#2 commits `ff07823` and `1f1bde6`, the
+`react-hooks/immutability` rule reported an assignment to
+`document.title` during the render of `ScreenPlaceholder` in
+`src/App.jsx`. Both lint commands exited with code 1.
+
+Commit `6434757` moved the title update into `useEffect`.
+The lint command then exited with code 0. The package manifest,
+lockfile and ESLint configuration were unchanged between
+`1f1bde6` and `6434757`.
+
+Minh replayed these revisions locally during PA#5 on 2026-12-30.
+The PA#2 client was at the repository root, so the historical
+command was `npm run lint` from that directory.
+
+#### Server lint
+
+The first CI run reported 28 errors and no warnings. The findings
+included unused bindings, a control-character regular expression,
+unsafe throws in finally blocks and caught errors without a cause.
+
+The fixes were separated into four commits.
+
+| Commit | Change |
+|---|---|
+| `ce1f9f0` | Resolve production lint findings while preserving booking responses and upload validation. |
+| `fe99b62` | Remove unused test bindings while preserving expected object projections. |
+| `093743c` | Prevent reminder worker cleanup from masking assertion failures. |
+| `e929689` | Separate fixture error reporting from exception handling without exposing sensitive data. |
+
+The fixture review included 176 synthetic cases across 11 files.
+The [CI run at e929689](https://github.com/nigPeter2503/WD_PA2_24_31/actions/runs/52694474845)
+passed all five jobs, including the
+[267 backend tests](https://github.com/nigPeter2503/WD_PA2_24_31/actions/runs/52694474845/job/163078847599).
+
+#### Server tests
+
+At PA#4 commit `b455b53`, two R9 assertions in
+`server/test/c9e-finished-reminder.test.js` failed.
+
+- A finished booking, GS-1020, still appeared in the pending
+  reminders alongside GS-1022. Only GS-1022 was expected.
+- When GS-1020 finished during a reminder run, the test counted
+  two reminders instead of one.
+
+Commit `d9fe8e3` changed only `server/src/reminders.js`.
+It excluded finished bookings when listing pending reminders,
+finding due reminders and rechecking eligibility before delivery.
+The tests, fixtures, seed and dependencies stayed unchanged
+between these revisions.
+
+Minh replayed both revisions locally during PA#5 on 2026-12-30
+using separate disposable PostgreSQL 17.12 containers.
+The test exit code changed from 1 to 0.
+All 267 tests passed at `d9fe8e3`, with no failures,
+cancellations, skips or todos. The local GREEN run took
+317.635 seconds.
+
+The manual replay procedure and the independent review are
+recorded in [AI-LOG.md](AI-LOG.md), entries M11.1 and M11.2.
+### 2.3. Evidence limits
+
+The GitHub Actions workflow was introduced in PA#5 at `9d5e549`.
+The client formatting, server formatting and server lint failures
+are recorded GitHub Actions runs.
+
+For client lint and server tests, the evidence comes from local
+replays of historical PA#2 and PA#4 commits during PA#5.
+We have no historical GitHub Actions runs for those two failures.
+The replays establish the command exit codes and the behaviour
+of the historical revisions. They do not establish that CI ran
+at those earlier milestones.
+
+The client production build has no recorded independent RED run.
+
+The historical backend GREEN replay exceeded the PA#4
+300-second target on the local machine. It does not establish
+performance in the grading environment.
 ## 3. How to run them
 
 ## 4. Rules file timeline
