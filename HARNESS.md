@@ -2,11 +2,13 @@
 
 ## 1. Team
 
-| Member | PA#5 work evidenced so far | Evidence |
-|---|---|---|
-| Ngô Gia Minh (24120095) | Set up formatting, server lint and the Actions workflow. | `8dacad9`, `3f366b9`, `9d5e549` on `pa5/quality-gates` |
-| Nguyễn Đức Đạt (24120037) | Reviewed the C5a assertion and documented the test history. | `f335d64` on `pa5/backend-review` and the PR #3 review log |
-| Tô Lãng Nghị (24120101) | Prepared the shared outline and traced ten changes to the rules file. | `4032a23`, `442041e` and the N03/N04 log |
+The estimated work shares come from the [PA#5 work plan](PA5-TASKS.md#ownership).
+
+| Member | Estimated share | Contribution and evidence |
+|---|---:|---|
+| Ngô Gia Minh (24120095) | 40% | Implemented and debugged the format, lint and CI gates (`8dacad9`, `3f366b9`, `9d5e549`). Wrote sections 2–3 and recorded the fresh-copy rehearsal (`4e2497a`, `e845222`, `d9491ed`). |
+| Nguyễn Đức Đạt (24120037) | 30% | Wrote sections 5–6 (`bcbf909`, `b8d7bff`). Led D01–D03 on test history, the C5a assertion and incident evidence, D05–D07 on reminders, persistence and the history scan, and D10 on remaining gaps (`f335d64`, `3a3ad7d`, `593c807`, `6e2faf5`). The [AI log](AI-LOG.md) records when assistants ran checks. |
+| Tô Lãng Nghị (24120101) | 30% | Prepared the shared outline, wrote sections 1, 4 and 7, shortened the rules, audited earlier logs and drafted the assessment (`4032a23`, `442041e`, `863458e`, `bbaae03`, `88599d4`, `a922b59`). Integrated the quality gate work in `c47b53a`. |
 
 ## 2. The gates
 
@@ -299,7 +301,7 @@ This rehearsal preceded the `final` check.
 
 ## 4. Rules file timeline
 
-N03 and N04 checked the history at `2c16448` on 2026-12-29 and found ten changes to `AGENTS.md`: five in PA#2, three in PA#3 and two in PA#4. The last three rows record the PA#5 rewrite and its review follow-up.
+N03 and N04 checked the history at `2c16448` on 2026-12-29 and found ten changes to `AGENTS.md`: five in PA#2, three in PA#3 and two in PA#4. The PA#5 rows record the rewrite and the changes from PR #8 review.
 
 From the repository root, list the history with `git log --follow --reverse --date=short --format='%h %ad %s' -- AGENTS.md`. Read a row's patch with `git show --format=fuller 4d592d2 -- AGENTS.md`, substituting that row's SHA. Dates below are the author dates reported by Git. Each patch was opened for this review. Reasons come from the commit message, the changed text and the log entries named below; a design decision is not counted as a detected bug.
 
@@ -318,6 +320,11 @@ From the repository root, list the history with `git log --follow --reverse --da
 | 2026-12-30 | PA#5 | `bbaae03` | Replaced PA#4 work orders with setup, commands and safeguards. | Check contract examples before committing (`1f8c477`) and explain assertion corrections (`454b09d`). |
 | 2026-12-30 | PA#5 | `a509f7f` | Added the review rotation and the PA#5 template with `By hand`. | Preserve decisions after the PA#3 log rewrite in `6e5a106`. |
 | 2026-12-30 | PA#5 | `176f75d` | Linked the merged gate instructions and specified the seed, timing and output review for the course checker. | Use the commands from [section 3](#3-how-to-run-them) and catch both failures and notes as in [I2](#i2-a-shoot-type-that-does-not-exist-final-build). |
+| 2026-12-30 | PA#5 | `348d610` | Required lint in both packages before every commit and prohibited fixing lint errors with `eslint-disable`. | Catch render-time side effects such as [I1](#i1-page-title-written-during-render-pa2). |
+| 2026-12-30 | PA#5 | `edbff0f` | Required rules and queries that depend on booking status to name all four statuses and their handling. | Cover finished bookings explicitly after [I3](#i3-a-reminder-for-a-finished-booking-pa4). |
+| 2026-12-30 | PA#5 | `6588d86` | Required at least five runs and a record of every result for timing-dependent tests. | Expose results that vary with the race winner as in [I4](#i4-two-check-results-reported-wrongly-final-build). |
+| 2026-12-30 | PA#5 | `f522b98` | Documented that CI runs the listed scripts on every push. | PR #7 merged the workflow into `main` at `81b4529`. |
+| 2026-12-30 | PA#5 | `233f25d` | Restored owner approval before commits, pushes and merges, and restored Git identity and attribution rules. | Keep the approval requirements in [section 6](#6-human-gates) current. |
 
 The entry titles above refer to [AI-LOG.md](AI-LOG.md). Three rule-to-evidence links are especially relevant:
 
@@ -334,7 +341,7 @@ Four incidents from three milestones: PA#2, PA#4 and the final build. An automat
 - **Produced:** Codex built the placeholder routes in `ff07823`. `ScreenPlaceholder` in `src/App.jsx` assigned `document.title` while it rendered.
 - **Caught by:** ESLint, with `npm run lint`: 1 error at line 21, "This value cannot be modified". The build had passed. We ran lint again in PA#5: it fails at `ff07823` and passes at `6434757`.
 - **Fix:** `6434757` sets the titles in `useEffect`, in the files of `src/pages/`.
-- **Rule:** proposed, not in `AGENTS.md` yet: "Run `npm run lint` before every commit and fix every error without `eslint-disable`."
+- **Rule:** run `npm run lint` in both packages before each commit and fix errors without `eslint-disable` (`348d610`).
 
 ### I2. A shoot type that does not exist (final build)
 
@@ -348,25 +355,25 @@ Four incidents from three milestones: PA#2, PA#4 and the final build. An automat
 - **Produced:** Codex wrote the reminder queries in `d8c30cd`. They left out only `Đã hủy`, so a customer who already had the photos could still get a reminder. The contract had not named this case.
 - **Caught by:** a review of the running application on 2026-12-28, then the tests in `b455b53`: 0 of 2.
 - **Fix:** the contract in `6c683b7` and the code in `d9fe8e3`: 2 of 2.
-- **Rule:** proposed, not in `AGENTS.md` yet: "A rule or query that depends on the booking status names all four statuses."
+- **Rule:** name all four statuses and how each is handled in any rule or query that depends on booking status (`edbff0f`).
 
 ### I4. Two check results reported wrongly (final build)
 
 - **Produced:** Claude Code wrote in `BACKEND.md` (`06c2547`) that the first C5a test "passes 15 of 16" and that the contract checker gives "no value notes".
 - **Caught by:** repeated runs in PA#5. The C5a test gave 15 of 16 nine times and 16 of 16 six times, because the winner of a race decides. The checker printed six notes. The assistant's script had looked for `NOTE`, and the tool prints `note`.
 - **Fix:** `f335d64` for the first sentence and `4a93cc7` for the second. `36c83f8` corrects a commit id in it.
-- **Rule:** proposed, not in `AGENTS.md` yet: "Run a test that depends on timing at least five times and report every result."
+- **Rule:** run timing-dependent tests at least five times and record every result (`6588d86`). The separate assertion rule in `bbaae03` requires preserving the original test and getting owner review before correcting an expectation.
 
 ## 6. Human gates
 
-These steps require a person to make a decision because one command cannot undo them. The earlier [permission rules](https://github.com/nigPeter2503/WD_PA2_24_31/blob/dcc03e4e40dd926f19f352a43e64a306ec689ee9/AGENTS.md#L222-L229) required separate approval for Git writes and for access to a database or network service. The `main` ruleset was off when checked for PR #6 on 2026-12-30. The [current rules](AGENTS.md#review-and-log) record peer approval before a PR merge and owner approval for changes to dependencies, tests, the contract or lint rules. PR #7 provides a [GitHub approval record](https://github.com/nigPeter2503/WD_PA2_24_31/pull/7#pullrequestreview-6558967967).
+These steps require a human decision. The [current rules](AGENTS.md#review-and-log) require separate owner approval before a commit, push or merge, and peer approval before a PR merge. The [earlier rules](https://github.com/nigPeter2503/WD_PA2_24_31/blob/dcc03e4e40dd926f19f352a43e64a306ec689ee9/AGENTS.md#L222-L229) also required permission for database and network access. At the PR #6 check on 2026-12-30 the `main` ruleset was off. Minh later reported enabling it for PR #7, which has a [GitHub approval record](https://github.com/nigPeter2503/WD_PA2_24_31/pull/7#pullrequestreview-6558967967).
 
 | Step | Who ran it | Record |
 |---|---|---|
 | Merge of pull request 1 into `main` | Minh, by hand, 2026-12-28 | `fb8d0ab` |
 | Merges of pull requests 2 to 5 | An assistant with Đạt's account, each time on Đạt's order, 2026-12-29 and 2026-12-30 | `2c16448`, `9b75e9e`, `8d89cfb`, `6d8a13b`; log entry "Independent review of pull request 6 and the record of the merges" |
-| 24 direct pushes to `main`, 2026-11-11 to 2026-12-23 | The accounts `dat532006` (17), `bob35306` (5) and `nigPeter2503` (2). Not confirmed whether by hand | GitHub activity of `main` |
-| Force push that replaced two commits on `main` | The account `bob35306`, 2026-11-11. Not confirmed whether by hand | GitHub activity of `main`: `fff6158` to `ea92e95`. The old commit opens on GitHub only |
+| 24 direct pushes to `main`, 2026-11-11 to 2026-12-23 | Nghị confirmed that an assistant ran all five pushes from `bob35306`. The operators of the other 19 pushes from `dat532006` (17) and `nigPeter2503` (2) remain unconfirmed. | GitHub activity of `main` and Nghị's confirmation recorded in the [AI log](AI-LOG.md#2026-12-30--record-push-attribution). |
+| Force push on `main`, 2026-11-11 | Nghị confirmed that he ran it from `bob35306`. The reason at the time remains unconfirmed. | The [tip comparison](https://github.com/nigPeter2503/WD_PA2_24_31/compare/fff6158...ea92e95) shows two old commits replaced by one Screen 2 documentation commit. That is consistent with consolidating the documentation. |
 | Two payments on the VNPay sandbox | Minh, by hand, 2026-12-28 | `BACKEND.md`, section 8 (`9898e6c`) |
 | New seed, which empties the database | Assistants, on disposable databases. The members' own databases: not confirmed | [Database setup rules](AGENTS.md#stack-and-checks); `BACKEND.md`, "Mailpit acceptance" (fresh seeds, disposable database); log entry "Mailpit verification (28 December)" |
 | Reminder e-mails | Assistants, recorded only to Mailpit or the tests' own mail server. Members' own runs: not confirmed | Log entries "Mailpit verification (28 December)" and "D05, D06 and D07" |
