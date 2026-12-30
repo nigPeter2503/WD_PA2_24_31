@@ -202,7 +202,7 @@ Persistence and history were repeated on 30 December 2026 on `main` at `9b75e9e`
 | Server restart | A customer message, the move of GS-1022 to 18:00, two private previews (JPEG and PNG), a photo choice and a new conversation were the same after a restart without a new seed. The images came back with the same SHA-256. |
 | PostgreSQL restart | With the data kept and the server still running, every answer, the rows of all 28 tables and the uploaded files were the same. |
 | Sign-in after a restart | A token from before the restart still worked with the same `JWT_SECRET`. With another `JWT_SECRET` it got 401. |
-| History secret scan | 208 commits of the 11 GitHub branches and the pull requests, with 835 file versions: no key or password of a real service. The matches were demo accounts, test values and placeholders. The contents of 28 binary files and the text of pull request 3, which GitHub answers with 404, were not read. A second scan the same day covered 225 commits and looked for 32 capital letters in a row, the form of the sandbox signing key, because the first patterns could miss a key without digits. It found nothing. |
+| History secret scan | 208 commits of the 11 GitHub branches and the pull requests, with 835 file versions: no key or password of a real service. The matches were demo accounts, test values and placeholders. The contents of 28 binary files and the text of pull request 3, which GitHub answers with 404, were not read. A second scan the same day covered 225 commits and looked for 32 capital letters in a row, a form that a signing key can have, because the first patterns could miss a key without digits. It found nothing. |
 
 Both restarts were clean stops. A crash or a power cut was not tried.
 
