@@ -299,7 +299,7 @@ This rehearsal preceded the `final` check.
 
 ## 4. Rules file timeline
 
-Checked on 2026-12-29 for N03 and N04, against the PA#5 branch's starting point `2c16448`. The history contains 10 changes to `AGENTS.md`: five in PA#2, three in PA#3 and two in PA#4. There is no PA#5 rules-file change at this checkpoint; N05 is still pending.
+N03 and N04 checked the history at `2c16448` on 2026-12-29 and found ten changes to `AGENTS.md`: five in PA#2, three in PA#3 and two in PA#4. The last three rows record the PA#5 rewrite and its review follow-up.
 
 From the repository root, list the history with `git log --follow --reverse --date=short --format='%h %ad %s' -- AGENTS.md`. Read a row's patch with `git show --format=fuller 4d592d2 -- AGENTS.md`, substituting that row's SHA. Dates below are the author dates reported by Git. Each patch was opened for this review. Reasons come from the commit message, the changed text and the log entries named below; a design decision is not counted as a detected bug.
 
@@ -317,14 +317,13 @@ From the repository root, list the history with `git log --follow --reverse --da
 | 2026-12-28 | PA#4 | `88fca96` | Added the R7/C5a subsection: preserve the original test and fixture, report the line 633 assertion conflict, and verify both race winners plus a control that changes the shoot time. | Preserve the evidence from C5a-F1 instead of changing data or tests to satisfy the assertion. "C5a-F1 reproduction and blocked disposition" records the failing GS-1019 winner and the separate control. `454b09d` had already changed that assertion on 2026-12-27, one day before this rule. |
 | 2026-12-30 | PA#5 | `bbaae03` | Replaced PA#4 work orders with setup, commands and safeguards. | Check contract examples before committing (`1f8c477`) and explain assertion corrections (`454b09d`). |
 | 2026-12-30 | PA#5 | `a509f7f` | Added the review rotation and the PA#5 template with `By hand`. | Preserve decisions after the PA#3 log rewrite in `6e5a106`. |
+| 2026-12-30 | PA#5 | `176f75d` | Linked the merged gate instructions and specified the seed, timing and output review for the course checker. | Use the commands from [section 3](#3-how-to-run-them) and catch both failures and notes as in [I2](#i2-a-shoot-type-that-does-not-exist-final-build). |
 
 The entry titles above refer to [AI-LOG.md](AI-LOG.md). Three rule-to-evidence links are especially relevant:
 
 - **One source for spacing values:** `4d592d2` removes the duplicated scale after the foundation task exposed a conflict with the design document. The foundation entry's `Changed` and `Rejected` fields record the conflict and the team's correction.
 - **A log format that names the full prompt:** `5d3dcb3` follows the PA#3 review's finding about `6e5a106`. Both patches were inspected. The timeline preserves the fact that earlier log entries were rewritten; changing the rule afterwards is not evidence that those entries were untouched. The rewording was committed on 2026-12-02 at 18:43, before the PA#3 archive was made at 20:14. The archive holds all nine reworded lines, and every line of its log is still in the current one.
 - **Preserve a failing original replay:** `88fca96` names C5a-F1 and forbids changing the test, seed, contract or stored data just to satisfy it. The rule came too late for the integrated test: `454b09d` had changed the expectation the day before, against the rule of `7f3981f` that a test changes only when the rule itself changed. The 2026-12-23 reproduction entry reports 15 of 16 tests passing; those historical results were not rerun for N03/N04. The later "Date-only assertion correction" entry distinguishes that replay from the integrated suite using `454b09d`, whose patch narrows the expected changed tables to bookings and jobs.
-
-The PA#5 rows above describe the private handoff prepared after the original ten changes.
 
 ## 5. Self-review
 
@@ -342,7 +341,7 @@ Four incidents from three milestones: PA#2, PA#4 and the final build. An automat
 - **Produced:** Claude Code wrote three contract examples in `a7ceb64` with the shoot type `Chân dung cá nhân`. The catalogue has no such type.
 - **Caught by:** the lecturer's contract checker, once the endpoint existed (`a8295ec`). We ran it again in PA#5: 245 of 246 at `e144c19`, the commit before the fix, with 400 instead of 409.
 - **Fix:** `1f8c477`, 246 of 246. The same edit also replaced a correct value at line 97 of `docs/api/03-conversations.md`. The checker prints that as a note and not as a failure, so it stayed until PA#5. `8cf312e` puts it back.
-- **Rule:** proposed, not in `AGENTS.md` yet: "After a change in `docs/api/`, run the contract checker on a fresh seed as soon as the code answers, and read its notes as well as its failures."
+- **Rule:** [AGENTS.md](AGENTS.md#code-and-product) now requires the checker on a fresh disposable seed as soon as the endpoint responds and requires reading both notes and failures before accepting the change (`176f75d`).
 
 ### I3. A reminder for a finished booking (PA#4)
 
@@ -360,7 +359,7 @@ Four incidents from three milestones: PA#2, PA#4 and the final build. An automat
 
 ## 6. Human gates
 
-One command does not undo these steps, so a person must decide on each of them. The barrier is a rule: [AGENTS.md](AGENTS.md), section 12, asks for a separate permission for every Git write and for reaching a database or a network service. No GitHub setting enforced it when we checked on 2026-12-30: the ruleset for `main` was switched off.
+These steps require a person to make a decision because one command cannot undo them. The earlier [permission rules](https://github.com/nigPeter2503/WD_PA2_24_31/blob/dcc03e4e40dd926f19f352a43e64a306ec689ee9/AGENTS.md#L222-L229) required separate approval for Git writes and for access to a database or network service. The `main` ruleset was off when checked for PR #6 on 2026-12-30. The [current rules](AGENTS.md#review-and-log) record peer approval before a PR merge and owner approval for changes to dependencies, tests, the contract or lint rules. PR #7 provides a [GitHub approval record](https://github.com/nigPeter2503/WD_PA2_24_31/pull/7#pullrequestreview-6558967967).
 
 | Step | Who ran it | Record |
 |---|---|---|
@@ -369,7 +368,7 @@ One command does not undo these steps, so a person must decide on each of them. 
 | 24 direct pushes to `main`, 2026-11-11 to 2026-12-23 | The accounts `dat532006` (17), `bob35306` (5) and `nigPeter2503` (2). Not confirmed whether by hand | GitHub activity of `main` |
 | Force push that replaced two commits on `main` | The account `bob35306`, 2026-11-11. Not confirmed whether by hand | GitHub activity of `main`: `fff6158` to `ea92e95`. The old commit opens on GitHub only |
 | Two payments on the VNPay sandbox | Minh, by hand, 2026-12-28 | `BACKEND.md`, section 8 (`9898e6c`) |
-| New seed, which empties the database | Assistants, on disposable databases. The members' own databases: not confirmed | Never list in `AGENTS.md`; `BACKEND.md`, "Mailpit acceptance" (fresh seeds, disposable database); log entry "Mailpit verification (28 December)" |
+| New seed, which empties the database | Assistants, on disposable databases. The members' own databases: not confirmed | [Database setup rules](AGENTS.md#stack-and-checks); `BACKEND.md`, "Mailpit acceptance" (fresh seeds, disposable database); log entry "Mailpit verification (28 December)" |
 | Reminder e-mails | Assistants, recorded only to Mailpit or the tests' own mail server. Members' own runs: not confirmed | Log entries "Mailpit verification (28 December)" and "D05, D06 and D07" |
 | Tag `final` and the submission | Planned: Đạt, by hand, after the last merge | Not done when this was written |
 
