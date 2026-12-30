@@ -90,7 +90,7 @@ A payment needs review when money may have been taken but the booking could not 
 
 ### Manual VNPay sandbox evidence
 
-A team member verified the success path on one booking, `GS-1024`, using the built client and the Express API. The screenshots supplied by the team show both installments and the final delivery state.
+On 28 December 2026 Minh verified the success path on one booking, `GS-1024`, using the built client and the Express API. The screenshots supplied by the team show both installments and the final delivery state.
 
 | Check | Observed result |
 |---|---|
