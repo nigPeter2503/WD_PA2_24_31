@@ -965,3 +965,17 @@ Changed: `dee9ea5` corrects section 6. It adds the 24 direct pushes to `main`, m
 Rejected: Nothing from the review. One superfluous comma in the entry on D08 and D10 stays, because entries are not edited.
 
 By hand: Đạt gave the order for each merge of pull requests 2 to 5. For 4 and 5 the order was to merge if the independent review passes. An assistant ran the merge commands with Đạt's account. No teammate approved pull requests 4 and 5.
+
+### 2026-12-30 — Second round of the review of pull request 6
+
+Tool: Claude Code (Opus 5.6), the same separate agent
+
+Asked for: Check the corrections of the first round and look for new mistakes in them.
+
+Kept: The other corrections of the first round. The reviewer repeated the second secret scan and also found nothing.
+
+Changed: `aea6837` corrects two cells of the table in section 6: the record for the seed, and who sent the reminder e-mails. `593c807` takes a detail about the sandbox key out of BACKEND.md. The previous entry does not say how the assistant knew the form of that key. Đạt had sent a picture of the gateway's e-mail in the chat, to ask which values the local sandbox run needs, and the test key was in it. The assistant did not copy the key into any file or command. Đạt fills in the settings himself.
+
+Rejected: A third round. The reviewer gave the wording for the two cells and agreed to the merge with it.
+
+By hand: Đạt had decided to merge after a review that passes. An assistant did the review, the corrections and the merge.
