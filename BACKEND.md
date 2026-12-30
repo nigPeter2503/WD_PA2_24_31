@@ -98,6 +98,8 @@ A team member verified the success path on one booking, `GS-1024`, using the bui
 | G9 remainder | After photo selection, `pay-1024-2` succeeded for 1,260,000 VND. The booking showed `Đã thanh toán đủ`. |
 | G9 delivery | The customer confirmed receipt. The booking showed `Hoàn thành`, confirmed receipt and displayed the final photo link. |
 
+The other sandbox checks of `docs/api/06-payments.md` were not run in the sandbox.
+
 ### Integration checks
 
 The R7/R9 integration source at `9dafd39` passed 244 of 244 tests with the corrected C5a expectation. The separate replay of the original C5a test at `551d7dc`, a commit of an earlier checkout that is not in this repository, passed 15 of 16 and reproduced the date-only assertion failure at line 633. The lecturer's contract checker passed 232 of 232 examples in its default mode on `9dafd39`, with a fresh seed before each contract file.
@@ -181,7 +183,7 @@ The checks were repeated on 30 December 2026 on `main` at `9b75e9e`, with the sa
 | Move before sending | Moved to 18:00: nothing at 17:00, one message with the clock at 18:00. Moved to 13:00: one message at once. Each message had the text of the customer's list. |
 | Move after sending | No second message. The list kept the text that was sent. |
 
-The due reminder, the second run and the run after a restart gave the same result at `20fe913` on `pa5/quality-gates`, where the server code is reformatted. Two runs at once, a mail server that refuses and an unknown outcome were not repeated with Mailpit. `c8b-reminders.test.js` tests them with a mail server of its own.
+The due reminder, the second run and the run after a restart gave the same result at `20fe913` on `pa5/quality-gates`, where the server code is reformatted. Two runs at once, a mail server that refuses and an unknown outcome were not run with Mailpit. `c8b-reminders.test.js` tests them with a mail server of its own. A changed setting and a run that stops before contact were not run with Mailpit either.
 
 ### Browser, persistence and history checks
 
