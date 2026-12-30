@@ -797,3 +797,101 @@ Changed: `1a87c3a` adds two facts that the text had left out. `454b09d` changed 
 Rejected: Merging the first version, because a reader could take the rule for a protection that had worked, and the rewording for a change after the hand-in.
 
 By hand: Đạt asked for the review and decided on the corrections and the merge. The assistant read the diff, wrote the comments and the corrections, and ran the Git commands. Nghị and Minh have not reviewed the corrections yet.
+
+### 2026-12-30 — N07 · Reproduce the PA2 render error
+
+Tool: Codex (GPT-6.3 Astra)
+
+Asked for: Reproduce the PA2 render error for the private handoff.
+
+Kept: Separate clean installs and lint runs on Node 24.19.0.
+
+Changed: At `ff07823` lint exited 1 at src/App.jsx:21. At `6434757` it exited 0 after title updates moved into effects.
+
+Rejected: A new lint rule because react-hooks/immutability already detected it.
+
+By hand: None reported for this assistant task. Team review pending.
+
+### 2026-12-30 — N02 · Complete sections 1 and 7
+
+Tool: Codex (GPT-6.3 Astra)
+
+Asked for: Complete sections 1 and 7 for the private handoff.
+
+Kept: The reviewed outline and PR 3 corrections.
+
+Changed: `863458e` records contributions and lessons from the replay, C5a and the log rewrite.
+
+Rejected: Attributing pending sections to completed work.
+
+By hand: None reported for this assistant task. Team review pending.
+
+### 2026-12-30 — N05 · Shorten the rules and trace their history
+
+Tool: Codex (GPT-6.3 Astra)
+
+Asked for: Shorten the rules and trace their history for the private handoff.
+
+Kept: The commands from the manifests and workflow at `20fe913`.
+
+Changed: `bbaae03` and `a509f7f` replace obsolete instructions and add peer review. `9b0ffac` records both changes.
+
+Rejected: Claiming these scripts already exist on the base branch.
+
+By hand: None reported for this assistant task. Team review pending.
+
+### 2026-12-30 — N06 · Audit earlier log coverage
+
+Tool: Codex (GPT-6.3 Astra)
+
+Asked for: Audit earlier log coverage for the private handoff.
+
+Kept: All earlier entries and their original dates.
+
+Changed: The three local archive logs matched the main prefix after newline normalization and trimming. F1c, reminder refusal and F02 matched the recorded commits.
+
+Rejected: Inferring individual prompt authorship from Git alone.
+
+By hand: None reported for this assistant task. Team review pending.
+
+### 2026-12-30 — N08 · Check available PA5 peer entries
+
+Tool: Codex (GPT-6.3 Astra)
+
+Asked for: Check available PA5 peer entries for the private handoff.
+
+Kept: The shared log prefix at `9b75e9e`.
+
+Changed: At `20fe913` and `aef00e1` all 12 additional entries have six fields. The original C5a count depends on the race winner.
+
+Rejected: Treating historical runs as independent reruns.
+
+By hand: None reported for this assistant task. Team review pending.
+
+### 2026-12-30 — N01 and N09 · Map the rubric and draft estimates
+
+Tool: Codex (GPT-6.3 Astra)
+
+Asked for: Map the rubric and draft estimates for the private handoff.
+
+Kept: Six criteria worth 100 points.
+
+Changed: `6facd7d` lists gaps and provisional marks for review.
+
+Rejected: Using this estimate as a signed submission score.
+
+By hand: None reported for this assistant task. Team review pending.
+
+### 2026-12-30 — N10 and N11 · Check available references and section coverage
+
+Tool: Codex (GPT-6.3 Astra)
+
+Asked for: Check available references and section coverage for the private handoff.
+
+Kept: The seven headings and ten historical rules changes.
+
+Changed: Section 4 now has two PA5 rows. Sections 2, 3, 5 and 6 still require integration.
+
+Rejected: Final sign-off before the peer sections and CI evidence are available.
+
+By hand: None reported for this assistant task. Team review pending.
