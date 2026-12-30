@@ -109,7 +109,7 @@ The fixes of 29 December 2026 ran on Node 22 and PostgreSQL 17 with disposable d
 | Full suite | 267 of 267 passed. Before the fixes, `fb8d0ab` passed 244 of 244. |
 | New tests before their code | `c9a` 0 of 2, `c9b` 0 of 3, `c9c` 0 of 11, `c9d` 0 of 5, `c9e` 0 of 2. |
 | First committed version of each test file | Every file but one is unchanged since its first commit. The first `c5a-booking-changes.test.js` (`30c334c`) gives 15 of 16 on the final code when GS-1019 wins its race test, and 16 of 16 when GS-1022 wins. The next section explains why. |
-| Lecturer's contract checker | 246 of 246 examples as written, both with all files on one seed and with a fresh seed for each file. The tool also prints a note where a value differs: five for the image files, whose content the contract does not show, and one for a topic in `03-conversations.md` that `1f8c477` had changed by mistake. `aef00e1` puts the topic back. |
+| Lecturer's contract checker | 246 of 246 examples as written, both with all files on one seed and with a fresh seed for each file. The tool also prints a note where a value differs: five for the image files, whose content the contract does not show, and one for a topic in `03-conversations.md` that `1f8c477` had changed by mistake. `8cf312e` puts the topic back. |
 | Browser | The new customer, Admin and staff screens ran against the built client, Express and PostgreSQL. The gateway results were signed by a local script with a test key, not by VNPay. Nine pages had no horizontal overflow at 360 px. |
 
 ### The C5a expectation that changed
