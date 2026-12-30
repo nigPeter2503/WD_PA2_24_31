@@ -1515,3 +1515,17 @@ Changed: `647d426` corrects section 6. It named a version of the rules from 28 D
 Rejected: Nothing from the review.
 
 By hand: Nghị approved pull requests 7 and 9 on GitHub. An assistant ran the merge commands of both with Đạt's account, each time on Đạt's order.
+
+### 2026-12-30 — Correction: the scope of Đạt's approval
+
+Tool: Claude Code (Opus 5.6)
+
+Asked for: Correct the approval rule. Đạt is not the project owner and approves within one scope: whether a change is feasible and fits the project.
+
+Kept: The rule that every commit, push and merge needs an explicit approval.
+
+Changed: `50018df` replaces the title in AGENTS.md by that scope. `f415321` had added the title after the review. `7048fee` uses the same wording in the timeline and in sections 5 and 6 of HARNESS.md. `1a3ea5e` takes the title out of PA5-TASKS.md.
+
+Rejected: Editing the earlier entries, prompts and commit messages that call Đạt the project owner. They stay as they were written, and this entry corrects them.
+
+By hand: Đạt read the list of commits before the push, found the wrong title and gave the scope of the approval.
