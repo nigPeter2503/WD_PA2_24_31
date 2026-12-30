@@ -4,7 +4,7 @@
 
 Use Node 22, Express 5, PostgreSQL 17 with `pg`, and `node:test` with Supertest. The client uses React 18, Vite, HashRouter, JavaScript and plain CSS. Keep interface text in Vietnamese and documentation in English.
 
-Run `npm ci --ignore-scripts` in each folder. Follow [HARNESS section 3](HARNESS.md#3-how-to-run-them) for the full gate setup and production output checks.
+Run `npm ci --ignore-scripts` in each folder. [CI](.github/workflows/quality-gates.yml) runs the scripts below on every push and checks production output. Follow [HARNESS section 3](HARNESS.md#3-how-to-run-them) for local setup.
 
 | Folder | Commands |
 |---|---|
