@@ -17,8 +17,16 @@ function ManagementField({ label, error, hint, children, inputRef, ...inputProps
     <div className='form-field'>
       <label htmlFor={id}>{label}</label>
       {children ? <select {...props}>{children}</select> : <input {...props} />}
-      {hint && <p className='form-note' id={hintId}>{hint}</p>}
-      {error && <p className='field-error' id={errorId}>{error}</p>}
+      {hint && (
+        <p className='form-note' id={hintId}>
+          {hint}
+        </p>
+      )}
+      {error && (
+        <p className='field-error' id={errorId}>
+          {error}
+        </p>
+      )}
     </div>
   );
 }

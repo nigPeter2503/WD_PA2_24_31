@@ -7,7 +7,8 @@ export const TIME_PATTERN = /^([01]\d|2[0-3]):(00|30)$/;
 const TEXT_MAX = 1000;
 
 export const toMinutes = (time) => Number(time.slice(0, 2)) * 60 + Number(time.slice(3, 5));
-export const toTime = (minutes) => `${String(Math.floor(minutes / 60)).padStart(2, '0')}:${String(minutes % 60).padStart(2, '0')}`;
+export const toTime = (minutes) =>
+  `${String(Math.floor(minutes / 60)).padStart(2, '0')}:${String(minutes % 60).padStart(2, '0')}`;
 
 /** True for a real calendar date written YYYY-MM-DD. */
 export function isRealDate(date) {

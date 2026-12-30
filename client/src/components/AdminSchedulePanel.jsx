@@ -29,9 +29,10 @@ function AdminSchedulePanel({ conversation, catalog, onConversationChange, onOut
   const resources = useApiData(calendarDate ? `/api/resources?date=${encodeURIComponent(calendarDate)}` : null);
 
   const isWaiting = latestProposal?.status === 'Chờ trả lời';
-  const isClosed = Boolean(conversation.agreedProposalId)
-    || conversation.status === 'Đã chốt lịch'
-    || conversation.status === 'Hoàn thành';
+  const isClosed =
+    Boolean(conversation.agreedProposalId) ||
+    conversation.status === 'Đã chốt lịch' ||
+    conversation.status === 'Hoàn thành';
   const canPropose = !isWaiting && !isClosed;
 
   let resourcesNote = null;
@@ -67,8 +68,8 @@ function AdminSchedulePanel({ conversation, catalog, onConversationChange, onOut
       <section aria-labelledby='proposal-title' className='admin-card'>
         <h3 id='proposal-title'>Đề xuất giờ cho khách</h3>
         <p>
-          Khách đã chốt lịch nên không gửi đề xuất mới. Giờ đã chốt được đổi trên booking.
-          Nếu booking đã hủy hoặc hoàn thành, khách mở cuộc trò chuyện mới khi gửi yêu cầu đặt lịch tiếp theo.
+          Khách đã chốt lịch nên không gửi đề xuất mới. Giờ đã chốt được đổi trên booking. Nếu booking đã hủy hoặc hoàn
+          thành, khách mở cuộc trò chuyện mới khi gửi yêu cầu đặt lịch tiếp theo.
         </p>
       </section>
     );
@@ -77,8 +78,8 @@ function AdminSchedulePanel({ conversation, catalog, onConversationChange, onOut
       <section aria-labelledby='proposal-title' className='admin-card'>
         <h3 id='proposal-title'>Đề xuất giờ cho khách</h3>
         <p role='status'>
-          Đề xuất {latestProposal.packageName} ngày {formatDate(latestProposal.date)} đang chờ khách trả lời.
-          Khi khách từ chối, bạn có thể đề xuất giờ khác.
+          Đề xuất {latestProposal.packageName} ngày {formatDate(latestProposal.date)} đang chờ khách trả lời. Khi khách
+          từ chối, bạn có thể đề xuất giờ khác.
         </p>
         {latestProposal.milestones.length === 0 ? (
           <EmptyState message='Đề xuất này chưa có mốc thời gian.' />

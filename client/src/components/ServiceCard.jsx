@@ -10,7 +10,9 @@ function ServiceCard({ service }) {
       </div>
       <h3>{service.name}</h3>
       <p>{service.description}</p>
-      <p className='service-price'>Từ {formatMoney(service.fromPrice)} / {service.priceUnit}</p>
+      <p className='service-price'>
+        Từ {formatMoney(service.fromPrice)} / {service.priceUnit}
+      </p>
       {service.packages.length === 0 ? (
         <EmptyState message='Dịch vụ này chưa có gói chụp.' />
       ) : (
@@ -18,7 +20,9 @@ function ServiceCard({ service }) {
           {service.packages.map((photoPackage) => (
             <li className='package-item' key={photoPackage.id}>
               <h4>{photoPackage.name}</h4>
-              <p className='package-price price'>{formatMoney(photoPackage.price)} / {photoPackage.priceUnit}</p>
+              <p className='package-price price'>
+                {formatMoney(photoPackage.price)} / {photoPackage.priceUnit}
+              </p>
               <p>{photoPackage.description}</p>
               <ul className='package-facts'>
                 <li>{photoPackage.durationMinutes} phút chụp</li>

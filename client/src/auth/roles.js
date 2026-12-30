@@ -26,8 +26,8 @@ export function getReturnPath(route) {
   }
   // The base only lets URL resolve dot segments; it is never opened.
   const { pathname, search, searchParams } = new URL(route, 'http://localhost');
-  const hasGatewayResult = isUnder(pathname, PAYMENTS_PATH)
-    || [...searchParams.keys()].some((key) => key.toLowerCase().startsWith('vnp_'));
+  const hasGatewayResult =
+    isUnder(pathname, PAYMENTS_PATH) || [...searchParams.keys()].some((key) => key.toLowerCase().startsWith('vnp_'));
   return hasGatewayResult ? pathname : `${pathname}${search}`;
 }
 

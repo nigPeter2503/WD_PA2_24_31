@@ -7,13 +7,19 @@ import EmptyState from './EmptyState.jsx';
 // and opening hours from GET /api/resources. Every field has a visible label and its own message.
 // resourcesNote: why people and rooms are not there yet (no day chosen, loading, error), or null.
 // onDateBlur: optional, called when the date field loses focus.
-function ScheduleFields({ idPrefix, values, errors, onChange, onDateBlur, packages, resources, resourcesNote, fieldRefs }) {
+function ScheduleFields({
+  idPrefix,
+  values,
+  errors,
+  onChange,
+  onDateBlur,
+  packages,
+  resources,
+  resourcesNote,
+  fieldRefs,
+}) {
   const chosenPackage = packages.find((item) => item.id === values.packageId);
-  const {
-    makeupArtistId: makeupArtists,
-    photographerId: photographers,
-    roomId: rooms,
-  } = splitResources(resources);
+  const { makeupArtistId: makeupArtists, photographerId: photographers, roomId: rooms } = splitResources(resources);
   const timeOptions = buildTimeOptions(resources?.openTime, resources?.closeTime, values.time);
 
   const id = (field) => `${idPrefix}-${field}`;
@@ -24,16 +30,20 @@ function ScheduleFields({ idPrefix, values, errors, onChange, onDateBlur, packag
     id: id(field),
     name: field,
     onChange,
-    ref: (element) => { fieldRefs.current[field] = element; },
+    ref: (element) => {
+      fieldRefs.current[field] = element;
+    },
     value: values[field],
   });
   // A label points at its control only when the control is there; an empty list shows a message instead.
-  const fieldLabel = (field, text, hasControl) => (
-    hasControl ? <label htmlFor={id(field)}>{text}</label> : <p className='form-label'>{text}</p>
-  );
-  const fieldError = (field) => (
-    errors[field] ? <p className='field-error' id={`${id(field)}-error`}>{errors[field]}</p> : null
-  );
+  const fieldLabel = (field, text, hasControl) =>
+    hasControl ? <label htmlFor={id(field)}>{text}</label> : <p className='form-label'>{text}</p>;
+  const fieldError = (field) =>
+    errors[field] ? (
+      <p className='field-error' id={`${id(field)}-error`}>
+        {errors[field]}
+      </p>
+    ) : null;
 
   return (
     <div className='schedule-fields'>
@@ -48,10 +58,14 @@ function ScheduleFields({ idPrefix, values, errors, onChange, onDateBlur, packag
         <select {...fieldProps('time', `${id('time')}-hint`)}>
           <option value=''>Chọn giờ</option>
           {timeOptions.map((time) => (
-            <option key={time} value={time}>{time}</option>
+            <option key={time} value={time}>
+              {time}
+            </option>
           ))}
         </select>
-        <p className='form-note' id={`${id('time')}-hint`}>Makeup (nếu có) là 60 phút ngay trước giờ chụp.</p>
+        <p className='form-note' id={`${id('time')}-hint`}>
+          Makeup (nếu có) là 60 phút ngay trước giờ chụp.
+        </p>
         {fieldError('time')}
       </div>
 
@@ -85,7 +99,9 @@ function ScheduleFields({ idPrefix, values, errors, onChange, onDateBlur, packag
           <select {...fieldProps('makeupArtistId')}>
             <option value=''>{chosenPackage?.includesMakeup ? 'Chọn chuyên viên makeup' : 'Không có makeup'}</option>
             {makeupArtists.map((person) => (
-              <option key={person.id} value={person.id}>{person.name}</option>
+              <option key={person.id} value={person.id}>
+                {person.name}
+              </option>
             ))}
           </select>
         )}
@@ -100,7 +116,9 @@ function ScheduleFields({ idPrefix, values, errors, onChange, onDateBlur, packag
           <select {...fieldProps('photographerId')}>
             <option value=''>Chọn nhiếp ảnh gia</option>
             {photographers.map((person) => (
-              <option key={person.id} value={person.id}>{person.name}</option>
+              <option key={person.id} value={person.id}>
+                {person.name}
+              </option>
             ))}
           </select>
         )}
@@ -115,7 +133,9 @@ function ScheduleFields({ idPrefix, values, errors, onChange, onDateBlur, packag
           <select {...fieldProps('roomId')}>
             <option value=''>Chọn phòng chụp</option>
             {rooms.map((room) => (
-              <option key={room.id} value={room.id}>{room.name}</option>
+              <option key={room.id} value={room.id}>
+                {room.name}
+              </option>
             ))}
           </select>
         )}

@@ -64,7 +64,9 @@ function ProposalAnswerForm({ proposalId, onAnswered, onOutdated }) {
 
   return (
     <form aria-label='Trả lời đề xuất của studio' className='answer-form' noValidate onSubmit={handleSubmit}>
-      <div className='form-alert' role='alert'>{formError}</div>
+      <div className='form-alert' role='alert'>
+        {formError}
+      </div>
       <div className='form-field'>
         <label htmlFor={fieldId}>Lời nhắn kèm câu trả lời (không bắt buộc)</label>
         <textarea
@@ -80,11 +82,19 @@ function ProposalAnswerForm({ proposalId, onAnswered, onOutdated }) {
         <p className='form-note' id={`${fieldId}-hint`}>
           Tối đa 1000 ký tự. Đồng ý là chốt giờ này; lịch chỉ được giữ sau khi bạn đặt cọc 30% thành công.
         </p>
-        {textError && <p className='field-error' id={`${fieldId}-error`}>{textError}</p>}
+        {textError && (
+          <p className='field-error' id={`${fieldId}-error`}>
+            {textError}
+          </p>
+        )}
       </div>
       <div className='answer-actions'>
-        <button className='button button-primary' disabled={isSending} name='answer' type='submit' value='agree'>Đồng ý</button>
-        <button className='button button-secondary' disabled={isSending} name='answer' type='submit' value='decline'>Từ chối</button>
+        <button className='button button-primary' disabled={isSending} name='answer' type='submit' value='agree'>
+          Đồng ý
+        </button>
+        <button className='button button-secondary' disabled={isSending} name='answer' type='submit' value='decline'>
+          Từ chối
+        </button>
       </div>
     </form>
   );

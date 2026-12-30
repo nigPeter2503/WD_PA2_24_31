@@ -25,15 +25,15 @@ function CustomerChatPage() {
   const conversations = useApiData('/api/conversations');
   const bookings = useApiData('/api/bookings');
   const isListReady = Boolean(conversations.data && bookings.data);
-  const endedBy = ({ bookingId }) => bookings.data.find((booking) => (
-    booking.id === bookingId && (booking.status === 'Đã hủy' || booking.status === 'Hoàn thành')
-  ));
+  const endedBy = ({ bookingId }) =>
+    bookings.data.find(
+      (booking) => booking.id === bookingId && (booking.status === 'Đã hủy' || booking.status === 'Hoàn thành'),
+    );
   const openConversation = isListReady ? conversations.data.find((item) => !endedBy(item)) : undefined;
-  const conversationId = isListReady ? id ?? openConversation?.id ?? conversations.data[0]?.id ?? null : null;
-  const conversation = useApiData(
-    conversationId ? `/api/conversations/${encodeURIComponent(conversationId)}` : null,
-    { keepData: true },
-  );
+  const conversationId = isListReady ? (id ?? openConversation?.id ?? conversations.data[0]?.id ?? null) : null;
+  const conversation = useApiData(conversationId ? `/api/conversations/${encodeURIComponent(conversationId)}` : null, {
+    keepData: true,
+  });
   const catalog = useApiData('/api/catalog');
   const [answerMessage, setAnswerMessage] = useState('');
   const [refusal, setRefusal] = useState(null);
@@ -53,9 +53,11 @@ function CustomerChatPage() {
   const handleAnswered = (nextConversation, answer) => {
     setRefusal(null);
     conversation.setData(nextConversation);
-    setAnswerMessage(answer === 'agree'
-      ? 'Bạn đã đồng ý giờ đề xuất. Studio sẽ tạo booking; lịch chỉ được giữ sau khi bạn đặt cọc 30% thành công.'
-      : 'Bạn đã từ chối giờ đề xuất. Studio sẽ đề xuất giờ khác trong cuộc trò chuyện.');
+    setAnswerMessage(
+      answer === 'agree'
+        ? 'Bạn đã đồng ý giờ đề xuất. Studio sẽ tạo booking; lịch chỉ được giữ sau khi bạn đặt cọc 30% thành công.'
+        : 'Bạn đã từ chối giờ đề xuất. Studio sẽ đề xuất giờ khác trong cuộc trò chuyện.',
+    );
   };
 
   // The request was refused because another tab has opened a conversation.
@@ -91,9 +93,11 @@ function CustomerChatPage() {
     if (catalog.isLoading) {
       return <LoadingState message='Đang tải loại buổi chụp và dịch vụ thêm…' />;
     }
-    return catalog.error
-      ? <ErrorState error={catalog.error} onRetry={catalog.retry} />
-      : <BookingRequestForm catalog={catalog.data} {...props} />;
+    return catalog.error ? (
+      <ErrorState error={catalog.error} onRetry={catalog.retry} />
+    ) : (
+      <BookingRequestForm catalog={catalog.data} {...props} />
+    );
   };
 
   let content;
@@ -123,21 +127,30 @@ function CustomerChatPage() {
     if (endedBooking && openConversation) {
       requestContent = (
         <>
-          <p>Cuộc trò chuyện này đã kết thúc cùng booking {endedBooking.id} ({endedBooking.status}).</p>
-          <div><Link className='button button-primary' onClick={handleLeave} to='/customer/chat'>Về cuộc trò chuyện hiện tại</Link></div>
+          <p>
+            Cuộc trò chuyện này đã kết thúc cùng booking {endedBooking.id} ({endedBooking.status}).
+          </p>
+          <div>
+            <Link className='button button-primary' onClick={handleLeave} to='/customer/chat'>
+              Về cuộc trò chuyện hiện tại
+            </Link>
+          </div>
         </>
       );
     } else {
       requestContent = (
         <>
           <p className='form-note'>
-            {endedBooking && `Booking ${endedBooking.id} ở trạng thái ${endedBooking.status}. Yêu cầu mới sẽ mở một cuộc trò chuyện mới; tin nhắn cũ vẫn xem lại được. `}
-            Studio kiểm tra lịch của nhân viên và phòng chụp rồi đề xuất giờ trong cuộc trò chuyện.
-            Lịch chỉ được giữ sau khi bạn đặt cọc 30% thành công.
+            {endedBooking &&
+              `Booking ${endedBooking.id} ở trạng thái ${endedBooking.status}. Yêu cầu mới sẽ mở một cuộc trò chuyện mới; tin nhắn cũ vẫn xem lại được. `}
+            Studio kiểm tra lịch của nhân viên và phòng chụp rồi đề xuất giờ trong cuộc trò chuyện. Lịch chỉ được giữ
+            sau khi bạn đặt cọc 30% thành công.
           </p>
-          {renderRequestForm(endedBooking
-            ? { onSent: handleOpened, onShowOpen: handleShowOpen }
-            : { conversationId: data.id, onSent: conversation.setData })}
+          {renderRequestForm(
+            endedBooking
+              ? { onSent: handleOpened, onShowOpen: handleShowOpen }
+              : { conversationId: data.id, onSent: conversation.setData },
+          )}
         </>
       );
     }
@@ -146,7 +159,9 @@ function CustomerChatPage() {
       <div className='chat-layout'>
         <section aria-labelledby='conversation-title' className='chat-panel'>
           <header className='chat-panel-header'>
-            <span aria-hidden='true' className='avatar'>G</span>
+            <span aria-hidden='true' className='avatar'>
+              G
+            </span>
             <div className='chat-panel-heading'>
               <h2 id='conversation-title'>Cuộc trò chuyện với GradStudio</h2>
               <p className='chat-panel-topic'>Chủ đề: {data.topic}</p>
@@ -177,7 +192,9 @@ function CustomerChatPage() {
               ))}
             </ol>
           )}
-          <p className='request-sent' role='status'>{answerMessage}</p>
+          <p className='request-sent' role='status'>
+            {answerMessage}
+          </p>
           <ChatMessageForm conversationId={data.id} onSent={conversation.setData} />
         </section>
 
@@ -190,8 +207,13 @@ function CustomerChatPage() {
               <ul className='chat-conversation-list'>
                 {otherConversations.map((item) => (
                   <li key={item.id}>
-                    <Link className='nav-link' onClick={handleLeave} to={`/customer/chat/${encodeURIComponent(item.id)}`}>
-                      {item.topic}{item.bookingId ? ` · booking ${item.bookingId}` : ''} · {endedBy(item)?.status ?? item.status}
+                    <Link
+                      className='nav-link'
+                      onClick={handleLeave}
+                      to={`/customer/chat/${encodeURIComponent(item.id)}`}
+                    >
+                      {item.topic}
+                      {item.bookingId ? ` · booking ${item.bookingId}` : ''} · {endedBy(item)?.status ?? item.status}
                     </Link>
                   </li>
                 ))}
@@ -208,8 +230,14 @@ function CustomerChatPage() {
       <header className='customer-chat-header'>
         <p className='eyebrow'>Khách hàng</p>
         <h1>Chat với studio</h1>
-        <p className='page-lead'>Nhắn tin cho GradStudio hoặc gửi yêu cầu đặt lịch. Mỗi booking có một cuộc trò chuyện riêng.</p>
-        <p><Link className='nav-link' to='/customer'>Về Tài khoản khách hàng</Link></p>
+        <p className='page-lead'>
+          Nhắn tin cho GradStudio hoặc gửi yêu cầu đặt lịch. Mỗi booking có một cuộc trò chuyện riêng.
+        </p>
+        <p>
+          <Link className='nav-link' to='/customer'>
+            Về Tài khoản khách hàng
+          </Link>
+        </p>
       </header>
       <OutdatedNotice refusal={refusal} />
       {content}

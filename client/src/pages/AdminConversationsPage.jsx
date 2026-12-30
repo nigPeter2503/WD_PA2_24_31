@@ -29,7 +29,9 @@ function AdminConversationsPage() {
             <li key={conversation.id}>
               <article className='conversation-card' aria-labelledby={`conversation-${conversation.id}`}>
                 <header className='conversation-card-header'>
-                  <span aria-hidden='true' className='avatar'>{conversation.customerName.slice(0, 1)}</span>
+                  <span aria-hidden='true' className='avatar'>
+                    {conversation.customerName.slice(0, 1)}
+                  </span>
                   <div className='conversation-card-heading'>
                     <h2 id={`conversation-${conversation.id}`}>{conversation.customerName}</h2>
                     <p className='conversation-card-topic'>Chủ đề: {conversation.topic}</p>
@@ -45,9 +47,16 @@ function AdminConversationsPage() {
                     <time dateTime={conversation.lastMessageAt}>{formatMoment(conversation.lastMessageAt)}</time>
                   )}
                 </p>
-                <p className='conversation-card-text'>{conversation.lastMessage ?? 'Tin nhắn mới nhất không có nội dung chữ.'}</p>
-                {conversation.bookingId && <p className='conversation-card-booking'>Booking: {conversation.bookingId}</p>}
-                <Link className='button button-secondary conversation-card-open' to={`/admin/conversations/${encodeURIComponent(conversation.id)}`}>
+                <p className='conversation-card-text'>
+                  {conversation.lastMessage ?? 'Tin nhắn mới nhất không có nội dung chữ.'}
+                </p>
+                {conversation.bookingId && (
+                  <p className='conversation-card-booking'>Booking: {conversation.bookingId}</p>
+                )}
+                <Link
+                  className='button button-secondary conversation-card-open'
+                  to={`/admin/conversations/${encodeURIComponent(conversation.id)}`}
+                >
                   Mở cuộc trò chuyện với {conversation.customerName}
                 </Link>
               </article>
@@ -64,7 +73,11 @@ function AdminConversationsPage() {
         <p className='eyebrow'>Admin</p>
         <h1>Cuộc trò chuyện với khách hàng</h1>
         <p className='page-lead'>Mở một cuộc trò chuyện để trả lời, kiểm tra lịch, đề xuất giờ và tạo booking.</p>
-        <p><Link className='nav-link' to='/admin'>Về trang Admin</Link></p>
+        <p>
+          <Link className='nav-link' to='/admin'>
+            Về trang Admin
+          </Link>
+        </p>
       </header>
       {content}
     </div>

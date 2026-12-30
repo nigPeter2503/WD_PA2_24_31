@@ -41,22 +41,33 @@ function StudioSettingsForm({ settings, onSaved }) {
 
     const { openTime, closeTime, reminderHoursBefore } = form.values;
     const body = { openTime, closeTime, reminderHoursBefore: Number(reminderHoursBefore) };
-    send('/api/settings', { method: 'PUT', body }, (savedSettings) => {
-      onSaved(savedSettings);
-      form.reset();
-      setNotice('Đã lưu cài đặt hệ thống.');
-    }, (failure) => form.focusAfterError(failure, alertRef));
+    send(
+      '/api/settings',
+      { method: 'PUT', body },
+      (savedSettings) => {
+        onSaved(savedSettings);
+        form.reset();
+        setNotice('Đã lưu cài đặt hệ thống.');
+      },
+      (failure) => form.focusAfterError(failure, alertRef),
+    );
   };
 
   return (
     <form className='card management-stack management-form' noValidate onSubmit={handleSubmit}>
       <div className='management-columns'>
         <ManagementField label='Giờ mở cửa' readOnly={isSending} step='1800' type='time' {...form.field('openTime')} />
-        <ManagementField label='Giờ đóng cửa' readOnly={isSending} step='1800' type='time' {...form.field('closeTime')} />
+        <ManagementField
+          label='Giờ đóng cửa'
+          readOnly={isSending}
+          step='1800'
+          type='time'
+          {...form.field('closeTime')}
+        />
       </div>
       <p className='form-note'>
-        Booking đã có vẫn giữ giờ cũ khi giờ mở cửa thay đổi. Booking chưa cọc nằm ngoài giờ mới sẽ không thanh toán cọc được,
-        nên hãy báo Admin kiểm tra và đổi lịch cho các booking đó.
+        Booking đã có vẫn giữ giờ cũ khi giờ mở cửa thay đổi. Booking chưa cọc nằm ngoài giờ mới sẽ không thanh toán cọc
+        được, nên hãy báo Admin kiểm tra và đổi lịch cho các booking đó.
       </p>
       <ManagementField
         hint='Tính từ mốc đầu tiên của lịch chụp.'
@@ -67,13 +78,19 @@ function StudioSettingsForm({ settings, onSaved }) {
         type='number'
         {...form.field('reminderHoursBefore')}
       />
-      <p className='form-alert' ref={alertRef} role='alert' tabIndex={-1}>{error?.message}</p>
+      <p className='form-alert' ref={alertRef} role='alert' tabIndex={-1}>
+        {error?.message}
+      </p>
       <div>
         <button className='button button-primary' disabled={isSending} type='submit'>
           {isSending ? 'Đang lưu…' : 'Lưu cài đặt'}
         </button>
       </div>
-      {notice && <p className='management-success' role='status'>{notice}</p>}
+      {notice && (
+        <p className='management-success' role='status'>
+          {notice}
+        </p>
+      )}
     </form>
   );
 }

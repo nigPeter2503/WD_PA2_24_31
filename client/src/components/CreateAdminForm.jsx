@@ -44,11 +44,16 @@ function CreateAdminForm({ onCreated }) {
     if (!form.check()) return;
 
     const { name, email, password } = form.values;
-    send('/api/admins', { method: 'POST', body: { name: name.trim(), email: email.trim(), password } }, (admin) => {
-      onCreated(admin);
-      form.reset();
-      setNotice(`Đã tạo tài khoản Admin cho ${admin.name}.`);
-    }, (failure) => form.focusAfterError(failure, alertRef));
+    send(
+      '/api/admins',
+      { method: 'POST', body: { name: name.trim(), email: email.trim(), password } },
+      (admin) => {
+        onCreated(admin);
+        form.reset();
+        setNotice(`Đã tạo tài khoản Admin cho ${admin.name}.`);
+      },
+      (failure) => form.focusAfterError(failure, alertRef),
+    );
   };
 
   return (
@@ -64,13 +69,19 @@ function CreateAdminForm({ onCreated }) {
           type='password'
           {...form.field('password')}
         />
-        <p className='form-alert' ref={alertRef} role='alert' tabIndex={-1}>{error?.message}</p>
+        <p className='form-alert' ref={alertRef} role='alert' tabIndex={-1}>
+          {error?.message}
+        </p>
         <div>
           <button className='button button-primary' disabled={isSending} type='submit'>
             {isSending ? 'Đang tạo tài khoản…' : 'Tạo Admin'}
           </button>
         </div>
-        {notice && <p className='management-success' role='status'>{notice}</p>}
+        {notice && (
+          <p className='management-success' role='status'>
+            {notice}
+          </p>
+        )}
       </form>
     </section>
   );

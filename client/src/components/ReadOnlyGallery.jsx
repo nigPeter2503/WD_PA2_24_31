@@ -8,7 +8,10 @@ function ReadOnlyGallery({ photos, onPreviewFailure, reloadKey }) {
       {photos.map((photo) => (
         <li className='customer-gallery-item' key={photo.id}>
           <PrivatePreview onFailure={onPreviewFailure} photo={photo} reloadKey={reloadKey} />
-          <p>{photo.fileName}{photo.selected && ' · Đã chọn'}</p>
+          <p>
+            {photo.fileName}
+            {photo.selected && ' · Đã chọn'}
+          </p>
         </li>
       ))}
     </ul>

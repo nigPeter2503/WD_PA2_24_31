@@ -39,7 +39,7 @@ function AdminBookingActions({ booking, endpoint, onOutdated, onSaved }) {
   const canChange = booking.status === 'Chờ cọc 30%' || booking.status === 'Đã đặt lịch';
   const isCancelled = booking.status === 'Đã hủy';
   const cancelFieldError = action === 'cancel' && error?.status === 400 ? error.fields.status : undefined;
-  const messageFor = (name) => action === name ? error?.message : undefined;
+  const messageFor = (name) => (action === name ? error?.message : undefined);
 
   const clearFeedback = (name) => {
     if (action === name) {
@@ -76,11 +76,16 @@ function AdminBookingActions({ booking, endpoint, onOutdated, onSaved }) {
     if (!schedule.check()) return;
 
     setAction('schedule');
-    send(endpoint, { method: 'PATCH', body: schedule.values }, (savedBooking) => {
-      onSaved(savedBooking);
-      schedule.reset();
-      setNotice('Đã lưu lịch chụp mới.');
-    }, (failure) => schedule.focusAfterError(failure, scheduleAlertRef));
+    send(
+      endpoint,
+      { method: 'PATCH', body: schedule.values },
+      (savedBooking) => {
+        onSaved(savedBooking);
+        schedule.reset();
+        setNotice('Đã lưu lịch chụp mới.');
+      },
+      (failure) => schedule.focusAfterError(failure, scheduleAlertRef),
+    );
   };
 
   const handleCancel = (event) => {
@@ -112,40 +117,63 @@ function AdminBookingActions({ booking, endpoint, onOutdated, onSaved }) {
     if (!link.check()) return;
 
     setAction('link');
-    send(`${endpoint}/final-link`, { method: 'PUT', body: { finalLink: link.values.finalLink.trim() } }, (savedBooking) => {
-      onSaved(savedBooking);
-      link.reset();
-      setNotice('Đã lưu link file ảnh.');
-    }, (failure) => link.focusAfterError(failure, linkAlertRef));
+    send(
+      `${endpoint}/final-link`,
+      { method: 'PUT', body: { finalLink: link.values.finalLink.trim() } },
+      (savedBooking) => {
+        onSaved(savedBooking);
+        link.reset();
+        setNotice('Đã lưu link file ảnh.');
+      },
+      (failure) => link.focusAfterError(failure, linkAlertRef),
+    );
   };
 
   return (
     <div className='management-stack'>
-      {notice && <p className='management-success' role='status'>{notice}</p>}
+      {notice && (
+        <p className='management-success' role='status'>
+          {notice}
+        </p>
+      )}
       <section aria-labelledby='admin-reschedule-title' className='card management-stack'>
         <h2 id='admin-reschedule-title'>Đổi lịch chụp</h2>
         {canChange ? (
           <form className='management-stack' noValidate onSubmit={handleChangeSchedule}>
             <ManagementField label='Ngày chụp' type='date' readOnly={isSending} {...schedule.field('date')} />
-            <ManagementField label='Giờ bắt đầu chụp' type='time' step='1800' readOnly={isSending} {...schedule.field('time')} />
-            <p className='form-alert' ref={scheduleAlertRef} role='alert' tabIndex={-1}>{messageFor('schedule')}</p>
+            <ManagementField
+              label='Giờ bắt đầu chụp'
+              type='time'
+              step='1800'
+              readOnly={isSending}
+              {...schedule.field('time')}
+            />
+            <p className='form-alert' ref={scheduleAlertRef} role='alert' tabIndex={-1}>
+              {messageFor('schedule')}
+            </p>
             <div>
               <button className='button button-primary' disabled={isSending} type='submit'>
                 {isSending && action === 'schedule' ? 'Đang kiểm tra lịch…' : 'Lưu lịch mới'}
               </button>
             </div>
           </form>
-        ) : <p>{isCancelled ? 'Booking đã hủy không thể đổi lịch.' : 'Booking đã hoàn thành không thể đổi lịch.'}</p>}
+        ) : (
+          <p>{isCancelled ? 'Booking đã hủy không thể đổi lịch.' : 'Booking đã hoàn thành không thể đổi lịch.'}</p>
+        )}
       </section>
 
       <section aria-labelledby='admin-final-link-title' className='card management-stack'>
         <h2 id='admin-final-link-title'>Link file ảnh</h2>
         {booking.finalLink && (
           <div>
-            <a className='nav-link' href={booking.finalLink} rel='noreferrer' target='_blank'>Mở link file ảnh hiện tại</a>
+            <a className='nav-link' href={booking.finalLink} rel='noreferrer' target='_blank'>
+              Mở link file ảnh hiện tại
+            </a>
           </div>
         )}
-        {isCancelled ? <p>Booking đã hủy không thể cập nhật link file ảnh.</p> : (
+        {isCancelled ? (
+          <p>Booking đã hủy không thể cập nhật link file ảnh.</p>
+        ) : (
           <form className='management-stack' noValidate onSubmit={handleSaveLink}>
             <ManagementField
               hint='Chỉ thêm hoặc thay link khi booking đã thanh toán đủ.'
@@ -154,7 +182,9 @@ function AdminBookingActions({ booking, endpoint, onOutdated, onSaved }) {
               type='url'
               {...link.field('finalLink')}
             />
-            <p className='form-alert' ref={linkAlertRef} role='alert' tabIndex={-1}>{messageFor('link')}</p>
+            <p className='form-alert' ref={linkAlertRef} role='alert' tabIndex={-1}>
+              {messageFor('link')}
+            </p>
             <div>
               <button className='button button-secondary' disabled={isSending} type='submit'>
                 {isSending && action === 'link' ? 'Đang lưu…' : 'Lưu link file ảnh'}
@@ -170,9 +200,17 @@ function AdminBookingActions({ booking, endpoint, onOutdated, onSaved }) {
           <form className='management-stack' onSubmit={handleCancel}>
             {isConfirming ? (
               <div className='management-confirmation management-stack'>
-                <p>Xác nhận hủy booking {booking.id} của {booking.customerName}?</p>
-                <p className='form-alert' ref={cancelAlertRef} role='alert' tabIndex={-1}>{messageFor('cancel')}</p>
-                {cancelFieldError && <p className='field-error' id='booking-cancel-error'>{cancelFieldError}</p>}
+                <p>
+                  Xác nhận hủy booking {booking.id} của {booking.customerName}?
+                </p>
+                <p className='form-alert' ref={cancelAlertRef} role='alert' tabIndex={-1}>
+                  {messageFor('cancel')}
+                </p>
+                {cancelFieldError && (
+                  <p className='field-error' id='booking-cancel-error'>
+                    {cancelFieldError}
+                  </p>
+                )}
                 <div className='page-actions'>
                   <button
                     aria-describedby={cancelFieldError ? 'booking-cancel-error' : undefined}
@@ -182,13 +220,22 @@ function AdminBookingActions({ booking, endpoint, onOutdated, onSaved }) {
                   >
                     {isSending && action === 'cancel' ? 'Đang hủy…' : 'Xác nhận hủy booking'}
                   </button>
-                  <button className='button button-secondary' disabled={isSending && action === 'cancel'} onClick={handleKeepBooking} type='button'>
+                  <button
+                    className='button button-secondary'
+                    disabled={isSending && action === 'cancel'}
+                    onClick={handleKeepBooking}
+                    type='button'
+                  >
                     Giữ booking
                   </button>
                 </div>
               </div>
             ) : (
-              <div><button className='button button-secondary' disabled={isSending} type='submit'>Hủy booking</button></div>
+              <div>
+                <button className='button button-secondary' disabled={isSending} type='submit'>
+                  Hủy booking
+                </button>
+              </div>
             )}
           </form>
         </section>
