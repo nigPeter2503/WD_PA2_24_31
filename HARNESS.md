@@ -35,6 +35,36 @@ For N05, [PA5-TASKS.md](PA5-TASKS.md) proposes an incident-linked contract-check
 
 ## 5. Self-review
 
+Four incidents from three milestones: PA#2, PA#4 and the final build. An automated check caught I1 and I2. Both checks were started by hand, because the repository had no CI yet. The milestone follows the date of the wrong commit: PA#4 closed on 2026-12-23. The log keeps the entries behind I2 and I4 under `## PA#4`, because that work completed PA#4. For each incident an entry in [AI-LOG.md](AI-LOG.md) names the assistant.
+
+### I1. Page title written during render (PA#2)
+
+- **Produced:** Codex built the placeholder routes in `ff07823`. `ScreenPlaceholder` in `src/App.jsx` assigned `document.title` while it rendered.
+- **Caught by:** ESLint, with `npm run lint`: 1 error at line 21, "This value cannot be modified". The build had passed. We ran lint again in PA#5: it fails at `ff07823` and passes at `6434757`.
+- **Fix:** `6434757` sets the titles in `useEffect`, in the files of `src/pages/`.
+- **Rule:** proposed, not in `AGENTS.md` yet: "Run `npm run lint` before every commit and fix every error without `eslint-disable`."
+
+### I2. A shoot type that does not exist (final build)
+
+- **Produced:** Claude Code wrote three contract examples in `a7ceb64` with the shoot type `Chân dung cá nhân`. The catalogue has no such type.
+- **Caught by:** the lecturer's contract checker, once the endpoint existed (`a8295ec`). We ran it again in PA#5: 245 of 246 at `e144c19`, the commit before the fix, with 400 instead of 409.
+- **Fix:** `1f8c477`, 246 of 246. The same edit also replaced a correct value at line 97 of `docs/api/03-conversations.md`. The checker prints that as a note and not as a failure, so it stayed until PA#5. `8cf312e` puts it back.
+- **Rule:** proposed, not in `AGENTS.md` yet: "After a change in `docs/api/`, run the contract checker on a fresh seed as soon as the code answers, and read its notes as well as its failures."
+
+### I3. A reminder for a finished booking (PA#4)
+
+- **Produced:** Codex wrote the reminder queries in `d8c30cd`. They left out only `Đã hủy`, so a customer who already had the photos could still get a reminder. The contract had not named this case.
+- **Caught by:** a review of the running application on 2026-12-28, then the tests in `b455b53`: 0 of 2.
+- **Fix:** the contract in `6c683b7` and the code in `d9fe8e3`: 2 of 2.
+- **Rule:** proposed, not in `AGENTS.md` yet: "A rule or query that depends on the booking status names all four statuses."
+
+### I4. Two check results reported wrongly (final build)
+
+- **Produced:** Claude Code wrote in `BACKEND.md` (`06c2547`) that the first C5a test "passes 15 of 16" and that the contract checker gives "no value notes".
+- **Caught by:** repeated runs in PA#5. The C5a test gave 15 of 16 nine times and 16 of 16 six times, because the winner of a race decides. The checker printed six notes. The assistant's script had looked for `NOTE`, and the tool prints `note`.
+- **Fix:** `f335d64` for the first sentence and `4a93cc7` for the second. `36c83f8` corrects a commit id in it.
+- **Rule:** proposed, not in `AGENTS.md` yet: "Run a test that depends on timing at least five times and report every result."
+
 ## 6. Human gates
 
 ## 7. What we would change

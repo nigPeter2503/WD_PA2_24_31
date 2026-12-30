@@ -797,3 +797,87 @@ Changed: `1a87c3a` adds two facts that the text had left out. `454b09d` changed 
 Rejected: Merging the first version, because a reader could take the rule for a protection that had worked, and the rewording for a change after the hand-in.
 
 By hand: Đạt asked for the review and decided on the corrections and the merge. The assistant read the diff, wrote the comments and the corrections, and ran the Git commands. Nghị and Minh have not reviewed the corrections yet.
+
+### 2026-12-29 — D02 and D01: the C5a expectation and the red and green commits of the tests
+
+Tool: Claude Code (Opus 5.6), one session for the prompt and the check, a separate one for the investigation
+
+Asked for: Explain why the C5a expectation was changed in `454b09d`, and find the red and the green commit of every server test file (full prompt in brief.md, Prompt 14).
+
+Kept: The findings of the report. A second run of all 22 pairs, of the C5a race and of two deliberate faults gave the same results.
+
+Changed: `f335d64` corrects BACKEND.md. The entry "Checks and records of the fixes" says that the first C5a test still passes 15 of 16. That is true only when GS-1019 wins the race; when GS-1022 wins it passes 16 of 16. `20c9fc2` corrects the same sentence in PA5-TASKS.md.
+
+Rejected: `551d7dc` as evidence, because it is not in this repository. The first attempt at the second run was also discarded: every file failed because of a mistake in the checking script, not in the code.
+
+By hand: Đạt reviewed the prompt, asked for it in English, sent it to the separate session and brought back the report. Whether Minh or an assistant decided on `454b09d` is not confirmed yet.
+
+### 2026-12-30 — D03 and D04: the incidents for the self-review
+
+Tool: Claude Code (Opus 5.6), one session for the prompt and the check, a separate one for the investigation
+
+Asked for: Verify four mistakes of the assistants with their commits and checks, and write the records for section 5 of HARNESS.md (full prompt in brief.md, Prompt 15).
+
+Kept: The four incidents and the order of their evidence. A second run gave the same results: lint fails at `ff07823` and passes at `6434757`, and the contract checker gives 245 of 246 at `e144c19` and 246 of 246 at `1f8c477`. The first C5a test had given 15 of 16 nine times and 16 of 16 six times in task D02.
+
+Changed: `bcbf909` adds section 5. The report found two mistakes that the assistant had made on 2026-12-29. `1f8c477` had also changed a correct topic in the contract, put back in `aef00e1`. The entry "Checks and records of the fixes" and BACKEND.md relied on a script that searched for `NOTE` while the tool prints `note`, so "no value notes" was wrong. `4a93cc7` corrects it. `a91b6b3` changes the rule proposals in PA5-TASKS.md.
+
+Rejected: Two more candidates, `9dafd39` and `454b09d`, because nothing proves that an assistant did that work. Minh has to answer. The text does not say that a rule was added, because AGENTS.md has none of the four yet.
+
+By hand: Đạt approved the four incidents and the prompt, sent it to the separate session, brought back the report and approved the six commits.
+
+### 2026-12-30 — Correction of the previous entry: the commit of the contract fix
+
+Tool: Claude Code (Opus 5.6)
+
+Asked for: Create and push the six approved commits of D03 and D04.
+
+Kept: The text of the five commits `4a93cc7` to `cbcb461`, except for one commit id.
+
+Changed: The previous entry says that `aef00e1` puts the topic back. That is wrong. The edit of the contract failed because the script expected other line ends, and the script then went on and committed the rest with the id of an older commit. Reading the output before the review showed it. `8cf312e` now holds the contract fix, and `36c83f8` and `1ad8db1` correct the id in BACKEND.md and HARNESS.md.
+
+Rejected: Rewriting the pushed commits, because the team does not amend or force-push.
+
+By hand: None for this correction. Đạt had approved the six commits before.
+
+### 2026-12-30 — Minh's answer on the changed C5a expectation
+
+Tool: none for the decision. Claude Code (Opus 5.6) wrote this entry.
+
+Asked for: Record who proposed the change in `454b09d`. The entry on D02 and D01 had left the question open.
+
+Kept: Minh's answer. Minh proposed the change, because C5a was blocked and the expectation was wrong: when GS-1019 wins, only the date changes.
+
+Changed: `9d24919` says so in BACKEND.md. The older entry "Date-only assertion correction" has `Tool: Codex`. `c305690` had shortened that line from "Original tool unconfirmed. Retrospective review by Codex.", so it does not show who decided. Minh will give the reason in section 2 of HARNESS.md.
+
+Rejected: `454b09d` as a mistake of an assistant in section 5. `9dafd39` stays out as well until Minh says who wrote it.
+
+By hand: Minh gave the answer, and Đạt passed it on.
+
+### 2026-12-30 — Independent review of pull request 4
+
+Tool: Claude Code (Opus 5.6), a separate agent that had not written the text
+
+Asked for: Review the whole diff of pull request 4 against the review list before the merge. Đạt decided that an independent review takes the place of a teammate's approval for his pull requests.
+
+Kept: The evidence. Every commit named in the text exists and shows what the text says, all 22 rows of the test table match the history, and the corrected contract value is right.
+
+Changed: Two blocking findings. A sentence in section 4 of HARNESS.md had become false, corrected by `d93439e` in PA5-TASKS.md, and the milestones of section 5 were not explained, corrected by `63fcb65`. Smaller ones: `3ee68e7`, `c0fc05a` and `cc4a487` make a sentence exact in BACKEND.md, the contract and brief.md, and `a47e4dc` records the way of reviewing. The entry on D03 and D04 says that the words "no value notes" came from "Checks and records of the fixes". They stood only in BACKEND.md.
+
+Rejected: Splitting `20c9fc2` and `a91b6b3`, which hold more than one concern, because pushed commits stay as they are.
+
+By hand: Đạt decided on this way of reviewing and on the merge after it. An assistant did the review. No teammate has approved the pull request.
+
+### 2026-12-30 — Second round of the review of pull request 4
+
+Tool: Claude Code (Opus 5.6), the same separate agent
+
+Asked for: Check the corrections of the first round and look for new mistakes in them.
+
+Kept: The corrections of the first round. The reviewer found all eleven findings closed.
+
+Changed: The previous entry says that every commit named in the text exists. `551d7dc` is the exception: it is not in this repository, and BACKEND.md says so. The reviewer compared the commits with the text and did not run lint, the contract checker or the tests. Those results come from the runs of D01 to D04. `7d8d70c` corrects PA5-TASKS.md, which called `454b09d` a decision of the team although Minh proposed it. `1bbf538` removes "not an assistant" from BACKEND.md, because Minh's answer does not say that.
+
+Rejected: A third round. The reviewer gave the wording of the corrections and agreed to the merge with them.
+
+By hand: Đạt had decided to merge after a review that passes. An assistant did the review and the corrections.

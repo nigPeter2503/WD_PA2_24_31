@@ -100,7 +100,7 @@ A team member verified the success path on one booking, `GS-1024`, using the bui
 
 ### Integration checks
 
-The R7/R9 integration source at `9dafd39` passed 244 of 244 tests with the corrected C5a expectation. The separate replay of the original C5a test at `551d7dc` passed 15 of 16 and reproduced the date-only assertion failure at line 633. The lecturer's contract checker passed 232 of 232 examples in its default mode on `9dafd39`, with a fresh seed before each contract file.
+The R7/R9 integration source at `9dafd39` passed 244 of 244 tests with the corrected C5a expectation. The separate replay of the original C5a test at `551d7dc`, a commit of an earlier checkout that is not in this repository, passed 15 of 16 and reproduced the date-only assertion failure at line 633. The lecturer's contract checker passed 232 of 232 examples in its default mode on `9dafd39`, with a fresh seed before each contract file.
 
 The fixes of 29 December 2026 ran on Node 22 and PostgreSQL 17 with disposable databases. Each new test file failed from a clean copy of its own commit and passed with the code after it.
 
@@ -108,9 +108,56 @@ The fixes of 29 December 2026 ran on Node 22 and PostgreSQL 17 with disposable d
 |---|---|
 | Full suite | 267 of 267 passed. Before the fixes, `fb8d0ab` passed 244 of 244. |
 | New tests before their code | `c9a` 0 of 2, `c9b` 0 of 3, `c9c` 0 of 11, `c9d` 0 of 5, `c9e` 0 of 2. |
-| First committed version of each test file | Every file but one is unchanged since its first commit. The first `c5a-booking-changes.test.js` (`30c334c`) passes 15 of 16 on the final code, with the same failed test as before the fixes. |
-| Lecturer's contract checker | 246 of 246 examples as written, with no value notes, both with all files on one seed and with a fresh seed for each file. |
+| First committed version of each test file | At `9b75e9e` every file but one was unchanged since its first commit. The first `c5a-booking-changes.test.js` (`30c334c`) gives 15 of 16 on the final code when GS-1019 wins its race test, and 16 of 16 when GS-1022 wins. The next section explains why. |
+| Lecturer's contract checker | 246 of 246 examples as written, both with all files on one seed and with a fresh seed for each file. The tool also prints a note where a value differs: five for the image files, whose content the contract does not show, and one for a topic in `03-conversations.md` that `1f8c477` had changed by mistake. `8cf312e` puts the topic back. |
 | Browser | The new customer, Admin and staff screens ran against the built client, Express and PostgreSQL. The gateway results were signed by a local script with a test key, not by VNPay. Nine pages had no horizontal overflow at 360 px. |
+
+### The C5a expectation that changed
+
+`454b09d` (2026-12-27) changed one expectation of `c5a-booking-changes.test.js`. In its race test two bookings ask for the same photographer at once. When GS-1019 wins, it goes to another day at the same time. The first version expected `booking_milestones`, `bookings` and `jobs` to change. The current one expects `bookings` and `jobs`.
+
+- **The old list was wrong.** The date is `bookings.shoot_date`. `booking_milestones` holds the times, people and room, and this move leaves them as they are.
+- **The rule did not change.** R7, the contract and the schema stayed the same, so the edit went against the team's own rule of `7f3981f`: a test changes only when the rule itself changed. Minh proposed the change, because the wrong list blocked C5a.
+- **The test did not become weaker.** It still compares the list exactly. The table shows runs in which GS-1019 was made to win, with deliberate faults in temporary copies of the code at `9b75e9e`.
+
+| Fault | Current version | First version |
+|---|---|---|
+| None | 16 of 16 | 15 of 16, refuses correct code |
+| Milestone times stored one second late | 15 of 16, the list catches it | 16 of 16, the fault is accepted |
+| The version of a sent reminder raised | 14 of 16, caught | 14 of 16, caught |
+
+The current version catches the first fault only when GS-1019 wins the race.
+
+### Tests and the code they guard
+
+Every test file ran at its own first commit, and the same version again at the commit with its code. No file passed a single test at its first commit, and none failed because of the environment. Node 22.24.0, PostgreSQL 17.12, a new database for each run, 29 December 2026.
+
+| Test file | Tests | Red at | Green at | Why it was red |
+|---|---:|---|---|---|
+| `c1-auth` | 12 | `b7de1bb` | `5af6b5e` | no endpoint |
+| `c2a-conversations` | 23 | `c3d68f6` | `5e4fd8c` | no endpoint |
+| `c2b-answers` | 10 | `f0a85c5` | `840609d` | no endpoint |
+| `c3-schedule` | 23 | `107a8fc` | `f7b7557` | no endpoint |
+| `c4-bookings` | 19 | `4cfbb4c` | `4e3ee16` | no endpoint |
+| `c5a-booking-changes` | 16 | `30c334c` | `9dafd39` | no endpoint. Green only when GS-1022 wins the race, see above |
+| `c5a-race-verification` | 4 | `8fbe561` | `9dafd39` | no endpoint |
+| `c5b-delivery` | 14 | `7bcc7de` | `d78e304` | no endpoint |
+| `c6a-payments` | 11 | `0f077aa` | `7a051c2` | no endpoint |
+| `c6b-deposit-confirm` | 18 | `765e6b7` | `9a9f9f2` | no endpoint |
+| `c6c-remainder` | 11 | `b948c55` | `30105f3` | the payment route did not know the remainder |
+| `c7a-jobs` | 15 | `d91fd84` | `1fdac5a` | no endpoint |
+| `c7b-photos` | 22 | `3a73045` | `6ec9901` | no endpoint |
+| `c7c-selection` | 12 | `b75d334` | `fe6f4fd` | no endpoint |
+| `c8a-admin-settings` | 19 | `997a68b` | `309e1d9` | no endpoint |
+| `c8b-move-delivery` | 1 | `9c2143c` | `9dafd39` | no endpoint, so this red says nothing about the reminder |
+| `c8b-reminders` | 14 | `b8762ba` | `d8c30cd` | no endpoint |
+| `c9a-moved-shoot` | 2 | `85c4940` | `a379340` | wrong rule: moved jobs stayed `Đã xong` |
+| `c9b-seen-schedule` | 3 | `a5f3bc9` | `a2eefaf` | wrong rule: the seen schedule was ignored |
+| `c9c-settlement` | 11 | `552b072` | `460d07e` | no endpoint |
+| `c9d-new-conversation` | 5 | `54c75c5` | `a8295ec` | no endpoint |
+| `c9e-finished-reminder` | 2 | `b455b53` | `d9fe8e3` | wrong rule: finished bookings got a reminder |
+
+A red commit shows that the test can fail. It does not show that no draft of the code existed yet: `AI-LOG.md` names drafts for C5a, `c9c` and `c9d`.
 
 ### Mailpit acceptance
 
