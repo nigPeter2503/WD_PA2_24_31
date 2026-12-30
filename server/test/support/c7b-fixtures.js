@@ -109,11 +109,23 @@ function galleryOf(bookingId, added = []) {
 
 // added holds the uploaded files, in their order.
 export function shownGallery(bookingId, added = []) {
-  return json(200, galleryOf(bookingId, added.map(({ label }) => label)));
+  return json(
+    200,
+    galleryOf(
+      bookingId,
+      added.map(({ label }) => label),
+    ),
+  );
 }
 
 export function createdGallery(bookingId, added) {
-  return json(201, galleryOf(bookingId, added.map(({ label }) => label)));
+  return json(
+    201,
+    galleryOf(
+      bookingId,
+      added.map(({ label }) => label),
+    ),
+  );
 }
 
 // The form of observePicture() for an opened picture.
@@ -124,10 +136,26 @@ export function picture({ type, size, digest }) {
 // Four pictures of the seed, by their length and digest. The seed draws the same
 // bytes everywhere, so these are fixed values.
 export const SEEDED_PICTURES = {
-  'GS-1019-P01': { type: 'image/png', size: 38_744, digest: '58bcfef1d025f37b3aef72652a875cbdd7a372eca65d268b937150a62e5c91b4' },
-  'GS-1019-P31': { type: 'image/png', size: 38_744, digest: '6092d83d815c4a6bea4a02227adfbaa6b9c9f2a5ea9aa7b36b37472191fa9c9a' },
-  'GS-1020-P01': { type: 'image/png', size: 38_744, digest: '00d940f646ee929d66fd19afce69b2f55379852cda348db10c5379d718c20bff' },
-  'GS-1021-P06': { type: 'image/png', size: 38_744, digest: '8e4a9b538216e55fa080ec3fb1b14d2b0a78346b88a2a2c9bde32925da5f26fd' },
+  'GS-1019-P01': {
+    type: 'image/png',
+    size: 38_744,
+    digest: '58bcfef1d025f37b3aef72652a875cbdd7a372eca65d268b937150a62e5c91b4',
+  },
+  'GS-1019-P31': {
+    type: 'image/png',
+    size: 38_744,
+    digest: '6092d83d815c4a6bea4a02227adfbaa6b9c9f2a5ea9aa7b36b37472191fa9c9a',
+  },
+  'GS-1020-P01': {
+    type: 'image/png',
+    size: 38_744,
+    digest: '00d940f646ee929d66fd19afce69b2f55379852cda348db10c5379d718c20bff',
+  },
+  'GS-1021-P06': {
+    type: 'image/png',
+    size: 38_744,
+    digest: '8e4a9b538216e55fa080ec3fb1b14d2b0a78346b88a2a2c9bde32925da5f26fd',
+  },
 };
 
 // --- Pictures to send --------------------------------------------------------
@@ -143,10 +171,22 @@ async function readFixture(name, size, digest) {
   return bytes;
 }
 
-export const VALID_PNG = await readFixture('valid.png', 1708, '686435778abbd8c6980c2b360d05d4c69bc5081b9bd76f6e552df671a491aaf1');
-export const VALID_JPEG = await readFixture('valid.jpg', 4132, '501d1fef04ae89c8beef721ae4fc55948a8304ec11242a6efa606f9e8cca24b5');
+export const VALID_PNG = await readFixture(
+  'valid.png',
+  1708,
+  '686435778abbd8c6980c2b360d05d4c69bc5081b9bd76f6e552df671a491aaf1',
+);
+export const VALID_JPEG = await readFixture(
+  'valid.jpg',
+  4132,
+  '501d1fef04ae89c8beef721ae4fc55948a8304ec11242a6efa606f9e8cca24b5',
+);
 // HTML text. The tests send it and never open it.
-export const DISGUISED = await readFixture('disguised.jpg', 240, '6cec20fca81afec7fb09520ae4f63648967bc6688bad799bd88ffdc5c0853723');
+export const DISGUISED = await readFixture(
+  'disguised.jpg',
+  240,
+  '6cec20fca81afec7fb09520ae4f63648967bc6688bad799bd88ffdc5c0853723',
+);
 
 function uint32(value) {
   const bytes = Buffer.alloc(4);
@@ -163,7 +203,11 @@ function insertPngChunk(data) {
   const body = Buffer.concat([Buffer.from('grSt', 'latin1'), data]);
   const end = VALID_PNG.length - IEND_BYTES;
   return Buffer.concat([
-    VALID_PNG.subarray(0, end), uint32(data.length), body, uint32(crc32(body)), VALID_PNG.subarray(end),
+    VALID_PNG.subarray(0, end),
+    uint32(data.length),
+    body,
+    uint32(crc32(body)),
+    VALID_PNG.subarray(end),
   ]);
 }
 
@@ -216,7 +260,9 @@ export function buildMultipart(parts) {
     if (/["\r\n]/.test(`${field}${name ?? ''}`)) {
       throw new Error('A name of a part must not hold a quote or a line break.');
     }
-    const lines = [`Content-Disposition: form-data; name="${field}"${name === undefined ? '' : `; filename="${name}"`}`];
+    const lines = [
+      `Content-Disposition: form-data; name="${field}"${name === undefined ? '' : `; filename="${name}"`}`,
+    ];
     if (name !== undefined && type !== null) {
       lines.push(`Content-Type: ${type}`);
     }
@@ -224,21 +270,28 @@ export function buildMultipart(parts) {
   });
   return {
     type: `multipart/form-data; boundary=${boundary}`,
-    bytes: Buffer.concat([...pieces, `--${boundary}--\r\n`]
-      .map((piece) => (typeof piece === 'string' ? Buffer.from(piece, 'utf8') : piece))),
+    bytes: Buffer.concat(
+      [...pieces, `--${boundary}--\r\n`].map((piece) =>
+        typeof piece === 'string' ? Buffer.from(piece, 'utf8') : piece,
+      ),
+    ),
   };
 }
 
 // --- Setup -------------------------------------------------------------------
 
 // The text of any other error could hold a value, so only its code is shown.
+function safeError(step, error) {
+  const isOwn = ['ConfigError', 'SeedError', 'PreviewError'].includes(error?.name);
+  const code = /^[A-Z0-9_]{3,40}$/.test(error?.code) ? error.code : 'unknown';
+  return new Error(`${step} failed: ${isOwn ? error.message : `code ${code}`}`);
+}
+
 async function guarded(step, work) {
   try {
     return await work();
   } catch (error) {
-    const isOwn = ['ConfigError', 'SeedError', 'PreviewError'].includes(error?.name);
-    const code = /^[A-Z0-9_]{3,40}$/.test(error?.code) ? error.code : 'unknown';
-    throw new Error(`${step} failed: ${isOwn ? error.message : `code ${code}`}`);
+    throw safeError(step, error);
   }
 }
 
@@ -431,13 +484,15 @@ function createApi(studio, client) {
       };
     });
   };
-  const sendBody = (caller, id, body, search = '') => send(client.post(`/api/bookings/${id}/photos${search}`), caller, body);
+  const sendBody = (caller, id, body, search = '') =>
+    send(client.post(`/api/bookings/${id}/photos${search}`), caller, body);
   return {
     gallery: (caller, id, search = '') => send(client.get(`/api/bookings/${id}/photos${search}`), caller),
     upload: (caller, id, parts, search) => sendBody(caller, id, buildMultipart(parts), search),
     // body is { type, bytes }, each of them optional.
     sendBody,
-    open: (caller, id, { search = '', headers } = {}) => send(client.get(`/api/photos/${id}/file${search}`), caller, { headers }),
+    open: (caller, id, { search = '', headers } = {}) =>
+      send(client.get(`/api/photos/${id}/file${search}`), caller, { headers }),
   };
 }
 
@@ -447,8 +502,18 @@ function createApi(studio, client) {
 // shown, because it could be one that must stay private. Its name is replaced,
 // so an answer with a field too many never equals an expected one.
 const KNOWN_FIELDS = new Set([
-  'error', 'code', 'message', 'fields', 'photos',
-  'bookingId', 'limit', 'selectedCount', 'id', 'fileName', 'url', 'selected',
+  'error',
+  'code',
+  'message',
+  'fields',
+  'photos',
+  'bookingId',
+  'limit',
+  'selectedCount',
+  'id',
+  'fileName',
+  'url',
+  'selected',
 ]);
 const PRIVATE_TEXT = /eyJ[\w-]+\.|postgres(?:ql)?:\/\//i;
 
@@ -464,8 +529,11 @@ function clean(studio, value) {
     return value.map((item) => clean(studio, item));
   }
   if (typeof value === 'object' && value !== null) {
-    return Object.fromEntries(Object.entries(value)
-      .map(([name, item]) => (KNOWN_FIELDS.has(name) ? [name, clean(studio, item)] : ['<unexpected field>', '<not shown>'])));
+    return Object.fromEntries(
+      Object.entries(value).map(([name, item]) =>
+        KNOWN_FIELDS.has(name) ? [name, clean(studio, item)] : ['<unexpected field>', '<not shown>'],
+      ),
+    );
   }
   return value;
 }
@@ -567,8 +635,11 @@ async function describeStoredFile(studio, storageKey) {
   const root = studio.config.uploadDir;
   const target = path.resolve(root, storageKey);
   const relative = path.relative(root, target);
-  const isInside = relative !== '' && relative.split(path.sep)[0] !== '..'
-    && !path.isAbsolute(relative) && !path.isAbsolute(storageKey);
+  const isInside =
+    relative !== '' &&
+    relative.split(path.sep)[0] !== '..' &&
+    !path.isAbsolute(relative) &&
+    !path.isAbsolute(storageKey);
   if (!isInside) {
     return { place: 'not inside the upload folder' };
   }
@@ -630,7 +701,10 @@ export function storedPhotos(bookingId, firstNumber, files) {
 // to the first upload may show its own photos only, or already both uploads. The
 // answer to the second one shows both.
 export function raceOutcomes(bookingId, uploads) {
-  return [[0, 1], [1, 0]].map(([first, second]) => {
+  return [
+    [0, 1],
+    [1, 0],
+  ].map(([first, second]) => {
     const files = [...uploads[first], ...uploads[second]];
     const answers = [];
     answers[first] = [createdGallery(bookingId, uploads[first]), createdGallery(bookingId, files)];

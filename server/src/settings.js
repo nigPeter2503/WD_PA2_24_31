@@ -58,12 +58,14 @@ function requireRow({ rows: [settings] }) {
 // GET /api/settings
 export function createReadSettings({ pool }) {
   return async (req, res) => {
-    const settings = requireRow(await pool.query(
-      `SELECT to_char(open_time, 'HH24:MI') AS "openTime",
+    const settings = requireRow(
+      await pool.query(
+        `SELECT to_char(open_time, 'HH24:MI') AS "openTime",
               to_char(close_time, 'HH24:MI') AS "closeTime",
               reminder_hours_before AS "reminderHoursBefore"
          FROM gradstudio.settings WHERE id = 1`,
-    ));
+      ),
+    );
     res.json(settings);
   };
 }
@@ -77,15 +79,17 @@ export function createReplaceSettings({ pool }) {
       // Every change of the calendar locks this row first, so that none of them
       // works with opening hours that change under it.
       requireRow(await client.query('SELECT id FROM gradstudio.settings WHERE id = 1 FOR UPDATE'));
-      return requireRow(await client.query(
-        `UPDATE gradstudio.settings
+      return requireRow(
+        await client.query(
+          `UPDATE gradstudio.settings
             SET open_time = $1, close_time = $2, reminder_hours_before = $3
           WHERE id = 1
          RETURNING to_char(open_time, 'HH24:MI') AS "openTime",
                    to_char(close_time, 'HH24:MI') AS "closeTime",
                    reminder_hours_before AS "reminderHoursBefore"`,
-        [openTime, closeTime, reminderHoursBefore],
-      ));
+          [openTime, closeTime, reminderHoursBefore],
+        ),
+      );
     });
     // The transaction is committed.
     res.json(settings);

@@ -53,22 +53,30 @@ The demo accounts are in [BACKEND.md](BACKEND.md#3-demo-accounts). Payments also
 
 ## Checks
 
-| Check | Folder | Command | State |
-|---|---|---|---|
-| Client lint | `client/` | `npm run lint` | Works |
-| Client build | `client/` | `npm run build` | Works |
-| API tests | `server/` | `npm test` | Works. It replaces the data in the database of `DATABASE_URL` |
-| Formatter, client and server | | | Not set up yet (task M02) |
-| Server lint | | | Not set up yet (task M04) |
-| CI on every push | | | Not set up yet (tasks M05 to M08) |
+Follow the [fresh-copy setup](HARNESS.md#3-how-to-run-them) from the repository root.
+**The HTTP tests replace database contents.** Use the [complete test block](HARNESS.md#34-run-the-gates)
+to run the server command against a disposable PostgreSQL 17 database.
 
-The results of the last full run are in [BACKEND.md](BACKEND.md#8-payments-and-reminders).
+| Check | Tool | Command from the repository root |
+|---|---|---|
+| Client format | Prettier | `npm --prefix client run format:check` |
+| Server format | Prettier | `npm --prefix server run format:check` |
+| Client lint | ESLint | `npm --prefix client run lint` |
+| Server lint | ESLint | `npm --prefix server run lint` |
+| Server HTTP tests | Node.js test runner and Supertest | `npm --prefix server test` |
+| Client production build | Vite | `npm --prefix client run build` |
+
+The [workflow](.github/workflows/quality-gates.yml) runs five gates on every push.
+The client lint job also builds the site and verifies the production files.
+See [GitHub Actions](https://github.com/nigPeter2503/WD_PA2_24_31/actions) for runs
+and [The gates](HARNESS.md#2-the-gates) for failures and fixes.
 
 ## Documents
 
 | File | What it holds |
 |---|---|
 | [PA5-TASKS.md](PA5-TASKS.md) | The PA#5 work plan: baseline, owners, tasks and schedule |
+| [HARNESS.md](HARNESS.md) | PA#5 quality gates, fresh-copy setup, failure evidence and AI dossier |
 | [AGENTS.md](AGENTS.md) | The rules for every assistant and team member |
 | [AI-LOG.md](AI-LOG.md) | What the team asked assistants for, and what was kept, changed or rejected |
 | [brief.md](brief.md) | The prompts of PA#4 |
@@ -78,4 +86,4 @@ The results of the last full run are in [BACKEND.md](BACKEND.md#8-payments-and-r
 | [SELF_ASSESSMENT_REPORT.md](SELF_ASSESSMENT_REPORT.md) | The self-assessment of PA#4, to be replaced for PA#5 |
 | [PROTOTYPE.md](PROTOTYPE.md) | The PA#2 prototype |
 
-PA#5 still has to add `HARNESS.md`, `checks/gates-final.txt` and `checks/ci-runs.png`.
+The final submission will include `checks/gates-final.txt` and `checks/ci-runs.png` from the final verification.

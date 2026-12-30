@@ -21,8 +21,12 @@ test('R9 a definite SMTP refusal after a move keeps the new reminder time', { ti
 
     let beginDelivery;
     let refuseDelivery;
-    const started = new Promise((resolve) => { beginDelivery = resolve; });
-    const reply = new Promise((resolve) => { refuseDelivery = resolve; });
+    const started = new Promise((resolve) => {
+      beginDelivery = resolve;
+    });
+    const reply = new Promise((resolve) => {
+      refuseDelivery = resolve;
+    });
     const transport = {
       async sendMail() {
         beginDelivery();
@@ -47,7 +51,9 @@ test('R9 a definite SMTP refusal after a move keeps the new reminder time', { ti
       await delivery;
     }
 
-    const { rows: [reminder] } = await context.pool.query(
+    const {
+      rows: [reminder],
+    } = await context.pool.query(
       `SELECT state, stopped, hours_before, text,
               to_char(send_at AT TIME ZONE INTERVAL '7 hours', 'YYYY-MM-DD"T"HH24:MI:SS') AS send_at
          FROM gradstudio.reminders WHERE booking_id = $1`,

@@ -1,7 +1,13 @@
 import { useRef, useState } from 'react';
 import { apiRequest, isOutdated } from '../api/client.js';
 import useAuth from '../auth/useAuth.js';
-import { SCHEDULE_FIELDS, tieResourceErrors, toScheduleBody, validateProposalText, validateSchedule } from '../utils/schedule.js';
+import {
+  SCHEDULE_FIELDS,
+  tieResourceErrors,
+  toScheduleBody,
+  validateProposalText,
+  validateSchedule,
+} from '../utils/schedule.js';
 import ScheduleFields from './ScheduleFields.jsx';
 
 const FIELD_ORDER = [...SCHEDULE_FIELDS, 'text'];
@@ -10,7 +16,18 @@ const FIELD_ORDER = [...SCHEDULE_FIELDS, 'text'];
 // so a suggested time from the clash check can fill them. A clash comes back as a 409 whose
 // message gives every reason; it is shown as it is. wantsMakeup: the customer's request names
 // the make-up extra. The server allows a time without an artist, so this is a reminder only.
-function ProposalForm({ conversationId, values, onValuesChange, packages, resources, resourcesNote, onOutdated, onProposed, titleRef, wantsMakeup }) {
+function ProposalForm({
+  conversationId,
+  values,
+  onValuesChange,
+  packages,
+  resources,
+  resourcesNote,
+  onOutdated,
+  onProposed,
+  titleRef,
+  wantsMakeup,
+}) {
   const { token } = useAuth();
   const fieldRefs = useRef({});
   const [hasTriedSubmit, setHasTriedSubmit] = useState(false);
@@ -89,13 +106,17 @@ function ProposalForm({ conversationId, values, onValuesChange, packages, resour
 
   return (
     <section aria-labelledby='proposal-title' className='admin-card'>
-      <h3 id='proposal-title' ref={titleRef} tabIndex={-1}>Đề xuất giờ cho khách</h3>
+      <h3 id='proposal-title' ref={titleRef} tabIndex={-1}>
+        Đề xuất giờ cho khách
+      </h3>
       <p className='form-note'>
-        Đề xuất được gửi vào cuộc trò chuyện để khách đồng ý hoặc từ chối. Đề xuất chưa giữ lịch:
-        lịch chỉ được giữ sau khi khách đặt cọc 30% thành công.
+        Đề xuất được gửi vào cuộc trò chuyện để khách đồng ý hoặc từ chối. Đề xuất chưa giữ lịch: lịch chỉ được giữ sau
+        khi khách đặt cọc 30% thành công.
       </p>
       <form aria-labelledby='proposal-title' className='schedule-form' noValidate onSubmit={handleSubmit}>
-        <div className='form-alert' role='alert'>{formError.values === values ? formError.message : ''}</div>
+        <div className='form-alert' role='alert'>
+          {formError.values === values ? formError.message : ''}
+        </div>
         <ScheduleFields
           errors={errors}
           fieldRefs={fieldRefs}
@@ -115,16 +136,25 @@ function ProposalForm({ conversationId, values, onValuesChange, packages, resour
             id='proposal-text'
             name='text'
             onChange={handleChange}
-            ref={(element) => { fieldRefs.current.text = element; }}
+            ref={(element) => {
+              fieldRefs.current.text = element;
+            }}
             rows='3'
             value={values.text}
           />
-          <p className='form-note' id='proposal-text-hint'>Tối đa 1000 ký tự.</p>
-          {errors.text && <p className='field-error' id='proposal-text-error'>{errors.text}</p>}
+          <p className='form-note' id='proposal-text-hint'>
+            Tối đa 1000 ký tự.
+          </p>
+          {errors.text && (
+            <p className='field-error' id='proposal-text-error'>
+              {errors.text}
+            </p>
+          )}
         </div>
         {wantsMakeup && !values.makeupArtistId && (
           <p className='form-alert' role='status'>
-            Khách có xin makeup nhưng đề xuất chưa có chuyên viên. Sau khi khách đồng ý thì không thêm được người, nên hãy chọn chuyên viên makeup trước khi gửi.
+            Khách có xin makeup nhưng đề xuất chưa có chuyên viên. Sau khi khách đồng ý thì không thêm được người, nên
+            hãy chọn chuyên viên makeup trước khi gửi.
           </p>
         )}
         <button className='button button-primary' disabled={isSending} type='submit'>

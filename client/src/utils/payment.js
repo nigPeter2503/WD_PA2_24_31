@@ -27,9 +27,17 @@ const PAYMENT_ID = /^pay-(\d+)-\d+$/;
 export function sandboxCheckoutUrl(value) {
   if (typeof value !== 'string' || !URL.canParse(value)) return null;
   const url = new URL(value);
-  if (url.protocol !== 'https:' || !SANDBOX_HOSTS.has(url.hostname)
-    || url.port || url.username || url.password || url.hash
-    || url.pathname !== '/paymentv2/vpcpay.html' || !url.search) return null;
+  if (
+    url.protocol !== 'https:' ||
+    !SANDBOX_HOSTS.has(url.hostname) ||
+    url.port ||
+    url.username ||
+    url.password ||
+    url.hash ||
+    url.pathname !== '/paymentv2/vpcpay.html' ||
+    !url.search
+  )
+    return null;
   return url.href;
 }
 

@@ -4,7 +4,292 @@
 
 ## 2. The gates
 
+### 2.1. Gate inventory
+
+The five gates run locally on demand and in the
+[Quality gates workflow](.github/workflows/quality-gates.yml)
+on every push. Commit `9d5e549` added the workflow.
+The commands below run from the repository root.
+CI runs the equivalent npm scripts from each package directory.
+
+| Gate | What it checks | Tool | Command | Trigger | Script added | RED evidence |
+|---|---|---|---|---|---|---|
+| Client format | Client source and configuration follow the formatting rules | Prettier | `npm --prefix client run format:check` | Local, every push | `8dacad9` | [65 files at 9d5e549](https://github.com/nigPeter2503/WD_PA2_24_31/actions/runs/52665753503) |
+| Server format | Server source, tests and ESLint configuration follow the formatting rules | Prettier | `npm --prefix server run format:check` | Local, every push | `8dacad9` | [68 files at 9d5e549](https://github.com/nigPeter2503/WD_PA2_24_31/actions/runs/52665753503) |
+| Client lint | JavaScript and React code comply with the configured rules | ESLint and React Hooks rules | `npm --prefix client run lint` | Local, every push | `d818c53` | `ff07823` and `1f1bde6`, local replay |
+| Server lint | Server modules, tests and ESLint configuration comply with the configured rules | ESLint | `npm --prefix server run lint` | Local, every push | `3f366b9` | [28 errors at 9d5e549](https://github.com/nigPeter2503/WD_PA2_24_31/actions/runs/52665753503) |
+| Server tests | HTTP behaviour, business rules and security checks against disposable PostgreSQL | Node.js test runner and Supertest | `npm --prefix server test` | Local, every push | `9ff3f62` | `b455b53`, local replay |
+
+The Client lint and build job also runs `npm --prefix client run build`
+and verifies the production output. We have no recorded independent
+build failure, so the build is listed as an additional step of this job.
+### 2.2. Failures and fixes
+
+#### Client format
+
+The [first CI run](https://github.com/nigPeter2503/WD_PA2_24_31/actions/runs/52665753503)
+at `9d5e549` reported 65 client files that differed from the
+configured Prettier output. The check exited with code 1.
+
+Minh applied Prettier in the separate formatting commit `4920b30`.
+Replaying Prettier against the preceding revision reproduced all
+65 changed files. The
+[client formatting and lint/build jobs](https://github.com/nigPeter2503/WD_PA2_24_31/actions/runs/52670540187)
+passed after the fix.
+
+#### Server format
+
+The first CI run reported 68 server files with formatting differences,
+including HTTP tests and fixtures. The check exited with code 1.
+
+Minh applied Prettier in `9f3c384`. The
+[server formatting check](https://github.com/nigPeter2503/WD_PA2_24_31/actions/runs/52675429189/job/163016486861)
+passed, and the
+[HTTP suite](https://github.com/nigPeter2503/WD_PA2_24_31/actions/runs/52675429189/job/163016486764)
+passed all 267 tests. The server lint job still reported its original
+28 errors, which were handled separately.
+
+#### Client lint
+
+At PA#2 commits `ff07823` and `1f1bde6`, the
+`react-hooks/immutability` rule reported an assignment to
+`document.title` during the render of `ScreenPlaceholder` in
+`src/App.jsx`. Both lint commands exited with code 1.
+
+Commit `6434757` moved the title update into `useEffect`.
+The lint command then exited with code 0. The package manifest,
+lockfile and ESLint configuration were unchanged between
+`1f1bde6` and `6434757`.
+
+Minh replayed these revisions locally during PA#5 on 2026-12-30.
+The PA#2 client was at the repository root, so the historical
+command was `npm run lint` from that directory.
+
+#### Server lint
+
+The first CI run reported 28 errors and no warnings. The findings
+included unused bindings, a control-character regular expression,
+unsafe throws in finally blocks and caught errors without a cause.
+
+The fixes were separated into four commits.
+
+| Commit | Change |
+|---|---|
+| `ce1f9f0` | Resolve production lint findings while preserving booking responses and upload validation. |
+| `fe99b62` | Remove unused test bindings while preserving expected object projections. |
+| `093743c` | Prevent reminder worker cleanup from masking assertion failures. |
+| `e929689` | Separate fixture error reporting from exception handling without exposing sensitive data. |
+
+The fixture review included 176 synthetic cases across 11 files.
+The [CI run at e929689](https://github.com/nigPeter2503/WD_PA2_24_31/actions/runs/52694474845)
+passed all five jobs, including the
+[267 backend tests](https://github.com/nigPeter2503/WD_PA2_24_31/actions/runs/52694474845/job/163078847599).
+
+#### Server tests
+
+At PA#4 commit `b455b53`, two R9 assertions in
+`server/test/c9e-finished-reminder.test.js` failed.
+
+- A finished booking, GS-1020, still appeared in the pending
+  reminders alongside GS-1022. Only GS-1022 was expected.
+- When GS-1020 finished during a reminder run, the test counted
+  two reminders instead of one.
+
+Commit `d9fe8e3` changed only `server/src/reminders.js`.
+It excluded finished bookings when listing pending reminders,
+finding due reminders and rechecking eligibility before delivery.
+The tests, fixtures, seed and dependencies stayed unchanged
+between these revisions.
+
+Minh replayed both revisions locally during PA#5 on 2026-12-30
+using separate disposable PostgreSQL 17.12 containers.
+The test exit code changed from 1 to 0.
+All 267 tests passed at `d9fe8e3`, with no failures,
+cancellations, skips or todos. The local GREEN run took
+317.635 seconds.
+
+The manual replay procedure and the independent review are
+recorded in [AI-LOG.md](AI-LOG.md), entries M11.1 and M11.2.
+
+#### C5a race test and the date-only move
+
+The [D02 replay](BACKEND.md#the-c5a-expectation-that-changed) at `9b75e9e`
+used the first committed `server/test/c5a-booking-changes.test.js` from
+`30c334c`. It passed 15 of 16 tests when GS-1019 won the race and 16 of 16
+when GS-1022 won. GS-1019 moves to another day with the same times, people
+and room. The date lives in `bookings.shoot_date`, so the original assertion
+incorrectly required a change to `booking_milestones`.
+
+For that outcome, `454b09d` changed the exact expected list to `bookings`
+and `jobs`. R7 did not change. Editing the test therefore violated the
+team's test-change rule. D02 showed that the corrected assertion caught
+a one-second milestone error that the original accepted when GS-1019 won.
+The 267-test CI results above use the corrected assertion.
+
+### 2.3. Evidence limits
+
+The GitHub Actions workflow was introduced in PA#5 at `9d5e549`.
+The client formatting, server formatting and server lint failures
+are recorded GitHub Actions runs.
+
+For client lint and server tests, the evidence comes from local
+replays of historical PA#2 and PA#4 commits during PA#5.
+We have no historical GitHub Actions runs for those two failures.
+The replays establish the command exit codes and the behaviour
+of the historical revisions. They do not establish that CI ran
+at those earlier milestones.
+
+The client production build has no recorded independent RED run.
+
+The historical backend GREEN replay exceeded the PA#4
+300-second target on the local machine. It does not establish
+performance in the grading environment.
+
 ## 3. How to run them
+
+### 3.1. Requirements
+
+Start in the root of a fresh checkout with Node.js 22, npm and Docker
+running Linux containers. Use a new PowerShell session without application
+credentials. Do not copy an environment file, installed dependencies or
+build output into the checkout. Setup needs access to npm and the
+`postgres:17` image. For the hand-in check, use the `final` revision.
+
+### 3.2. Install dependencies
+
+Run each block in order. Stop on an error and keep the failing command's
+output after removing any sensitive data.
+
+```powershell
+npm --prefix client ci --ignore-scripts
+if ($LASTEXITCODE -ne 0) { throw 'Client installation failed.' }
+npm --prefix server ci --ignore-scripts
+if ($LASTEXITCODE -ne 0) { throw 'Server installation failed.' }
+```
+
+### 3.3. Prepare for the HTTP tests
+
+**The tests replace database contents.** Use the complete test block in
+section 3.4 for each run. It starts a new PostgreSQL 17 container on a
+loopback port and checks the database before running the suite. No manual
+seed, running application server, SMTP account or payment credentials are needed.
+
+| Variable | Value supplied by the test block |
+|---|---|
+| `DATABASE_URL` | Connection to the new disposable database |
+| `JWT_SECRET` | Random signing key for this run |
+| `PORT` | `3001` |
+| `UPLOAD_DIR` | New temporary directory outside the checkout |
+
+### 3.4. Run the gates
+
+Run these four commands individually. Check `$LASTEXITCODE` immediately
+after each command. Each gate must return `0`.
+
+| Gate | Command from the repository root |
+|---|---|
+| Client format | `npm --prefix client run format:check` |
+| Server format | `npm --prefix server run format:check` |
+| Client lint | `npm --prefix client run lint` |
+| Server lint | `npm --prefix server run lint` |
+
+The client job also builds the production site and checks its output.
+
+```powershell
+npm --prefix client run build
+if ($LASTEXITCODE -ne 0) { throw 'Client build failed.' }
+foreach ($file in 'client/dist/index.html', 'client/dist/payment-return.html') {
+    if ((Get-Item -LiteralPath $file -ErrorAction Stop).Length -eq 0) {
+        throw "Empty production file $file"
+    }
+}
+$bundle = Get-ChildItem client/dist/assets -Recurse -File -Filter '*.js' -ErrorAction Stop |
+    Where-Object { $_.Length -gt 0 } | Select-Object -First 1
+if (-not $bundle) { throw 'Missing JavaScript bundle.' }
+```
+
+The fifth gate is `npm --prefix server test`. Paste the entire block
+below at once. It includes setup, the test command and cleanup. Never
+print the connection string, database password or signing key.
+
+```powershell
+& {
+    $ErrorActionPreference = 'Stop'
+    $keys = 'DATABASE_URL','JWT_SECRET','PORT','UPLOAD_DIR','POSTGRES_PASSWORD'
+    foreach ($key in $keys) {
+        if (Test-Path "Env:$key") { throw "Start a clean session without $key." }
+    }
+    $id = [Guid]::NewGuid().ToString('N')
+    $name = "gradstudio-check-$id"
+    $uploads = Join-Path ([IO.Path]::GetTempPath()) "gradstudio-uploads-$id"
+    $containerId = $null
+    try {
+        New-Item -ItemType Directory -Path $uploads | Out-Null
+        $env:POSTGRES_PASSWORD = node -e "process.stdout.write(require('node:crypto').randomBytes(32).toString('hex'))"
+        if ($LASTEXITCODE -ne 0 -or $env:POSTGRES_PASSWORD.Length -ne 64) { throw 'Password generation failed.' }
+        $containerId = docker run --detach --rm --name $name --publish 127.0.0.1::5432 --env POSTGRES_DB=gradstudio_test --env POSTGRES_USER=gradstudio_ci --env POSTGRES_PASSWORD postgres:17
+        if ($LASTEXITCODE -ne 0 -or $containerId -notmatch '^[a-f0-9]{64}$') { throw 'Container start failed.' }
+        $ready = $false
+        foreach ($attempt in 1..30) {
+            docker exec $containerId pg_isready -h 127.0.0.1 -U gradstudio_ci -d gradstudio_test | Out-Null
+            if ($LASTEXITCODE -eq 0) {
+                $ready = $true
+                break
+            }
+            Start-Sleep -Seconds 2
+        }
+        if (-not $ready) { throw 'PostgreSQL did not become ready.' }
+        $check = docker exec $containerId psql -U gradstudio_ci -d gradstudio_test -Atc "SELECT current_database(), current_setting('server_version_num'), count(*) FROM pg_tables WHERE schemaname = 'public';"
+        if ($LASTEXITCODE -ne 0 -or $check -notmatch '^gradstudio_test[|]17[0-9]{4}[|]0$') { throw 'Expected PostgreSQL 17 with zero public tables.' }
+        $binding = docker port $containerId 5432/tcp
+        if ($LASTEXITCODE -ne 0 -or $binding -notmatch '^127\.0\.0\.1:([0-9]+)$') { throw 'Unexpected database binding.' }
+        $env:DATABASE_URL = "postgresql://gradstudio_ci:$($env:POSTGRES_PASSWORD)@127.0.0.1:$($Matches[1])/gradstudio_test"
+        Remove-Item Env:POSTGRES_PASSWORD
+        $env:JWT_SECRET = node -e "process.stdout.write(require('node:crypto').randomBytes(48).toString('hex'))"
+        if ($LASTEXITCODE -ne 0 -or $env:JWT_SECRET.Length -ne 96) { throw 'Key generation failed.' }
+        $env:PORT = '3001'
+        $env:UPLOAD_DIR = $uploads
+        npm --prefix server test
+        $testExit = $LASTEXITCODE
+        Write-Output "HTTP test exit code $testExit"
+        if ($testExit -ne 0) { throw 'HTTP tests failed.' }
+    } finally {
+        foreach ($key in $keys) { Remove-Item "Env:$key" -ErrorAction SilentlyContinue }
+        if ($containerId -match '^[a-f0-9]{64}$') {
+            docker stop $containerId | Out-Null
+            if ($LASTEXITCODE -ne 0) { Write-Warning "Check container $name." }
+        }
+        Write-Output "Temporary upload directory $uploads"
+    }
+}
+```
+
+### 3.5. Clean up
+
+Use the printed HTTP test exit code. The later Docker command updates
+`$LASTEXITCODE`. The block clears its variables and stops its own
+auto-removed container. Check `docker ps -a --filter "name=gradstudio-check-"`
+if interrupted. After checking the printed path, remove only this run's
+temporary upload directory. Check `git status --short --untracked-files=all`
+for unexpected changes.
+
+### 3.6. Continuous integration
+
+[GitHub Actions](https://github.com/nigPeter2503/WD_PA2_24_31/actions)
+runs the [workflow](.github/workflows/quality-gates.yml) on every push.
+CI runs the same scripts inside each package directory. It uses a
+PostgreSQL 17 service with a password from `CI_POSTGRES_PASSWORD` in
+GitHub Secrets. Local runs generate their own credentials.
+
+### 3.7. Fresh-copy rehearsal
+
+Minh rehearsed the gates at `0650f45` with Node.js 22.24.0, npm 10.9.9
+and PostgreSQL 17.12. Both installs, all five gates and the build exited
+with `0`. The production output checks passed. The database started with
+zero public tables. All 267 tests passed in 135.954 seconds with no skips,
+cancellations or todos. No tracked or staged changes remained. Minh
+confirmed that the container and temporary environment variables were gone.
+This rehearsal preceded the `final` check.
 
 ## 4. Rules file timeline
 

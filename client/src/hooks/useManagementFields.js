@@ -31,7 +31,9 @@ function useManagementFields(initialValues, validate, apiError, onEdit) {
     value: values[name],
     onChange: handleChange,
     error: (apiError?.status === 400 ? apiError.fields[name] : undefined) ?? errors[name],
-    inputRef: (element) => { fieldRefs.current[name] = element; },
+    inputRef: (element) => {
+      fieldRefs.current[name] = element;
+    },
   });
 
   /** Validates; when a field has a message, focus moves to the first such field (in page order). */

@@ -15,8 +15,9 @@ function describeChange(reminder, booking) {
   if (!booking || booking.milestones.length === 0) {
     return null;
   }
-  const isCurrent = reminder.text.includes(`ngày ${formatDate(booking.date)}`)
-    && booking.milestones.every(({ from, to }) => reminder.text.includes(`${from}–${to}`));
+  const isCurrent =
+    reminder.text.includes(`ngày ${formatDate(booking.date)}`) &&
+    booking.milestones.every(({ from, to }) => reminder.text.includes(`${from}–${to}`));
   return isCurrent
     ? null
     : `Lịch đã đổi sau lời nhắc này. Giờ hiện tại: ${booking.milestones[0].from} ngày ${formatDate(booking.date)}.`;
@@ -63,7 +64,9 @@ function CustomerBookingsPage() {
         {bookings.data.map((booking) => (
           <li className='card customer-booking-stack' key={booking.id}>
             <h3>{booking.packageName}</h3>
-            <p>{booking.shootType} · <time dateTime={booking.date}>{formatDate(booking.date)}</time></p>
+            <p>
+              {booking.shootType} · <time dateTime={booking.date}>{formatDate(booking.date)}</time>
+            </p>
             <p className='customer-booking-status'>
               <span className={`status-chip ${statusClass(booking.status)}`}>{booking.status}</span>
               <span>{booking.paymentStatus}</span>
@@ -89,24 +92,47 @@ function CustomerBookingsPage() {
   } else {
     reminderList = (
       <ul className='customer-booking-list'>
-        {reminders.data.map((reminder) => ({
-          ...reminder,
-          change: describeChange(reminder, bookings.data?.find(({ id }) => id === reminder.bookingId)),
-        })).map((reminder) => (
-          <li className='card customer-booking-stack' key={reminder.id}>
-            <h3>Booking {reminder.bookingId}</h3>
-            <p>{reminder.text}</p>
-            {reminder.change && <p><strong>{reminder.change}</strong></p>}
-            <dl className='customer-booking-facts'>
-              <div><dt>Thời điểm gửi</dt><dd><time dateTime={reminder.sendAt}>{formatMoment(reminder.sendAt)}</time></dd></div>
-              <div>
-                <dt>Kênh gửi</dt>
-                <dd>{reminder.channels.length ? reminder.channels.join(', ') : <EmptyState message='Chưa có kênh gửi.' />}</dd>
-              </div>
-              <div><dt>Trạng thái e-mail</dt><dd>{reminder.emailStatus}</dd></div>
-            </dl>
-          </li>
-        ))}
+        {reminders.data
+          .map((reminder) => ({
+            ...reminder,
+            change: describeChange(
+              reminder,
+              bookings.data?.find(({ id }) => id === reminder.bookingId),
+            ),
+          }))
+          .map((reminder) => (
+            <li className='card customer-booking-stack' key={reminder.id}>
+              <h3>Booking {reminder.bookingId}</h3>
+              <p>{reminder.text}</p>
+              {reminder.change && (
+                <p>
+                  <strong>{reminder.change}</strong>
+                </p>
+              )}
+              <dl className='customer-booking-facts'>
+                <div>
+                  <dt>Thời điểm gửi</dt>
+                  <dd>
+                    <time dateTime={reminder.sendAt}>{formatMoment(reminder.sendAt)}</time>
+                  </dd>
+                </div>
+                <div>
+                  <dt>Kênh gửi</dt>
+                  <dd>
+                    {reminder.channels.length ? (
+                      reminder.channels.join(', ')
+                    ) : (
+                      <EmptyState message='Chưa có kênh gửi.' />
+                    )}
+                  </dd>
+                </div>
+                <div>
+                  <dt>Trạng thái e-mail</dt>
+                  <dd>{reminder.emailStatus}</dd>
+                </div>
+              </dl>
+            </li>
+          ))}
       </ul>
     );
   }
@@ -114,8 +140,14 @@ function CustomerBookingsPage() {
   return (
     <div className='customer-booking-page'>
       <header className='customer-booking-stack'>
-        <h1 ref={titleRef} tabIndex={-1}>Lịch chụp của tôi</h1>
-        <div><Link className='nav-link' to='/customer'>Về Tài khoản khách hàng</Link></div>
+        <h1 ref={titleRef} tabIndex={-1}>
+          Lịch chụp của tôi
+        </h1>
+        <div>
+          <Link className='nav-link' to='/customer'>
+            Về Tài khoản khách hàng
+          </Link>
+        </div>
       </header>
       {(hasError || (hasRetried && isLoading)) && (
         <div className='data-state data-state-error'>

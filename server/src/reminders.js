@@ -79,8 +79,7 @@ function wasDefinitelyRefused(error) {
   // Nodemailer can report CONN after losing the socket while waiting for the
   // final DATA reply. Only a confirmed connection or DNS failure is retryable.
   const beforeData = /^(EHLO|HELO|STARTTLS|AUTH|MAIL FROM|RCPT TO)(?:\s|$)/;
-  return error.syscall === 'connect' || error.code === 'EDNS'
-    || beforeData.test(error.command ?? '');
+  return error.syscall === 'connect' || error.code === 'EDNS' || beforeData.test(error.command ?? '');
 }
 
 async function sendReminder(transport, from, bookingId, message) {
@@ -124,10 +123,10 @@ async function listReviewBookings(pool) {
      AND (claim_expires_at IS NULL OR claim_expires_at <= clock_timestamp())`,
   );
   const { rows } = await pool.query(
-    'SELECT booking_id FROM gradstudio.reminders WHERE state = \'needs_review\' ORDER BY booking_id',
+    "SELECT booking_id FROM gradstudio.reminders WHERE state = 'needs_review' ORDER BY booking_id",
   );
   // Only display public booking identifiers, never untrusted text from the database.
-  return rows.map(({ booking_id: id }) => /^GS-\d+$/.test(id) ? id : '[invalid booking ID]');
+  return rows.map(({ booking_id: id }) => (/^GS-\d+$/.test(id) ? id : '[invalid booking ID]'));
 }
 
 export async function runReminders({ pool, transport, mailFrom, appNow }) {
@@ -164,7 +163,9 @@ export async function runReminderCommand() {
   validateReminderConfig(config);
   const { host, port, user, pass } = config.smtp;
   const transport = nodemailer.createTransport({
-    host, port, secure: port === 465,
+    host,
+    port,
+    secure: port === 465,
     auth: user ? { user, pass } : undefined,
     requireTLS: Boolean(user) && port !== 465,
     connectionTimeout: 5000,
@@ -176,10 +177,17 @@ export async function runReminderCommand() {
   const pool = createPool(config.databaseUrl);
   try {
     const { sent, refused, review } = await runReminders({
-      pool, transport, mailFrom: config.mailFrom, appNow: config.appNow,
+      pool,
+      transport,
+      mailFrom: config.mailFrom,
+      appNow: config.appNow,
     });
-    console.log('Sent: %d. Refused: %d. Bookings needing review: %s.',
-      sent, refused, review.length ? review.join(', ') : 'none');
+    console.log(
+      'Sent: %d. Refused: %d. Bookings needing review: %s.',
+      sent,
+      refused,
+      review.length ? review.join(', ') : 'none',
+    );
   } finally {
     transport.close();
     await pool.end();

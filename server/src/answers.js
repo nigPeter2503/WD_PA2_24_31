@@ -40,7 +40,9 @@ async function findConversationId(db, proposalId, user) {
   if (!isText(proposalId)) {
     return undefined;
   }
-  const { rows: [proposal] } = await db.query(
+  const {
+    rows: [proposal],
+  } = await db.query(
     `SELECT p.conversation_id AS "conversationId"
        FROM gradstudio.proposals p
        JOIN gradstudio.conversations c ON c.id = p.conversation_id
@@ -75,7 +77,7 @@ async function lockProposal(client, { proposalId, conversationId, user }) {
     // The caller asked for a proposal, so the 404 names that and not the chat.
     throw error instanceof ApiError ? proposalNotFound(proposalId) : error;
   }
-  if (await findConversationId(client, proposalId, user) !== conversationId) {
+  if ((await findConversationId(client, proposalId, user)) !== conversationId) {
     throw proposalNotFound(proposalId);
   }
 }
@@ -86,7 +88,12 @@ async function lockProposal(client, { proposalId, conversationId, user }) {
 // appNow is the story's time for new messages. Without it the real clock counts.
 export function createAnswerProposal({ appNow, pool }) {
   return async (req, res) => {
-    const { body: { answer, text }, conversationId, proposalId, user } = req;
+    const {
+      body: { answer, text },
+      conversationId,
+      proposalId,
+      user,
+    } = req;
     refuseInvalid({
       answer: OUTCOMES.has(answer) ? undefined : 'Vui lòng chọn đồng ý hoặc từ chối.',
       text: checkNote(text),
@@ -104,13 +111,16 @@ export function createAnswerProposal({ appNow, pool }) {
         throw new ApiError(409, 'INVALID_STATE', 'Đề xuất này đã được trả lời.');
       }
       await addMessage(client, {
-        appNow, conversationId, user, message: { kind: 'answer', text: trimNote(text), request: null, proposalId },
+        appNow,
+        conversationId,
+        user,
+        message: { kind: 'answer', text: trimNote(text), request: null, proposalId },
       });
       // After addMessage, which marks the chat as if the customer had only written.
-      await client.query(
-        'UPDATE gradstudio.conversations SET status = $2 WHERE id = $1',
-        [conversationId, conversationStatus],
-      );
+      await client.query('UPDATE gradstudio.conversations SET status = $2 WHERE id = $1', [
+        conversationId,
+        conversationStatus,
+      ]);
       return findConversation(client, conversationId, user);
     });
     // The transaction is committed.

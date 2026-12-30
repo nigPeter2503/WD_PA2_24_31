@@ -9,8 +9,11 @@ function ChatMessage({ message, viewerRole, onAnswered, onOutdated }) {
   const isOwn = message.senderRole === viewerRole;
   const senderLabel = message.senderRole === 'admin' ? `${message.senderName} · GradStudio` : message.senderName;
   const { request, proposal } = message;
-  const canAnswer = Boolean(onAnswered) && viewerRole === 'customer' && message.kind === 'proposal'
-    && proposal?.status === 'Chờ trả lời';
+  const canAnswer =
+    Boolean(onAnswered) &&
+    viewerRole === 'customer' &&
+    message.kind === 'proposal' &&
+    proposal?.status === 'Chờ trả lời';
 
   return (
     <li className={`chat-message${isOwn ? ' chat-message-own' : ''}`}>
@@ -24,12 +27,27 @@ function ChatMessage({ message, viewerRole, onAnswered, onOutdated }) {
           <div className='chat-message-block'>
             <p className='chat-message-kind'>Yêu cầu đặt lịch</p>
             <dl className='chat-message-details'>
-              <div><dt>Loại buổi chụp</dt><dd>{request.shootType}</dd></div>
-              <div><dt>Ngày mong muốn</dt><dd><time dateTime={request.date}>{formatDate(request.date)}</time></dd></div>
-              <div><dt>Giờ bắt đầu chụp</dt><dd className='time-value'>{request.time}</dd></div>
+              <div>
+                <dt>Loại buổi chụp</dt>
+                <dd>{request.shootType}</dd>
+              </div>
+              <div>
+                <dt>Ngày mong muốn</dt>
+                <dd>
+                  <time dateTime={request.date}>{formatDate(request.date)}</time>
+                </dd>
+              </div>
+              <div>
+                <dt>Giờ bắt đầu chụp</dt>
+                <dd className='time-value'>{request.time}</dd>
+              </div>
               <div>
                 <dt>Dịch vụ thêm</dt>
-                <dd>{request.extras.length === 0 ? 'Không chọn dịch vụ thêm' : request.extras.map((extra) => extra.name).join(', ')}</dd>
+                <dd>
+                  {request.extras.length === 0
+                    ? 'Không chọn dịch vụ thêm'
+                    : request.extras.map((extra) => extra.name).join(', ')}
+                </dd>
               </div>
             </dl>
           </div>
@@ -38,8 +56,7 @@ function ChatMessage({ message, viewerRole, onAnswered, onOutdated }) {
         {(message.kind === 'proposal' || message.kind === 'answer') && proposal && (
           <div className='chat-message-block'>
             <p className='chat-message-kind'>
-              {message.kind === 'proposal' ? 'Studio đề xuất lịch' : 'Trả lời đề xuất'}
-              {' '}
+              {message.kind === 'proposal' ? 'Studio đề xuất lịch' : 'Trả lời đề xuất'}{' '}
               <span className={`status-chip ${statusClass(proposal.status)}`}>{proposal.status}</span>
             </p>
             <p>

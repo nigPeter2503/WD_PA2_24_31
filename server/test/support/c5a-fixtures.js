@@ -64,7 +64,9 @@ export function cancelled(booking) {
 }
 
 // The answer of a request that changes a booking has no payments.
-export function asChanged({ payments, ...booking }) {
+export function asChanged(stored) {
+  const booking = { ...stored };
+  delete booking.payments;
   return booking;
 }
 
@@ -72,11 +74,19 @@ export function asChanged({ payments, ...booking }) {
 
 // The jobs of a booking in Đã đặt lịch: one for each milestone.
 export function jobsOf({ id, date, milestones, shootType, customerName }, status) {
-  return milestones.map(({ staffName, ...milestone }) => ({
-    ...milestone, id: `${id}-${milestone.kind}`, title: `${shootType} · ${customerName}`, date, status,
-  }));
-}
+  return milestones.map((stored) => {
+    const milestone = { ...stored };
+    delete milestone.staffName;
 
+    return {
+      ...milestone,
+      id: `${id}-${milestone.kind}`,
+      title: `${shootType} · ${customerName}`,
+      date,
+      status,
+    };
+  });
+}
 export function reminderOf({ id }, sendAt, text, { state = 'waiting', stopped = false } = {}) {
   return {
     id: `${id}-R1`,
@@ -93,23 +103,46 @@ export function reminderOf({ id }, sendAt, text, { state = 'waiting', stopped = 
 // The rows of an expected booking. A booking without its deposit has neither
 // jobs nor a reminder.
 export function storedBooking({ status, paymentStatus, date, milestones }, { jobs = [], reminder = null } = {}) {
-  return { status, paymentStatus, date, milestones: milestones.map(({ staffName, ...milestone }) => milestone), jobs, reminder };
+  return {
+    status,
+    paymentStatus,
+    date,
+    milestones: milestones.map((stored) => {
+      const milestone = { ...stored };
+      delete milestone.staffName;
+      return milestone;
+    }),
+    jobs,
+    reminder,
+  };
 }
 
 // The contract does not say which status a finished job has after a move, so
 // that one value is left out of the comparison.
 export function withoutJobStatus(stored) {
-  return { ...stored, jobs: stored.jobs.map(({ status, ...job }) => job) };
+  return {
+    ...stored,
+    jobs: stored.jobs.map((current) => {
+      const job = { ...current };
+      delete job.status;
+      return job;
+    }),
+  };
 }
 
 // --- Setup -------------------------------------------------------------------
 
-// The text of any other error could hold a value, so only its code is shown.
+// Report only a validated error code.
+function safeError(step, error) {
+  const code = /^[A-Z0-9_]{3,40}$/.test(error?.code) ? error.code : 'unknown';
+  return new Error(`${step} failed: code ${code}`);
+}
+
 async function guarded(step, work) {
   try {
     return await work();
   } catch (error) {
-    throw new Error(`${step} failed: code ${/^[A-Z0-9_]{3,40}$/.test(error?.code) ? error.code : 'unknown'}`);
+    throw safeError(step, error);
   }
 }
 
@@ -162,7 +195,9 @@ function createApi(c5a, client) {
 // the contract says when they change, but not to which number.
 function readStored(c5a, id) {
   return guarded('Reading the booking', async () => {
-    const { rows: [stored] } = await c5a.pool.query(
+    const {
+      rows: [stored],
+    } = await c5a.pool.query(
       `SELECT b.schedule_version AS "scheduleVersion",
               (SELECT r.version FROM gradstudio.reminders r WHERE r.booking_id = b.id) AS "reminderVersion",
               json_build_object(
@@ -196,7 +231,9 @@ function readStored(c5a, id) {
 // tables that a change may write to.
 function readOthers(c5a, id) {
   return guarded('Reading the other bookings', async () => {
-    const { rows: [digests] } = await c5a.pool.query(
+    const {
+      rows: [digests],
+    } = await c5a.pool.query(
       `SELECT (SELECT md5(string_agg(t::text, E'\\n' ORDER BY t::text COLLATE "C"))
                  FROM gradstudio.bookings t WHERE t.id <> $1) AS bookings,
               (SELECT md5(string_agg(t::text, E'\\n' ORDER BY t::text COLLATE "C"))
@@ -230,18 +267,25 @@ export async function watchBookings(c5a, ids, work) {
   return {
     result,
     changed: changedTables(before.tables, after.tables),
-    bookings: Object.fromEntries(ids.map((id) => [id, {
-      before: before.bookings[id].stored,
-      after: after.bookings[id].stored,
-      changedOthers: changedTables(before.bookings[id].others, after.bookings[id].others),
-    }])),
+    bookings: Object.fromEntries(
+      ids.map((id) => [
+        id,
+        {
+          before: before.bookings[id].stored,
+          after: after.bookings[id].stored,
+          changedOthers: changedTables(before.bookings[id].others, after.bookings[id].others),
+        },
+      ]),
+    ),
   };
 }
 
 // How many pairs of jobs hold the same person or the same room at the same time.
 export function countDoubleOccupancy(c5a) {
   return guarded('Comparing the jobs', async () => {
-    const { rows: [{ count }] } = await c5a.pool.query(
+    const {
+      rows: [{ count }],
+    } = await c5a.pool.query(
       `SELECT count(*)::int AS count
          FROM gradstudio.jobs a JOIN gradstudio.jobs b
            ON a.id < b.id AND a.work_date = b.work_date AND a.starts_at < b.ends_at AND b.starts_at < a.ends_at
@@ -254,7 +298,9 @@ export function countDoubleOccupancy(c5a) {
 // --- Two changes at once -------------------------------------------------------
 
 async function countWaitingSessions(pool) {
-  const { rows: [{ count }] } = await pool.query(
+  const {
+    rows: [{ count }],
+  } = await pool.query(
     `SELECT count(*)::int AS count FROM pg_stat_activity
       WHERE datname = current_database() AND cardinality(pg_blocking_pids(pid)) > 0`,
   );
@@ -271,23 +317,29 @@ export async function changeAtOnce(c5a, bookingIds, sendAll) {
   let outcomes = [];
   let waiting = 0;
   try {
-    await guarded('Holding the rows', () => withTransaction(c5a.pool, async (client) => {
-      await client.query("SET LOCAL lock_timeout = '5s'");
-      await client.query('SELECT 1 FROM gradstudio.settings WHERE id = 1 FOR UPDATE');
-      await client.query('SELECT 1 FROM gradstudio.bookings WHERE id = ANY($1) ORDER BY id FOR UPDATE', [bookingIds]);
+    await guarded('Holding the rows', () =>
+      withTransaction(c5a.pool, async (client) => {
+        await client.query("SET LOCAL lock_timeout = '5s'");
+        await client.query('SELECT 1 FROM gradstudio.settings WHERE id = 1 FOR UPDATE');
+        await client.query('SELECT 1 FROM gradstudio.bookings WHERE id = ANY($1) ORDER BY id FOR UPDATE', [bookingIds]);
 
-      const requests = sendAll();
-      // Takes every error at once, so that none is left without a handler.
-      outcomes = Promise.allSettled(requests);
-      let isAnswered = false;
-      Promise.race(requests).catch(() => {}).finally(() => { isAnswered = true; });
+        const requests = sendAll();
+        // Takes every error at once, so that none is left without a handler.
+        outcomes = Promise.allSettled(requests);
+        let isAnswered = false;
+        Promise.race(requests)
+          .catch(() => {})
+          .finally(() => {
+            isAnswered = true;
+          });
 
-      const giveUpAt = Date.now() + BARRIER_TIMEOUT_MS;
-      while (!isAnswered && waiting < requests.length && Date.now() < giveUpAt) {
-        await delay(BARRIER_POLL_MS);
-        waiting = Math.max(waiting, await countWaitingSessions(c5a.pool));
-      }
-    }));
+        const giveUpAt = Date.now() + BARRIER_TIMEOUT_MS;
+        while (!isAnswered && waiting < requests.length && Date.now() < giveUpAt) {
+          await delay(BARRIER_POLL_MS);
+          waiting = Math.max(waiting, await countWaitingSessions(c5a.pool));
+        }
+      }),
+    );
   } finally {
     // The rows are free again, so every request ends, also after an error above.
     outcomes = await outcomes;

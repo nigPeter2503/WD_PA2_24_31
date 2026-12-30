@@ -23,7 +23,7 @@ function StaffHomePage() {
 
   const handleJobSaved = (savedJob) => {
     setRefusal(null);
-    jobs.setData((current) => current.map((job) => job.id === savedJob.id ? savedJob : job));
+    jobs.setData((current) => current.map((job) => (job.id === savedJob.id ? savedJob : job)));
   };
 
   let content;
@@ -37,7 +37,9 @@ function StaffHomePage() {
     content = (
       <ul className='management-list management-grid'>
         {jobs.data.map((job) => (
-          <li key={job.id}><StaffJobCard job={job} onOutdated={handleOutdated} onSaved={handleJobSaved} /></li>
+          <li key={job.id}>
+            <StaffJobCard job={job} onOutdated={handleOutdated} onSaved={handleJobSaved} />
+          </li>
         ))}
       </ul>
     );
@@ -46,7 +48,9 @@ function StaffHomePage() {
   return (
     <div className='management-page'>
       <h1>{roleHomes.staff.title}</h1>
-      <p className='page-lead'>Xin chào, <strong>{user.name}</strong>.</p>
+      <p className='page-lead'>
+        Xin chào, <strong>{user.name}</strong>.
+      </p>
       <OutdatedNotice refusal={refusal} />
       {content}
     </div>

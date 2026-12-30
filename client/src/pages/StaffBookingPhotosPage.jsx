@@ -40,12 +40,18 @@ function StaffBookingPhotosPage() {
     <div className='management-page'>
       <header className='management-stack'>
         <h1>{title}</h1>
-        <div><Link className='nav-link' to='/staff'>Về Công việc của tôi</Link></div>
+        <div>
+          <Link className='nav-link' to='/staff'>
+            Về Công việc của tôi
+          </Link>
+        </div>
       </header>
       {error && (
         <div className='data-state data-state-error' role='alert'>
           <p>{error}</p>
-          <button className='button button-secondary' onClick={handleRetry} type='button'>Thử lại</button>
+          <button className='button button-secondary' onClick={handleRetry} type='button'>
+            Thử lại
+          </button>
         </div>
       )}
       <OutdatedNotice refusal={refusal} />

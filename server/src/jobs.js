@@ -58,10 +58,12 @@ async function findBookingId(db, id, staffId) {
   if (!isText(id)) {
     return undefined;
   }
-  const { rows: [job] } = await db.query(
-    'SELECT booking_id AS "bookingId" FROM gradstudio.jobs WHERE id = $1 AND staff_id = $2',
-    [id, staffId],
-  );
+  const {
+    rows: [job],
+  } = await db.query('SELECT booking_id AS "bookingId" FROM gradstudio.jobs WHERE id = $1 AND staff_id = $2', [
+    id,
+    staffId,
+  ]);
   return job?.bookingId;
 }
 
@@ -77,7 +79,7 @@ export function createListJobs({ pool }) {
 export function createRequireJob({ pool }) {
   return async (req, res, next) => {
     const id = readJobId(req);
-    if (await findBookingId(pool, id, req.user.id) === undefined) {
+    if ((await findBookingId(pool, id, req.user.id)) === undefined) {
       throw jobNotFound(id);
     }
     req.jobId = id;
@@ -94,7 +96,11 @@ export function createRequireJob({ pool }) {
 // always settings, booking, job.
 export function createUpdateJob({ pool }) {
   return async (req, res) => {
-    const { body: { status }, jobId, user } = req;
+    const {
+      body: { status },
+      jobId,
+      user,
+    } = req;
     refuseInvalid({
       status: STATUSES.includes(status) ? undefined : 'Trạng thái phải là Chưa bắt đầu, Đang thực hiện hoặc Đã xong.',
     });

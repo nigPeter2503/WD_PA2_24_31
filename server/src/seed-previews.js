@@ -97,8 +97,16 @@ const PALETTES = [
 ];
 
 const DIGIT_ROWS = {
-  0: '75557', 1: '26227', 2: '71747', 3: '71717', 4: '55711',
-  5: '74717', 6: '74757', 7: '71122', 8: '75757', 9: '75717',
+  0: '75557',
+  1: '26227',
+  2: '71747',
+  3: '71717',
+  4: '55711',
+  5: '74717',
+  6: '74757',
+  7: '71122',
+  8: '75757',
+  9: '75717',
 };
 
 function createCanvas() {
@@ -117,12 +125,24 @@ function createCanvas() {
   return {
     pixels,
     rect: (x, y, width, height, color) => fill(x, y, x + width, y + height, color),
-    ellipse: (cx, cy, rx, ry, color) => fill(cx - rx, cy - ry, cx + rx, cy + ry, color, (x, y) => (
-      ((x - cx) * ry) ** 2 + ((y - cy) * rx) ** 2 <= (rx * ry) ** 2
-    )),
-    diamond: (cx, cy, rx, ry, color) => fill(cx - rx, cy - ry, cx + rx, cy + ry, color, (x, y) => (
-      Math.abs(x - cx) * ry + Math.abs(y - cy) * rx <= rx * ry
-    )),
+    ellipse: (cx, cy, rx, ry, color) =>
+      fill(
+        cx - rx,
+        cy - ry,
+        cx + rx,
+        cy + ry,
+        color,
+        (x, y) => ((x - cx) * ry) ** 2 + ((y - cy) * rx) ** 2 <= (rx * ry) ** 2,
+      ),
+    diamond: (cx, cy, rx, ry, color) =>
+      fill(
+        cx - rx,
+        cy - ry,
+        cx + rx,
+        cy + ry,
+        color,
+        (x, y) => Math.abs(x - cx) * ry + Math.abs(y - cy) * rx <= rx * ry,
+      ),
     number: (value, x, y, size, color) => {
       [...String(value).padStart(2, '0')].forEach((digit, place) => {
         [...DIGIT_ROWS[digit]].forEach((bits, row) => {
@@ -158,7 +178,10 @@ function drawProfileSheet(canvas, x, y) {
 }
 
 function drawTwoFlowers(canvas, x, y) {
-  for (const [offset, color] of [[-34, 5], [34, 3]]) {
+  for (const [offset, color] of [
+    [-34, 5],
+    [34, 3],
+  ]) {
     canvas.rect(x + offset - 2, y, 4, 66, 4);
     canvas.ellipse(x + offset - 17, y, 14, 9, color);
     canvas.ellipse(x + offset + 17, y, 14, 9, color);
@@ -178,10 +201,10 @@ function drawPreview(motif, number) {
   const canvas = createCanvas();
   const step = number - 1;
   canvas.rect(0, 0, WIDTH, HEIGHT, 0);
-  canvas.ellipse(40 + (step * 53) % 240, 46 + (step * 7) % 22, 26, 26, 2);
+  canvas.ellipse(40 + ((step * 53) % 240), 46 + ((step * 7) % 22), 26, 26, 2);
   canvas.rect(0, 176, WIDTH, 64, 1);
   canvas.ellipse(160, 196, 104, 15, 0);
-  MOTIFS[motif](canvas, 128 + (step * 17) % 66, 92 + (step * 11) % 28);
+  MOTIFS[motif](canvas, 128 + ((step * 17) % 66), 92 + ((step * 11) % 28));
   // The plate with the number tells the pictures of one booking apart.
   canvas.rect(262, 206, 48, 28, 6);
   canvas.number(number, 269, 210, 5, 7);
@@ -261,9 +284,10 @@ function checkPathText(uploadDir) {
 function checkPlace(root, serverDir) {
   const parent = path.dirname(serverDir);
   const project = parent === path.parse(parent).root ? serverDir : parent;
-  const isAllowed = root !== path.parse(root).root
-    && !isInside(root, serverDir)
-    && (!isInside(project, root) || isInside(path.join(serverDir, 'uploads'), root));
+  const isAllowed =
+    root !== path.parse(root).root &&
+    !isInside(root, serverDir) &&
+    (!isInside(project, root) || isInside(path.join(serverDir, 'uploads'), root));
   if (!isAllowed) {
     throw new PreviewError('UPLOAD_DIR must be a private folder: server/uploads, or one outside the project.');
   }
@@ -296,7 +320,9 @@ async function walkPlainFolders(base, target, { create = false } = {}) {
       return { existing: current, missing: names.slice(index) };
     }
     if (stats.isSymbolicLink()) {
-      throw new PreviewError('UPLOAD_DIR must not be a link or lie behind one, and must not hold one. Use real folders.');
+      throw new PreviewError(
+        'UPLOAD_DIR must not be a link or lie behind one, and must not hold one. Use real folders.',
+      );
     }
     if (!stats.isDirectory()) {
       throw new PreviewError('UPLOAD_DIR must be a folder.');

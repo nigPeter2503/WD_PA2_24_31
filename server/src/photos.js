@@ -26,12 +26,17 @@ async function visibleBooking(db, id, user, lock = false) {
   const statement = lock
     ? 'SELECT id, status FROM gradstudio.bookings WHERE id = $1 FOR UPDATE'
     : 'SELECT id, status FROM gradstudio.bookings WHERE id = $1';
-  const { rows: [booking] } = await db.query(statement, [id]);
+  const {
+    rows: [booking],
+  } = await db.query(statement, [id]);
   if (!booking) {
     return undefined;
   }
   if (user.role === 'customer') {
-    const { rowCount } = await db.query('SELECT 1 FROM gradstudio.bookings WHERE id = $1 AND customer_id = $2', [id, user.id]);
+    const { rowCount } = await db.query('SELECT 1 FROM gradstudio.bookings WHERE id = $1 AND customer_id = $2', [
+      id,
+      user.id,
+    ]);
     return rowCount ? booking : undefined;
   }
   if (user.role === 'staff') {
@@ -45,7 +50,9 @@ async function visibleBooking(db, id, user, lock = false) {
 }
 
 export async function readGallery(db, id) {
-  const { rows: [result] } = await db.query(
+  const {
+    rows: [result],
+  } = await db.query(
     `SELECT b.id AS "bookingId", p.edited_photos AS "limit",
             (SELECT count(*)::int FROM gradstudio.photos ph WHERE ph.booking_id = b.id AND ph.selected) AS "selectedCount",
             (SELECT coalesce(json_agg(json_build_object(
@@ -60,7 +67,7 @@ export async function readGallery(db, id) {
 export function createRequirePhotoBooking({ pool }) {
   return async (req, res, next) => {
     const id = pathId(req);
-    if (!await visibleBooking(pool, id, req.user)) {
+    if (!(await visibleBooking(pool, id, req.user))) {
       throw notFound(id);
     }
     req.photoBookingId = id;
@@ -71,7 +78,7 @@ export function createRequirePhotoBooking({ pool }) {
 export function createReadGallery({ pool }) {
   return async (req, res) => {
     // Recheck current assignment rather than remembering a previous request.
-    if (!await visibleBooking(pool, req.photoBookingId, req.user)) {
+    if (!(await visibleBooking(pool, req.photoBookingId, req.user))) {
       throw notFound(req.photoBookingId);
     }
     res.json(await readGallery(pool, req.photoBookingId));
@@ -83,7 +90,9 @@ export function createUploadPhotos({ pool, uploadDir }) {
     const { files, owned } = await receivePhotoUpload(req, res, uploadDir);
     let client;
     let brokenBy;
-    const rememberConnectionError = (error) => { brokenBy = error; };
+    const rememberConnectionError = (error) => {
+      brokenBy = error;
+    };
     let outcome = 'not-started';
     try {
       client = await pool.connect();
@@ -99,17 +108,31 @@ export function createUploadPhotos({ pool, uploadDir }) {
       if (booking.status !== 'Đã đặt lịch') {
         throw new ApiError(409, 'INVALID_STATE', 'Chỉ thêm ảnh xem trước khi booking ở trạng thái Đã đặt lịch.');
       }
-      const { rows: [{ maximum }] } = await client.query('SELECT coalesce(max(number), 0)::int AS maximum FROM gradstudio.photos WHERE booking_id = $1', [id]);
+      const {
+        rows: [{ maximum }],
+      } = await client.query(
+        'SELECT coalesce(max(number), 0)::int AS maximum FROM gradstudio.photos WHERE booking_id = $1',
+        [id],
+      );
       for (const [index, file] of files.entries()) {
         const number = maximum + index + 1;
         await client.query(
           `INSERT INTO gradstudio.photos (id, booking_id, number, file_name, storage_key, media_type, byte_size, sha256, selected)
            VALUES ($1,$2,$3,$4,$5,$6,$7,$8,false)`,
-          [`${id}-P${String(number).padStart(2, '0')}`, id, number, file.fileName, file.storageKey, file.mimetype, file.size, file.digest],
+          [
+            `${id}-P${String(number).padStart(2, '0')}`,
+            id,
+            number,
+            file.fileName,
+            file.storageKey,
+            file.mimetype,
+            file.size,
+            file.digest,
+          ],
         );
       }
       // The booking and its current assignment remain locked until publication.
-      if (!await visibleBooking(client, id, req.user, true)) {
+      if (!(await visibleBooking(client, id, req.user, true))) {
         throw notFound(id);
       }
       const answer = await readGallery(client, id);
@@ -150,8 +173,10 @@ export function createReadPhotoFile({ pool, uploadDir }) {
     if (!isText(id)) {
       throw notFound(id, true);
     }
-    const { rows: [photo] } = await pool.query('SELECT booking_id, storage_key, media_type FROM gradstudio.photos WHERE id = $1', [id]);
-    if (!photo || !await visibleBooking(pool, photo.booking_id, req.user)) {
+    const {
+      rows: [photo],
+    } = await pool.query('SELECT booking_id, storage_key, media_type FROM gradstudio.photos WHERE id = $1', [id]);
+    if (!photo || !(await visibleBooking(pool, photo.booking_id, req.user))) {
       throw notFound(id, true);
     }
     let bytes;
@@ -163,7 +188,7 @@ export function createReadPhotoFile({ pool, uploadDir }) {
       }
       throw error;
     }
-    if (!await visibleBooking(pool, photo.booking_id, req.user)) {
+    if (!(await visibleBooking(pool, photo.booking_id, req.user))) {
       throw notFound(id, true);
     }
     res.status(200).set({

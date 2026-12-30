@@ -46,7 +46,9 @@ export async function findConversation(db, id, user) {
   if (!canBeStored(id)) {
     return undefined;
   }
-  const { rows: [conversation] } = await db.query(
+  const {
+    rows: [conversation],
+  } = await db.query(
     `SELECT c.id,
             c.customer_id AS "customerId",
             customer.name AS "customerName",

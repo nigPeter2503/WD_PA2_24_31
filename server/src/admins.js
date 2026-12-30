@@ -63,7 +63,9 @@ function readNewAdmin({ name, email, password }) {
 // whose id starts like this. PostgreSQL compares them, so an id counts as taken
 // here exactly when the table would refuse it.
 async function findFreeId(client, firstId) {
-  const { rows: [{ id }] } = await client.query(
+  const {
+    rows: [{ id }],
+  } = await client.query(
     `SELECT candidate.id
        FROM generate_series(1, (SELECT count(*) + 1 FROM gradstudio.users WHERE starts_with(id, $1::text))) AS n
       CROSS JOIN LATERAL (SELECT CASE n WHEN 1 THEN $1::text ELSE $1::text || '-' || n END AS id) AS candidate
@@ -82,7 +84,9 @@ async function insertAdmin(client, { name, email }) {
   const firstId = `u-${email.slice(0, email.indexOf('@')).toLowerCase()}`;
   for (;;) {
     const id = await findFreeId(client, firstId);
-    const { rows: [admin] } = await client.query(
+    const {
+      rows: [admin],
+    } = await client.query(
       `INSERT INTO gradstudio.users (id, name, email, role) VALUES ($1, $2, $3, 'admin')
        ON CONFLICT DO NOTHING RETURNING id, name, email`,
       [id, name, email],
@@ -90,7 +94,9 @@ async function insertAdmin(client, { name, email }) {
     if (admin) {
       return admin;
     }
-    const { rows: [taken] } = await client.query(
+    const {
+      rows: [taken],
+    } = await client.query(
       `SELECT EXISTS (SELECT 1 FROM gradstudio.users WHERE lower(email) = lower($1)) AS email,
               EXISTS (SELECT 1 FROM gradstudio.users WHERE id = $2) AS id`,
       [email, id],
@@ -118,8 +124,12 @@ export function createCreateAdmin({ pool }) {
         `INSERT INTO gradstudio.user_credentials (user_id, scrypt_n, scrypt_r, scrypt_p, salt, password_hash)
          VALUES ($1, $2, $3, $4, $5, $6)`,
         [
-          added.id, credentials.scrypt_n, credentials.scrypt_r, credentials.scrypt_p,
-          credentials.salt, credentials.password_hash,
+          added.id,
+          credentials.scrypt_n,
+          credentials.scrypt_r,
+          credentials.scrypt_p,
+          credentials.salt,
+          credentials.password_hash,
         ],
       );
       return added;
