@@ -29,6 +29,7 @@ export function handleUnknownPath(req, res, next) {
 // becomes the fixed 500 answer, so internal text never reaches the caller.
 // Express recognises an error handler by its four parameters.
 export function handleError(error, req, res, next) {
+  void next;
   if (res.headersSent) {
     // Too late for a JSON answer. Cut it off so it cannot look complete.
     res.destroy();

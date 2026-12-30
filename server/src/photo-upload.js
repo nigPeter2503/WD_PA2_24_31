@@ -32,7 +32,7 @@ function fileLabel(original, type) {
     ...name
       .split(/[\\/]/)
       .at(-1)
-      .replace(/[\u0000-\u001f\u007f-\u009f]/g, '')
+      .replace(/\p{Cc}/gu, '')
       .trim(),
   ]
     .slice(0, 255)
