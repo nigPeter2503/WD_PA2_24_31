@@ -1250,6 +1250,62 @@ By hand: Minh performed the rehearsal at `0650f45` in a fresh checkout using Nod
 
 Verification: Codex independently confirmed that all five jobs passed in the [M13 push run](https://github.com/nigPeter2503/WD_PA2_24_31/actions/runs/52728642582) for `e845222`.
 
+### 2026-12-30 — Sandbox run of the new payment flows, the part by hand
+
+Tool: none for the steps in the browser. Claude Code (Opus 5.6) prepared the local setup and the list of steps, and wrote this entry.
+
+Asked for: Nothing from an assistant in these steps. The purpose was to see on the real sandbox that a customer with an old page is refused, and what a payment that is left open or fails does to the booking.
+
+Kept: All results. The old page of GS-1018 was refused after the move to 11:00. The payment `pay-1018-1` was started and left open. The payment `pay-1019-2` failed, and GS-1019 stayed as it was.
+
+Changed: Nothing in the code. `12982cd` adds the results to BACKEND.md. The times and states come from the local database.
+
+Rejected: Nothing.
+
+By hand: Đạt filled in the gateway settings, did the steps in the browser and took four pictures. The pictures stay outside the repository, because two of them show a session address of the gateway. Đạt did not remember whether the failed payment had been cancelled or refused, so BACKEND.md leaves that open.
+
+### 2026-12-30 — Sandbox run of the new payment flows, the part by an assistant
+
+Tool: Claude Code (Opus 5.6)
+
+Asked for: Finish the sandbox run of GS-1019 and GS-1018, and record the results.
+
+Kept: The payment of the remainder of GS-1019, `pay-1019-3`. It succeeded on the sandbox after the failed one, with the test card that the gateway publishes.
+
+Changed: `12982cd` adds the result to BACKEND.md and `607d196` adds the payments to section 6 of HARNESS.md. The assistant also opened 17 pages at 768 and 1280 px, and `d5432c4` closes that gap in BACKEND.md. None of the pages had a horizontal overflow. A block of 3000 px, added for a moment as a control, was detected. `c575667` corrects section 6, because the ruleset for `main` has been active since 13:37.
+
+Rejected: Recording this payment as done by hand. An assistant made it. The settlement of GS-1018 was not run, so BACKEND.md lists it as open.
+
+By hand: Đạt agreed to the gateway's terms of use for this payment.
+
+### 2026-12-30 — Independent review of the sandbox record
+
+Tool: Claude Code (Opus 5.6), the separate agent that also reviewed pull requests 4 to 6
+
+Asked for: Compare the new parts of BACKEND.md and HARNESS.md with the database of the sandbox run, the settings of GitHub and the history, before the pull request opens.
+
+Kept: The amounts, times and states of the three payments. They match the database.
+
+Changed: `731d349` says that only some of the payment flows ran, adds the changed amount to the checks that did not, and takes back a claim about the width that nobody had recorded. `4547a5b` names the 17 pages. The nine pages of 29 December are not listed by name, so the 17 were opened at 360 px as well. `e04a462` corrects section 6: the ruleset was created on 30 December at 08:37, after pull requests 1 to 3. `c01cfaf` ends the exception for the approval in PA5-TASKS.md, because the ruleset asks for one.
+
+Rejected: Nothing from the review.
+
+By hand: None for this review.
+
+### 2026-12-30 — Second look at the sandbox record
+
+Tool: Claude Code (Opus 5.6), the same separate agent
+
+Asked for: Check the five corrections of the first look and look for new mistakes in them.
+
+Kept: The corrections about the payment flows, the ruleset and the approval.
+
+Changed: `b3b526f` adds the Admin's conversation list to the pages of the overflow check, because the list named 16 of the 17 pages. `53328cc` names the version of AGENTS.md whose section 12 guarded these steps, because the shorter rules file has no numbered sections. The previous entry left out the verdict and one remark: the reviewer first asked for corrections, and objected to the word "assistant" in the messages of `f6953f7` and `34efd95`.
+
+Rejected: New messages for these two commits. They describe who did a step and do not credit a tool with the commit.
+
+By hand: Đạt decided to keep both messages and approved the 11 commits before the push.
+
 ### 2026-12-30 — N07 · Reproduce the PA2 render error
 
 Tool: Codex (GPT-6.3 Astra)

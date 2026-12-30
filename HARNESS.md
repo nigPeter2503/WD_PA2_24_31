@@ -366,15 +366,16 @@ Four incidents from three milestones: PA#2, PA#4 and the final build. An automat
 
 ## 6. Human gates
 
-These steps require a human decision. The [current rules](AGENTS.md#review-and-log) require separate owner approval before a commit, push or merge, and peer approval before a PR merge. The [earlier rules](https://github.com/nigPeter2503/WD_PA2_24_31/blob/dcc03e4e40dd926f19f352a43e64a306ec689ee9/AGENTS.md#L222-L229) also required permission for database and network access. At the PR #6 check on 2026-12-30 the `main` ruleset was off. Minh later reported enabling it for PR #7, which has a [GitHub approval record](https://github.com/nigPeter2503/WD_PA2_24_31/pull/7#pullrequestreview-6558967967).
+One command does not undo these steps, so a person must decide on each of them. The barrier is a rule: section 12 of `AGENTS.md`, in the version of `88fca96` that these steps were done under, asks for a separate permission for every Git write and for reaching a database or a network service. Since 2026-12-30, 13:37 a GitHub ruleset also guards `main`. It asks for a pull request with one approval and five green CI jobs, and it refuses a force push. Pull requests 1 to 3 were merged before the ruleset existed, and 4 to 6 while it was switched off. The [current rules](AGENTS.md#review-and-log) require separate owner approval before a commit, push or merge, and peer approval before a PR merge.
 
 | Step | Who ran it | Record |
 |---|---|---|
 | Merge of pull request 1 into `main` | Minh, by hand, 2026-12-28 | `fb8d0ab` |
-| Merges of pull requests 2 to 5 | An assistant with Đạt's account, each time on Đạt's order, 2026-12-29 and 2026-12-30 | `2c16448`, `9b75e9e`, `8d89cfb`, `6d8a13b`; log entry "Independent review of pull request 6 and the record of the merges" |
+| Merges of pull requests 2 to 6 | An assistant with Đạt's account, each time on Đạt's order, 2026-12-29 and 2026-12-30 | `2c16448`, `9b75e9e`, `8d89cfb`, `6d8a13b`, `dcc03e4`; log entries "Independent review of pull request 6 and the record of the merges" and, for 6, "Second round of the review of pull request 6" |
 | 24 direct pushes to `main`, 2026-11-11 to 2026-12-23 | Nghị confirmed that an assistant ran all five pushes from `bob35306`. The operators of the other 19 pushes from `dat532006` (17) and `nigPeter2503` (2) remain unconfirmed. | GitHub activity of `main` and Nghị's confirmation recorded in the [AI log](AI-LOG.md#2026-12-30--record-push-attribution). |
 | Force push on `main`, 2026-11-11 | Nghị confirmed that he ran it from `bob35306`. The reason at the time remains unconfirmed. | The [tip comparison](https://github.com/nigPeter2503/WD_PA2_24_31/compare/fff6158...ea92e95) shows two old commits replaced by one Screen 2 documentation commit. That is consistent with consolidating the documentation. |
 | Two payments on the VNPay sandbox | Minh, by hand, 2026-12-28 | `BACKEND.md`, section 8 (`9898e6c`) |
+| Three more payments on the VNPay sandbox, 2026-12-30 | Đạt, by hand: one left open and one that failed. An assistant at Đạt's request: one that succeeded | `BACKEND.md`, section 8; the two log entries "Sandbox run of the new payment flows" |
 | New seed, which empties the database | Assistants, on disposable databases. The members' own databases: not confirmed | [Database setup rules](AGENTS.md#stack-and-checks); `BACKEND.md`, "Mailpit acceptance" (fresh seeds, disposable database); log entry "Mailpit verification (28 December)" |
 | Reminder e-mails | Assistants, recorded only to Mailpit or the tests' own mail server. Members' own runs: not confirmed | Log entries "Mailpit verification (28 December)" and "D05, D06 and D07" |
 | Tag `final` and the submission | Planned: Đạt, by hand, after the last merge | Not done when this was written |
