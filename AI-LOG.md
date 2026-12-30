@@ -839,3 +839,17 @@ Changed: The previous entry says that `aef00e1` puts the topic back. That is wro
 Rejected: Rewriting the pushed commits, because the team does not amend or force-push.
 
 By hand: None for this correction. Đạt had approved the six commits before.
+
+### 2026-12-30 — Minh's answer on the changed C5a expectation
+
+Tool: none for the decision. Claude Code (Opus 5.6) wrote this entry.
+
+Asked for: Record who proposed the change in `454b09d`. The entry on D02 and D01 had left the question open.
+
+Kept: Minh's answer. Minh proposed the change, because C5a was blocked and the expectation was wrong: when GS-1019 wins, only the date changes.
+
+Changed: `9d24919` says so in BACKEND.md. The older entry "Date-only assertion correction" has `Tool: Codex`. `c305690` had shortened that line from "Original tool unconfirmed. Retrospective review by Codex.", so it does not show who decided. Minh will give the reason in section 2 of HARNESS.md.
+
+Rejected: `454b09d` as a mistake of an assistant in section 5. `9dafd39` stays out as well until Minh says who wrote it.
+
+By hand: Minh gave the answer, and Đạt passed it on.
