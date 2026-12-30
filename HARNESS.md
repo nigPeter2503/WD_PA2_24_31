@@ -333,8 +333,9 @@ From the repository root, list the history with `git log --follow --reverse --da
 | 2026-12-30 | PA#5 | `6588d86` | Required at least five runs and a record of every result for timing-dependent tests. | Expose results that vary with the race winner as in [I4](#i4-two-check-results-reported-wrongly-final-build). |
 | 2026-12-30 | PA#5 | `f522b98` | Documented that CI runs the listed scripts on every push. | PR #7 merged the workflow into `main` at `81b4529`. |
 | 2026-12-30 | PA#5 | `233f25d` | Restored owner approval before commits, pushes and merges, and restored Git identity and attribution rules. | Keep the approval requirements in [section 6](#6-human-gates) current. |
-| 2026-12-30 | PA#5 | `8bb2765` | Removed the clause on AI attribution in commit messages. | Decision of the project owner in the review of PR #8. |
+| 2026-12-30 | PA#5 | `8bb2765` | Removed the clause on AI attribution in commit messages. | Đạt's decision in the review of PR #8. |
 | 2026-12-30 | PA#5 | `f415321` | Named the project owner in the approval rule. | A stranger could not tell who approves, found in the review of PR #8. |
+| 2026-12-30 | PA#5 | `50018df` | Replaced the title of project owner by the scope of the approval: whether a change is feasible and fits the project. | Đạt corrected the previous change: the title was wrong. |
 
 The entry titles above refer to [AI-LOG.md](AI-LOG.md). Three rule-to-evidence links are especially relevant:
 
@@ -372,11 +373,11 @@ Four incidents from three milestones: PA#2, PA#4 and the final build. An automat
 - **Produced:** Claude Code wrote in `BACKEND.md` (`06c2547`) that the first C5a test "passes 15 of 16" and that the contract checker gives "no value notes".
 - **Caught by:** repeated runs in PA#5. The C5a test gave 15 of 16 nine times and 16 of 16 six times, because the winner of a race decides. The checker printed six notes. The assistant's script had looked for `NOTE`, and the tool prints `note`.
 - **Fix:** `f335d64` for the first sentence and `4a93cc7` for the second. `36c83f8` corrects a commit id in it.
-- **Rule:** run timing-dependent tests at least five times and record every result (`6588d86`). The separate assertion rule in `bbaae03` requires preserving the original test and getting owner review before correcting an expectation.
+- **Rule:** run timing-dependent tests at least five times and record every result (`6588d86`). The separate assertion rule in `bbaae03` requires preserving the original test and an approval before correcting an expectation.
 
 ## 6. Human gates
 
-One command does not undo these steps, so a person must decide on each of them. The barrier is a rule in `AGENTS.md`. The first version (`e9c3157`) forbade an assistant any `git push`. The PA#3 version (`4a63a88`) allowed it on an explicit request only. Since `7f3981f` (2026-12-22) section 12 asked for a separate permission for every Git write and for reaching a database or a network service. A rule alone did not hold every time: an assistant ran the five pushes from `bob35306` on 2026-11-11, when the first version was in force. Since 2026-12-30, 13:37 a GitHub ruleset also guards `main`. It asks for a pull request with one approval and five green CI jobs, and it refuses a force push. Pull requests 1 to 3 were merged before the ruleset existed, and 4 to 6 while it was switched off. The [current rules](AGENTS.md#review-and-log) require separate owner approval before a commit, push or merge, and peer approval before a PR merge.
+One command does not undo these steps, so a person must decide on each of them. The barrier is a rule in `AGENTS.md`. The first version (`e9c3157`) forbade an assistant any `git push`. The PA#3 version (`4a63a88`) allowed it on an explicit request only. Since `7f3981f` (2026-12-22) section 12 asked for a separate permission for every Git write and for reaching a database or a network service. A rule alone did not hold every time: an assistant ran the five pushes from `bob35306` on 2026-11-11, when the first version was in force. Since 2026-12-30, 13:37 a GitHub ruleset also guards `main`. It asks for a pull request with one approval and five green CI jobs, and it refuses a force push. Pull requests 1 to 3 were merged before the ruleset existed, and 4 to 6 while it was switched off. The [current rules](AGENTS.md#review-and-log) require Đạt's separate approval before a commit, push or merge, within the scope of whether the change is feasible and fits the project, and peer approval before a PR merge.
 
 | Step | Who ran it | Record |
 |---|---|---|
