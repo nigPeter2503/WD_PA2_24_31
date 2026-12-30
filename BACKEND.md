@@ -121,7 +121,7 @@ The fixes of 29 December 2026 ran on Node 22 and PostgreSQL 17 with disposable d
 | New tests before their code | `c9a` 0 of 2, `c9b` 0 of 3, `c9c` 0 of 11, `c9d` 0 of 5, `c9e` 0 of 2. |
 | First committed version of each test file | At `9b75e9e` every file but one was unchanged since its first commit. The first `c5a-booking-changes.test.js` (`30c334c`) gives 15 of 16 on the final code when GS-1019 wins its race test, and 16 of 16 when GS-1022 wins. The next section explains why. |
 | Lecturer's contract checker | 246 of 246 examples as written, both with all files on one seed and with a fresh seed for each file. The tool also prints a note where a value differs: five for the image files, whose content the contract does not show, and one for a topic in `03-conversations.md` that `1f8c477` had changed by mistake. `8cf312e` puts the topic back. |
-| Browser | The new customer, Admin and staff screens ran against the built client, Express and PostgreSQL. The gateway results were signed by a local script with a test key, not by VNPay. Nine pages had no horizontal overflow at 360 px. |
+| Browser | The new customer, Admin and staff screens ran against the built client, Express and PostgreSQL. The gateway results were signed by a local script with a test key, not by VNPay. Nine pages had no horizontal overflow at 360 px. On 30 December an assistant opened 17 pages of the four roles at 768 and 1280 px on the code of `8d89cfb`: none had a horizontal overflow. No form was sent at these widths. |
 
 ### The C5a expectation that changed
 
@@ -234,7 +234,6 @@ The changes of 29 December 2026 leave these points open:
 - The settlement of a payment has not run against the VNPay sandbox.
 - No test covers a booking that is cancelled while its previews are being uploaded. The contract asks for 404 and no stored file (`08-photos.md`).
 - One failed payment came back from the VNPay sandbox. Cancelling and a refusal by the bank were not tried apart from each other there.
-- The screens changed on 29 December were checked for horizontal overflow at 360 px only, not at 768 and 1280 px.
 - `npm run seed` and `npm test` empty any unchanged version 2 database of this app, without a question. The demo needs a database of its own.
 
 ## Manual business checks
