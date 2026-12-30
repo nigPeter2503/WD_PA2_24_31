@@ -1487,3 +1487,17 @@ Changed: `3750b40` adds the completed work to HARNESS §1 and reconciles §§4�
 Rejected: Reusing the pre-integration estimate or reporting the revised estimate as a team decision.
 
 By hand: Nghị confirmed that team agreement is still pending.
+
+### 2026-12-30 — Finish the dossier sections of pull request 8
+
+Tool: Claude Code (Opus 5.6)
+
+Asked for: Make the corrections that were still open in the review of pull request 8, except the self-assessment, so that the dossier can be merged.
+
+Kept: Nghị's rules for I1, I3 and I4, the answers about the pushes, and the first paragraph of section 7.
+
+Changed: `69ad47d` merges `main` and keeps the log entries of both sides. `7091a53` adds the parts of GradStudio from PA#2 to PA#4 to section 1. It also replaces `3a3ad7d`, which was named as Đạt's work although Minh made that commit. `a439012` reduces section 7 to one gate, as the rubric asks. `8bb2765` takes the clause on AI attribution out of AGENTS.md, and `80cffb6` adds that change to the timeline. `4de27b6` adds the merges of pull requests 7 and 9 to section 6. `0969174` ticks D04 and D09: all commits named in sections 5 and 6 exist, and each rule of section 5 matches the commit that it names.
+
+Rejected: The paragraphs of section 7 on the race test and the log format. The rubric asks for one paragraph on one gate.
+
+By hand: Đạt decided to leave the clause on AI attribution out and to keep the self-assessment for the end. Đạt gave the order for the merges of pull requests 7 and 9.
