@@ -87,7 +87,10 @@ async function findBookings(db, user, id = null, paymentId = null) {
 }
 
 // The booking without its payments, as the requests that change one answer it.
-function showBooking({ scheduleVersion, payments, ...booking }) {
+function showBooking(stored) {
+  const booking = { ...stored };
+  delete booking.scheduleVersion;
+  delete booking.payments;
   return booking;
 }
 

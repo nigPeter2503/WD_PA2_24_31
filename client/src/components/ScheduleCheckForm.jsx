@@ -10,7 +10,17 @@ import ScheduleFields from './ScheduleFields.jsx';
 // onChecked(result) lets the calendar mark what clashes; onUseTime(values, text) fills the proposal.
 // date: the day the calendar shows, the one source of truth for the day; onDateChange(day) changes
 // it, so that day's people and rooms load once for the calendar and this form together.
-function ScheduleCheckForm({ initialValues, date, onDateChange, packages, resources, resourcesNote, canPropose, onChecked, onUseTime }) {
+function ScheduleCheckForm({
+  initialValues,
+  date,
+  onDateChange,
+  packages,
+  resources,
+  resourcesNote,
+  canPropose,
+  onChecked,
+  onUseTime,
+}) {
   const { token } = useAuth();
   const fieldRefs = useRef({});
   const [otherValues, setOtherValues] = useState(initialValues);
@@ -100,9 +110,13 @@ function ScheduleCheckForm({ initialValues, date, onDateChange, packages, resour
   return (
     <section aria-labelledby='check-title' className='admin-card'>
       <h3 id='check-title'>Kiểm tra trùng lịch</h3>
-      <p className='form-note'>Chọn giờ, gói, nhân viên và phòng. Kết quả cho biết có trùng không, vì sao, và giờ nào còn trống.</p>
+      <p className='form-note'>
+        Chọn giờ, gói, nhân viên và phòng. Kết quả cho biết có trùng không, vì sao, và giờ nào còn trống.
+      </p>
       <form aria-labelledby='check-title' className='schedule-form' noValidate onSubmit={handleSubmit}>
-        <div className='form-alert' role='alert'>{formError}</div>
+        <div className='form-alert' role='alert'>
+          {formError}
+        </div>
         <ScheduleFields
           errors={errors}
           fieldRefs={fieldRefs}

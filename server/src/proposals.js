@@ -33,7 +33,9 @@ function requireFree({ date, time }, reasons) {
 }
 
 async function readProposalState(client, conversationId) {
-  const { rows: [state] } = await client.query(
+  const {
+    rows: [state],
+  } = await client.query(
     `SELECT c.status,
             EXISTS (SELECT 1 FROM gradstudio.proposals p
                      WHERE p.conversation_id = c.id AND p.status = 'Đã đồng ý') AS "isAgreed",
@@ -88,10 +90,16 @@ export function createProposeTime({ appNow, pool }) {
       requireFree(plan, reasons);
 
       const proposalId = await storeProposal(client, {
-        conversationId, number: state.nextNumber, plan, milestones,
+        conversationId,
+        number: state.nextNumber,
+        plan,
+        milestones,
       });
       await addMessage(client, {
-        appNow, conversationId, user, message: { kind: 'proposal', text: trimNote(body.text), request: null, proposalId },
+        appNow,
+        conversationId,
+        user,
+        message: { kind: 'proposal', text: trimNote(body.text), request: null, proposalId },
       });
       return findConversation(client, conversationId, user);
     });

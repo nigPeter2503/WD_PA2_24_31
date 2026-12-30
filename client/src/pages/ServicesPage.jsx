@@ -12,10 +12,27 @@ import '../styles/home.css';
 
 // UI copy of the "how it works" strip; every service, price, photo and review comes from GET /api/catalog.
 const PROCESS_STEPS = [
-  { id: 'ask', title: 'Hỏi tư vấn', description: 'Nhắn tin hoặc gửi yêu cầu đặt lịch: loại buổi chụp, ngày, giờ và dịch vụ thêm.' },
-  { id: 'check', title: 'Studio kiểm tra lịch', description: 'Studio rà soát lịch nhân viên và phòng chụp rồi đề xuất giờ trong cuộc trò chuyện.' },
-  { id: 'agree', title: 'Thống nhất giờ', description: 'Bạn đồng ý hoặc từ chối giờ được đề xuất ngay trong cuộc trò chuyện.' },
-  { id: 'deposit', title: 'Đặt cọc 30%', description: 'Studio chỉ giữ lịch sau khi thanh toán cọc thành công và hệ thống kiểm tra lại nhân viên, phòng chụp.' },
+  {
+    id: 'ask',
+    title: 'Hỏi tư vấn',
+    description: 'Nhắn tin hoặc gửi yêu cầu đặt lịch: loại buổi chụp, ngày, giờ và dịch vụ thêm.',
+  },
+  {
+    id: 'check',
+    title: 'Studio kiểm tra lịch',
+    description: 'Studio rà soát lịch nhân viên và phòng chụp rồi đề xuất giờ trong cuộc trò chuyện.',
+  },
+  {
+    id: 'agree',
+    title: 'Thống nhất giờ',
+    description: 'Bạn đồng ý hoặc từ chối giờ được đề xuất ngay trong cuộc trò chuyện.',
+  },
+  {
+    id: 'deposit',
+    title: 'Đặt cọc 30%',
+    description:
+      'Studio chỉ giữ lịch sau khi thanh toán cọc thành công và hệ thống kiểm tra lại nhân viên, phòng chụp.',
+  },
 ];
 
 function ServicesPage() {
@@ -83,11 +100,21 @@ function ServicesPage() {
         <div className='hero-row'>
           <div className='hero-copy'>
             <p className='eyebrow'>Studio ảnh tốt nghiệp &amp; chân dung</p>
-            <h1 id='home-title'><span>Lưu lại ngày</span><em>ra trường</em><span>theo cách của bạn</span></h1>
-            <p className='hero-description'>Kỷ yếu lớp, tốt nghiệp, chân dung CV – xem gói và giá, rồi nhắn tin với studio để chọn giờ chụp.</p>
+            <h1 id='home-title'>
+              <span>Lưu lại ngày</span>
+              <em>ra trường</em>
+              <span>theo cách của bạn</span>
+            </h1>
+            <p className='hero-description'>
+              Kỷ yếu lớp, tốt nghiệp, chân dung CV – xem gói và giá, rồi nhắn tin với studio để chọn giờ chụp.
+            </p>
             <div className='hero-actions'>
-              <button className='button button-primary' onClick={handleScrollToServices} type='button'>Xem gói chụp</button>
-              <button className='button button-secondary' onClick={handleOpenChat} type='button'>Chat với studio</button>
+              <button className='button button-primary' onClick={handleScrollToServices} type='button'>
+                Xem gói chụp
+              </button>
+              <button className='button button-secondary' onClick={handleOpenChat} type='button'>
+                Chat với studio
+              </button>
             </div>
             {!user && <p className='role-note'>Khách hàng đăng nhập để nhắn tin và gửi yêu cầu đặt lịch.</p>}
             <ul aria-label='Thông tin dịch vụ' className='value-strip'>
@@ -107,7 +134,14 @@ function ServicesPage() {
         <button className='scroll-cue' onClick={handleScrollToServices} type='button'>
           <span>Cuộn xuống</span>
           <svg aria-hidden='true' focusable='false' viewBox='0 0 24 24'>
-            <path d='M12 4v15m-6-6 6 6 6-6' fill='none' stroke='currentColor' strokeLinecap='round' strokeLinejoin='round' strokeWidth='1.7' />
+            <path
+              d='M12 4v15m-6-6 6 6 6-6'
+              fill='none'
+              stroke='currentColor'
+              strokeLinecap='round'
+              strokeLinejoin='round'
+              strokeWidth='1.7'
+            />
           </svg>
         </button>
       </section>
@@ -115,7 +149,9 @@ function ServicesPage() {
       <section aria-labelledby='services-title' className='services-section' id='services'>
         <div className='section-heading services-heading'>
           <p className='eyebrow'>Dịch vụ GradStudio</p>
-          <h2 id='services-title' ref={servicesTitleRef} tabIndex={-1}>Gói chụp và bảng giá</h2>
+          <h2 id='services-title' ref={servicesTitleRef} tabIndex={-1}>
+            Gói chụp và bảng giá
+          </h2>
         </div>
         {servicesContent}
       </section>
@@ -174,8 +210,11 @@ function ServicesPage() {
                   <li className='review-card card' key={review.id}>
                     <h3>{review.customerName}</h3>
                     <p className='review-rating'>
-                      <span aria-hidden='true'>{'★'.repeat(review.rating)}{'☆'.repeat(Math.max(0, 5 - review.rating))}</span>
-                      {' '}{review.rating}/5 điểm
+                      <span aria-hidden='true'>
+                        {'★'.repeat(review.rating)}
+                        {'☆'.repeat(Math.max(0, 5 - review.rating))}
+                      </span>{' '}
+                      {review.rating}/5 điểm
                     </p>
                     <blockquote className='review-text'>
                       <p>{review.text}</p>
@@ -211,7 +250,9 @@ function ServicesPage() {
       <section aria-labelledby='closing-title' className='closing-section'>
         <p className='eyebrow'>Cùng bắt đầu</p>
         <h2 id='closing-title'>Bạn muốn kể câu chuyện nào?</h2>
-        <button className='button button-primary' onClick={handleOpenChat} type='button'>Chat với studio</button>
+        <button className='button button-primary' onClick={handleOpenChat} type='button'>
+          Chat với studio
+        </button>
       </section>
     </div>
   );

@@ -980,6 +980,276 @@ Rejected: A third round. The reviewer gave the wording for the two cells and agr
 
 By hand: Đạt had decided to merge after a review that passes. An assistant did the review, the corrections and the merge.
 
+### 2026-12-30 — M01 inventory of existing checks and repository settings
+
+Tool: OpenAI Codex (GPT-6)
+
+Asked for: Review Minh's manual setup against M01 and record the existing checks and who performed each step.
+
+Kept: At `9b75e9e`, `client/package.json` defines `npm run lint` (ESLint) and `npm run build` (Vite). In `server/`, `npm test` uses the Node.js test runner with Supertest. No workflow was tracked under `.github/workflows/`.
+
+Changed: The assistant checked the installed executables directly because its shell resolved Node.js 24.24.0 from Codex and could not find npm. The NVM installation returned Node.js 22.24.0 and npm 10.9.9. The active version in Minh's own terminal remains unverified.
+
+Rejected: None. The inventory covered the manifests and tracked workflow paths. No lint, build or test command ran during this review.
+
+By hand: Minh reported enabling the ruleset for `main`, requiring a pull request with one approval, blocking force pushes, installing Node.js 22 and checking that GitHub Actions was available with no workflows. The assistant reviewed the local setup and drafted this entry.
+
+### 2026-12-30 — M02 Prettier checks for the client and server
+
+Tool: OpenAI Codex (GPT-6)
+
+Asked for: Review the formatter setup and explain why the first server check reported a missing file.
+
+Kept: A shared `.prettierrc.json` and separate `format:check` and `format:write` scripts in both packages. The check reports formatting issues without rewriting files.
+
+Changed: Minh removed `eslint.config.js` from both server scripts after the first check reported that the file did not exist. The server configuration is planned for M04. The client scripts still include the existing client ESLint configuration.
+
+Rejected: Counting the missing file as evidence of a formatting violation. After the correction, Minh reported exit code `1` from both `npm --prefix client run format:check` and `npm --prefix server run format:check`.
+
+By hand: Minh installed Prettier, configured both packages, corrected the server scripts and ran the checks locally. The assistant reviewed the file changes and drafted this entry without rerunning the checks.
+
+### 2026-12-30 — M03 Verify React linting
+
+Tool: OpenAI Codex (GPT-6)
+
+Asked for: Review Minh's client lint result against M03 and record the manual check.
+
+Kept: At `dc94569`, the client lint script runs `eslint .`. The assistant verified that `client/eslint.config.js` applies the JavaScript, React Hooks and React Refresh rules to JS and JSX files and excludes `dist/`.
+
+Changed: None. The output Minh shared showed no errors or warnings, so no source or configuration changes were needed.
+
+Rejected: None. The assistant reviewed the configuration and the supplied output without rerunning ESLint.
+
+By hand: Minh ran `npm --prefix client run lint` from the repository root in PowerShell and checked `$LASTEXITCODE`. It returned `0`.
+
+### 2026-12-30 — M04 Configure and run server ESLint
+
+Tool: OpenAI Codex (GPT-6)
+
+Asked for: Review the first local server lint result and record Minh's manual setup and verification.
+
+Kept: Commit `3f366b9` applies the recommended ESLint rules with Node.js globals to server modules, tests and `eslint.config.js`.
+
+Changed: Minh added the lint configuration, script and development dependencies in `3f366b9`. The first run flagged `no-unused-vars`, `no-control-regex`, `no-unsafe-finally` and `preserve-caught-error`. The commit left the source and tests unchanged so CI could reproduce the findings.
+
+Rejected: None. The assistant reviewed the commit and Minh's terminal output without rerunning ESLint.
+
+By hand: Minh configured ESLint for the server and ran `npm --prefix server run lint` in PowerShell. ESLint reported 28 errors and 0 warnings. Minh checked `$LASTEXITCODE` and confirmed exit code `1`.
+
+### 2026-12-30 — M05 Run quality checks on every push
+
+Tool: OpenAI Codex (GPT-6)
+
+Asked for: Design and review the workflow and assess its first run.
+
+Kept: Five independent jobs use the same npm scripts as the local checks.
+
+Changed: Minh added `.github/workflows/quality-gates.yml` in `9d5e549`. [Run #1](https://github.com/nigPeter2503/WD_PA2_24_31/actions/runs/52665753503) failed in 2m 6s. `npm run format:check` flagged 65 client files and 68 server files. Server `npm run lint` reproduced M04's 28 errors and 0 warnings. All three checks exited with code `1`.
+
+Rejected: None. The logs identified formatting and lint findings in all three failed jobs.
+
+By hand: Minh created the workflow using the assistant's guidance, committed and pushed it to `pa5/quality-gates`, then opened the run and collected the logs. GitHub Actions ran the five jobs automatically.
+
+### 2026-12-30 — M06 Provide PostgreSQL for HTTP tests
+
+Tool: OpenAI Codex (GPT-6)
+
+Asked for: Set up a disposable PostgreSQL 17 database for CI.
+
+Kept: A `postgres:17` service scoped to the server test job.
+
+Changed: In `9d5e549`, the workflow added a `pg_isready` health check before the test steps. The server test job passed in run #1.
+
+Rejected: None. The passing job supports the database setup. The assistant did not inspect the container startup log separately.
+
+By hand: Minh configured the service in the workflow and shared the job summary. GitHub Actions started the container.
+
+### 2026-12-30 — M07 Run the backend suite on Node.js 22
+
+Tool: OpenAI Codex (GPT-6)
+
+Asked for: Verify the backend suite after a clean install in CI.
+
+Kept: The existing `npm test` command and its full test scope.
+
+Changed: In `9d5e549`, CI runs `npm ci --ignore-scripts` in `server/` before `npm test`. Run #1 passed 267 of 267 tests in 85.26 seconds, with 0 failures, cancellations, skips or todos.
+
+Rejected: None. Whether a failing test makes this job fail still needs a separate demonstration.
+
+By hand: Minh configured the job and copied the test summary from Actions. The runner executed the suite.
+
+### 2026-12-30 — M08 Verify the production client build
+
+Tool: OpenAI Codex (GPT-6)
+
+Asked for: Check that the client builds and produces the required files.
+
+Kept: The client job runs `npm run lint` followed by `npm run build`.
+
+Changed: In `9d5e549`, the job also checks both `dist/index.html` and `dist/payment-return.html` and looks for a nonempty JavaScript bundle in `dist/assets/`. Run #1 passed lint and output verification. Vite transformed 99 modules and built the client in 185 ms.
+
+Rejected: None. The output checks passed. Browser behavior was outside this check.
+
+By hand: Minh added the verification steps and collected the build output from Actions.
+
+### 2026-12-30 — M09 Isolate CI credentials and uploads
+
+Tool: OpenAI Codex (GPT-6)
+
+Asked for: Review how the server test job handles credentials and temporary files.
+
+Kept: A dedicated GitHub Actions secret for PostgreSQL and a fresh JWT secret generated by the runner.
+
+Changed: In `9d5e549`, the test step builds the database URL for the runner's loopback address, masks the URL and JWT secret, and puts uploads under `runner.temp`.
+
+Rejected: None. The excerpts Minh supplied showed no credentials. A review of the complete run logs remains unconfirmed.
+
+By hand: Minh created the GitHub Actions secret and configured the test environment in the workflow. The assistant reviewed the committed configuration and supplied excerpts.
+
+### 2026-12-30 — M02 Resolve the client formatting failures
+
+Tool: OpenAI Codex (GPT-6)
+
+Asked for: Review the client formatting commit and verify that Prettier alone could reproduce every change.
+
+Kept: The existing Prettier configuration and all client lint and build checks.
+
+Changed: After [run #1](https://github.com/nigPeter2503/WD_PA2_24_31/actions/runs/52665753503) flagged 65 client files at `9d5e549`, Minh formatted them in `4920b30`. Minh reported that both `Client format` and `Client lint and build` passed in the [CI run for the fix](https://github.com/nigPeter2503/WD_PA2_24_31/actions/runs/52670540187).
+
+Rejected: None. Codex replayed Prettier 3.10.3 in memory on the 65 changed files from parent commit `274cc09`. All 65 outputs matched `4920b30` exactly.
+
+By hand: Minh ran `npm --prefix client run format:write` to format the 65 files. He then ran `npm --prefix client run format:check`, `npm --prefix client run lint` and `npm --prefix client run build` locally. All three checks returned exit code `0`. Minh pushed the commit and checked both client jobs in GitHub Actions.
+
+### 2026-12-30 — M02 Resolve the server formatting failures
+
+Tool: OpenAI Codex (GPT-6)
+
+Asked for: Verify the server formatting change, check the test results and distinguish Minh's work from the automated checks.
+
+Kept: Codex replayed Prettier 3.10.3 in memory on the 68 changed files from `91f4c65`. All 68 outputs matched `9f3c384` exactly, including 37 test and support files. This covered the three integrated C5a files. The original C5a revision `551d7dc` was unavailable locally and was not replayed.
+
+Changed: [Run #1](https://github.com/nigPeter2503/WD_PA2_24_31/actions/runs/52665753503) flagged 68 server files. After Minh's formatting commit `9f3c384`, [Server format](https://github.com/nigPeter2503/WD_PA2_24_31/actions/runs/52675429189/job/163016486861) passed. Codex verified that [Server tests](https://github.com/nigPeter2503/WD_PA2_24_31/actions/runs/52675429189/job/163016486764) passed 267 of 267 tests in 68.58 seconds with no skips, cancellations or todos.
+
+Rejected: None. Codex ran `npm --prefix server run format:check` locally (exit 0) and `npm --prefix server run lint` (exit 1). The 28 errors and 0 warnings matched [Server lint](https://github.com/nigPeter2503/WD_PA2_24_31/actions/runs/52675429189/job/163016486712). Lint fixes remain separate. Codex did not rerun HTTP tests locally because no disposable PostgreSQL 17 database was confirmed.
+
+By hand: Minh formatted the server files, ran checks, reviewed the changes for unintended logic edits, committed and pushed `9f3c384`, and shared the Actions run for verification.
+
+### 2026-12-30 — M04 group A — Resolve server source lint findings
+
+Tool: OpenAI Codex (GPT-6)
+
+Asked for: Address four source findings without changing booking responses, Express error handling or filename filtering.
+
+Kept: The four-parameter Express error handler and the existing booking response fields.
+
+Changed: In `ce1f9f0`, Minh removed two internal fields from a booking copy, referenced `next` without calling it and used the Unicode control character category for filename filtering. Local server lint fell from 28 errors to 24.
+
+Rejected: Keeping the old destructured parameter alongside the new local `booking` variable. ESLint reported a duplicate declaration, so Minh changed the parameter to `stored`.
+
+By hand: Minh edited all three modules, ran `npm --prefix server run lint` and committed the fixes.
+
+### 2026-12-30 — M04 group B — Remove unused test bindings
+
+Tool: OpenAI Codex (GPT-6)
+
+Asked for: Resolve unused bindings while retaining the expected objects in the HTTP tests.
+
+Kept: The fields excluded from expected objects and the C6b `scenario` re-export.
+
+Changed: In `fe99b62`, Minh removed unwanted fields from copies in the auth test and fixtures, including the integrated C5a helper. He removed the unused local `scenario` import in C6b.
+
+Rejected: Deleting fields directly from the original objects could change later comparisons. Neither C5a test file changed across groups A–D.
+
+By hand: Minh edited the test and fixture code and committed group B separately. Codex checked the diff against the preceding revision.
+
+### 2026-12-30 — M04 group C — Preserve reminder assertion failures during cleanup
+
+Tool: OpenAI Codex (GPT-6)
+
+Asked for: Resolve `no-unsafe-finally` in the two reminder tests while still releasing SMTP and waiting for the worker.
+
+Kept: Both tests release SMTP and await the worker in `finally`.
+
+Changed: In `093743c`, Minh moved the worker failure check after cleanup in C8b and C9e. If the assertion and worker both fail, the assertion now takes precedence. Prettier flagged indentation in C8b, which Minh corrected.
+
+Rejected: Throwing the worker error from `finally` could mask the original assertion failure.
+
+By hand: Minh edited both tests, ran the formatting and lint checks and committed the change. He reported a passing format check and 11 remaining lint errors.
+
+### 2026-12-30 — M04 group D — Verify fixture error reporting and the green CI run
+
+Tool: OpenAI Codex (GPT-6)
+
+Asked for: Review the remaining 11 `preserve-caught-error` findings and compare fixture behavior with synthetic data.
+
+Kept: The C1 helper pattern and each fixture's existing message and code filters. Codex compared `093743c` with `e929689` in memory using synthetic inputs and stubbed external calls. All 176 comparisons matched across 11 fixtures, including 16/16 for the integrated C5a helper.
+
+Changed: Minh extracted error helpers in `e929689`. [Server lint previously reported 28 errors](https://github.com/nigPeter2503/WD_PA2_24_31/actions/runs/52675429189/job/163016486712). Codex verified that [all five jobs passed](https://github.com/nigPeter2503/WD_PA2_24_31/actions/runs/52694474845) at `e929689`. The [backend suite](https://github.com/nigPeter2503/WD_PA2_24_31/actions/runs/52694474845/job/163078847599) passed 267/267 in 69.42 seconds with no skips, cancellations or todos.
+
+Rejected: Attaching raw exceptions as `cause` could expose request or child-process details. The comparison confirmed behavioral equivalence only. Both revisions displayed a synthetic marker in accepted codes in 10 fixtures and in allowed error messages in four.
+
+By hand: Minh edited the 11 fixtures, ran Prettier and ESLint locally, committed the changes, pushed the branch and checked the Actions results. Codex ran the synthetic comparisons and reviewed the CI logs.
+
+### 2026-12-30 — M11.1 Replay the PA2 client lint failure
+
+Tool: OpenAI Codex (GPT-6)
+
+Asked for: Guide Minh through replaying the PA2 client lint failure and review the terminal output against Git history.
+
+Kept: At `ff07823` and `1f1bde6`, ESLint reported one `react-hooks/immutability` error and no warnings. `ScreenPlaceholder` assigned `document.title` during render at `src/App.jsx:21:3`. Commit `6434757` moved title updates into `useEffect` and lint passed.
+
+Changed: Minh added the fix's direct parent `1f1bde6` to the replay because it switched the client to React 18. The error persisted there. Git showed no changes to `package.json`, `package-lock.json` or `eslint.config.js` between `1f1bde6` and `6434757`.
+
+Rejected: None. Codex reviewed the transcript and Git diff. The first summary omitted the lint exit code for `ff07823`, so Minh reran that revision and confirmed exit code `1`.
+
+By hand: Minh manually replayed all three PA2 revisions in a separate local checkout during PA5 using Node.js 22.24.0 and npm 10.9.9. He ran `npm ci --ignore-scripts` and `npm run lint` from each revision's repository root. All three installs exited with `0`. Lint exit codes were `1 → 1 → 0` for `ff07823 → 1f1bde6 → 6434757`, respectively.
+
+### 2026-12-30 — M11.2 Replay the PA4 backend reminder failures
+
+Tool: OpenAI Codex (GPT-6)
+
+Asked for: Guide Minh through a local replay of two PA4 revisions during PA5 and check the R9 failures against the fix.
+
+Kept: At `b455b53` (RED, exit `1`), two assertions failed in `server/test/c9e-finished-reminder.test.js`. The first (`deepStrictEqual`) found a pending reminder for the already finished GS-1020 alongside GS-1022 when only GS-1022 was expected. The second (`strictEqual`) counted two reminders instead of one when GS-1020 finished during delivery. At `d9fe8e3` (GREEN, exit `0`), both cases passed. The full suite passed 267/267 with zero failures, cancellations, skips or todos in 317.635 seconds.
+
+Changed: Codex independently checked Git history and the complete diff. The direct child `d9fe8e3` changed only `server/src/reminders.js`. It excluded finished bookings when listing pending reminders, finding due reminders and rechecking eligibility before delivery. Tests, fixtures (including C5a), seed and dependencies stayed unchanged.
+
+Rejected: None. Codex reviewed Minh's terminal output and verified that the main checkout remained clean at `7583c13`. Codex did not run the tests or access either database.
+
+By hand: Minh manually replayed both commits in a separate checkout, using a fresh disposable PostgreSQL 17.12 container for each. He ran `npm --prefix server ci --ignore-scripts` (both installs exited with `0`) and `npm --prefix server test` at each revision. He checked Node.js 22.24.0 and npm 10.9.9 after the replay and confirmed that `docker ps -a` filtered by `gradstudio-m11-` listed no remaining containers.
+
+### 2026-12-30 — M12 Document the five quality gates and their failure history
+
+Tool: OpenAI Codex (GPT-6)
+
+Asked for: Help Minh draft section 2 of HARNESS.md and review its commands, commit references and RED-to-GREEN evidence against the PA#5 rubric.
+
+Kept: Minh used the structure, gate table and English wording proposed by Codex for the five gates, their failures and fixes, and the limits of the evidence. Codex checked all 16 distinct commit SHAs against Git history and matched the commands to the npm scripts and workflow working directories.
+
+Changed: The draft distinguished three failures recorded in [the first CI run](https://github.com/nigPeter2503/WD_PA2_24_31/actions/runs/52665753503) at `9d5e549` (65 client files, 68 server files and 28 server lint errors) from Minh's local PA#5 replays of PA#2 client lint and PA#4 server tests. Codex checked GitHub Actions jobs and logs for the [client formatting fix](https://github.com/nigPeter2503/WD_PA2_24_31/actions/runs/52670540187) at `4920b30`, the [server formatting fix](https://github.com/nigPeter2503/WD_PA2_24_31/actions/runs/52675429189) at `9f3c384` and [all five passing jobs](https://github.com/nigPeter2503/WD_PA2_24_31/actions/runs/52694474845) at `e929689`.
+
+Rejected: The client build remained an additional step because no independent build failure was recorded. Section 2 discloses the missing historical CI runs and the 317.635-second local backend replay.
+
+By hand: Minh manually integrated the draft into HARNESS.md, reviewed the Markdown, committed section 2 as `4e2497a`, pushed it and checked GitHub Actions. Codex reviewed the evidence without rerunning the historical tests.
+
+Verification: Codex independently confirmed that all five jobs passed in the [M12 push run](https://github.com/nigPeter2503/WD_PA2_24_31/actions/runs/52708250516) for `4e2497a`.
+
+### 2026-12-30 — M13 Rehearse the gates in a fresh checkout and document the setup
+
+Tool: OpenAI Codex (GPT-6)
+
+Asked for: Guide Minh through a fresh-copy rehearsal and draft section 3 of `HARNESS.md` and the checks in `README.md`.
+
+Kept: Codex drafted the setup, commands and cleanup instructions in both files. Minh personally reviewed both files, accepted responsibility for their contents, and committed and pushed them as `e845222`.
+
+Changed: During setup, Minh found an empty image variable and no running rehearsal container. He resolved the image ID and started a disposable container. The draft uses a single-line Docker command, checks readiness and database identity, and puts cleanup in a PowerShell `finally` block.
+
+Rejected: None. Codex checked the syntax of all three PowerShell blocks and matched all six commands across the documents. Codex did not run the revised instructions end to end.
+
+By hand: Minh performed the rehearsal at `0650f45` in a fresh checkout using Node.js 22.24.0, npm 10.9.9 and disposable PostgreSQL 17.12. He verified zero initial public tables, installed both packages with `npm ci --ignore-scripts`, ran all five gates, built the client and checked its production files. All commands exited with `0`. The HTTP suite passed 267/267 in 135.954 seconds with no skips, cancellations or todos. Minh checked the Git diffs and confirmed removal of the container and temporary environment variables.
+
+Verification: Codex independently confirmed that all five jobs passed in the [M13 push run](https://github.com/nigPeter2503/WD_PA2_24_31/actions/runs/52728642582) for `e845222`.
+
 ### 2026-12-30 — N07 · Reproduce the PA2 render error
 
 Tool: Codex (GPT-6.3 Astra)

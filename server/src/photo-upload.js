@@ -28,9 +28,16 @@ function fileLabel(original, type) {
       // Keep an already decoded extended parameter when it is not UTF-8 bytes.
     }
   }
-  name = [...name.split(/[\\/]/).at(-1).replace(/[\u0000-\u001f\u007f-\u009f]/g, '').trim()].slice(0, 255).join('');
-  return !name || name === '.' || name === '..'
-    ? `anh-xem-truoc.${type === 'image/png' ? 'png' : 'jpg'}` : name;
+  name = [
+    ...name
+      .split(/[\\/]/)
+      .at(-1)
+      .replace(/\p{Cc}/gu, '')
+      .trim(),
+  ]
+    .slice(0, 255)
+    .join('');
+  return !name || name === '.' || name === '..' ? `anh-xem-truoc.${type === 'image/png' ? 'png' : 'jpg'}` : name;
 }
 
 function storageFor(root, owned) {
@@ -39,7 +46,11 @@ function storageFor(root, owned) {
       // Register before the first asynchronous filesystem operation: a parser
       // error may otherwise finish cleanup while exclusive creation is pending.
       let finish;
-      const saved = { finished: new Promise((resolve) => { finish = resolve; }) };
+      const saved = {
+        finished: new Promise((resolve) => {
+          finish = resolve;
+        }),
+      };
       owned.add(saved);
       const task = (async () => {
         let size = 0;
@@ -119,7 +130,7 @@ export async function receivePhotoUpload(req, res, uploadDir) {
     },
   }).any();
   try {
-    await new Promise((resolve, reject) => parser(req, res, (error) => error ? reject(error) : resolve()));
+    await new Promise((resolve, reject) => parser(req, res, (error) => (error ? reject(error) : resolve())));
     if (!req.files?.length) {
       throw invalid('none');
     }

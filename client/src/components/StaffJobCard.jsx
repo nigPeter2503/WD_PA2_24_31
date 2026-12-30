@@ -40,14 +40,30 @@ function StaffJobCard({ job, onOutdated, onSaved }) {
     <article className='card management-stack'>
       <h2>{title}</h2>
       <dl className='management-facts'>
-        <div><dt>Ngày</dt><dd><time dateTime={date}>{formatDate(date)}</time></dd></div>
+        <div>
+          <dt>Ngày</dt>
+          <dd>
+            <time dateTime={date}>{formatDate(date)}</time>
+          </dd>
+        </div>
         <div>
           <dt>Giờ</dt>
-          <dd className='time-value'><time dateTime={from}>{from}</time>–<time dateTime={to}>{to}</time></dd>
+          <dd className='time-value'>
+            <time dateTime={from}>{from}</time>–<time dateTime={to}>{to}</time>
+          </dd>
         </div>
-        <div><dt>Địa điểm</dt><dd>{place}</dd></div>
-        <div><dt>Booking</dt><dd>{bookingId ?? 'Không có booking'}</dd></div>
-        <div><dt>Trạng thái hiện tại</dt><dd>{status}</dd></div>
+        <div>
+          <dt>Địa điểm</dt>
+          <dd>{place}</dd>
+        </div>
+        <div>
+          <dt>Booking</dt>
+          <dd>{bookingId ?? 'Không có booking'}</dd>
+        </div>
+        <div>
+          <dt>Trạng thái hiện tại</dt>
+          <dd>{status}</dd>
+        </div>
       </dl>
       <form className='management-stack' noValidate onSubmit={handleSubmit}>
         <ManagementField
@@ -58,9 +74,15 @@ function StaffJobCard({ job, onOutdated, onSaved }) {
           onChange={handleChange}
           value={nextStatus}
         >
-          {jobStatuses.map((choice) => <option key={choice} value={choice}>{choice}</option>)}
+          {jobStatuses.map((choice) => (
+            <option key={choice} value={choice}>
+              {choice}
+            </option>
+          ))}
         </ManagementField>
-        <p className='form-alert' role='alert'>{error?.message}</p>
+        <p className='form-alert' role='alert'>
+          {error?.message}
+        </p>
         <div className='page-actions'>
           <button className='button button-primary' disabled={isSending} type='submit'>
             {isSending ? 'Đang lưu…' : 'Lưu trạng thái'}
@@ -71,7 +93,11 @@ function StaffJobCard({ job, onOutdated, onSaved }) {
             </Link>
           )}
         </div>
-        {savedMessage && <p className='management-success' role='status'>{savedMessage}</p>}
+        {savedMessage && (
+          <p className='management-success' role='status'>
+            {savedMessage}
+          </p>
+        )}
       </form>
     </article>
   );

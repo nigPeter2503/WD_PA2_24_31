@@ -30,13 +30,19 @@ function PaymentReturnPage() {
       }
 
       const session = readSession();
-      deadline = window.setTimeout(() => {
-        controller.abort();
-        setView({ state: 'retry', message: RETRY_MESSAGE });
-      }, Math.min(15000, record.remaining));
+      deadline = window.setTimeout(
+        () => {
+          controller.abort();
+          setView({ state: 'retry', message: RETRY_MESSAGE });
+        },
+        Math.min(15000, record.remaining),
+      );
       try {
         const answer = await apiRequest('/api/payments/confirm', {
-          method: 'POST', body: { gatewayResult: record.text }, token, signal: controller.signal,
+          method: 'POST',
+          body: { gatewayResult: record.text },
+          token,
+          signal: controller.signal,
         });
         if (controller.signal.aborted || readSession() !== session) return;
         if (!isPaymentId(answer?.payment?.id)) {
@@ -82,16 +88,30 @@ function PaymentReturnPage() {
       <h1>Xác minh thanh toán</h1>
       {state === 'loading' && <LoadingState message='Đang xác minh kết quả thanh toán…' />}
       {state === 'empty' && <p>Không có kết quả thanh toán để xác minh.</p>}
-      {message && <p className='form-alert' role='alert'>{message}</p>}
+      {message && (
+        <p className='form-alert' role='alert'>
+          {message}
+        </p>
+      )}
       <div className='page-actions'>
-        {state === 'retry' && <button className='button button-secondary' onClick={handleRetry} type='button'>Thử lại</button>}
+        {state === 'retry' && (
+          <button className='button button-secondary' onClick={handleRetry} type='button'>
+            Thử lại
+          </button>
+        )}
         {hint && (
           <>
-            <Link className='button button-secondary' to={'/payments/' + encodeURIComponent(hint.id)}>Xem giao dịch</Link>
-            <Link className='button button-secondary' to={'/customer/bookings/' + encodeURIComponent(hint.bookingId)}>Về booking</Link>
+            <Link className='button button-secondary' to={'/payments/' + encodeURIComponent(hint.id)}>
+              Xem giao dịch
+            </Link>
+            <Link className='button button-secondary' to={'/customer/bookings/' + encodeURIComponent(hint.bookingId)}>
+              Về booking
+            </Link>
           </>
         )}
-        <Link className='nav-link' to='/customer/bookings'>Về Lịch chụp của tôi</Link>
+        <Link className='nav-link' to='/customer/bookings'>
+          Về Lịch chụp của tôi
+        </Link>
       </div>
     </div>
   );

@@ -25,9 +25,22 @@ import { createOpenConversation } from './conversation-start.js';
 import { handleError, handleUnknownPath } from './errors.js';
 import { createListJobs, createRequireJob, createUpdateJob, JOB_PATH } from './jobs.js';
 import { createSendMessage } from './messages.js';
-import { createReadPayment, createRequirePaymentBooking, createStartPayment, PAYMENT_PATH, START_PAYMENT_PATH } from './payments.js';
+import {
+  createReadPayment,
+  createRequirePaymentBooking,
+  createStartPayment,
+  PAYMENT_PATH,
+  START_PAYMENT_PATH,
+} from './payments.js';
 import { createChoosePhotos, SELECTION_PATH } from './photo-selection.js';
-import { createReadGallery, createReadPhotoFile, createRequirePhotoBooking, createUploadPhotos, GALLERY_PATH, PHOTO_FILE_PATH } from './photos.js';
+import {
+  createReadGallery,
+  createReadPhotoFile,
+  createRequirePhotoBooking,
+  createUploadPhotos,
+  GALLERY_PATH,
+  PHOTO_FILE_PATH,
+} from './photos.js';
 import { createProposeTime } from './proposals.js';
 import { createReadResources } from './resources.js';
 import { createConfirmPayment } from './payment-confirmation.js';
@@ -103,7 +116,14 @@ export function createApp({ config, pool }) {
   app.post('/api/bookings', authenticate, requireAdmin, readJsonObject, createCreateBooking({ pool }));
   app.get('/api/bookings', authenticate, requireBookingReader, createListBookings({ pool }));
   app.get(BOOKING_PATH, authenticate, requireBookingReader, createReadBooking({ pool }));
-  app.patch(BOOKING_PATH, authenticate, requireAdmin, createRequireChangeBooking({ pool }), readJsonObject, createChangeBooking({ pool }));
+  app.patch(
+    BOOKING_PATH,
+    authenticate,
+    requireAdmin,
+    createRequireChangeBooking({ pool }),
+    readJsonObject,
+    createChangeBooking({ pool }),
+  );
   app.post(
     '/api/payments/confirm',
     authenticate,
@@ -146,13 +166,44 @@ export function createApp({ config, pool }) {
 
   const requireStaff = requireRole('staff');
   app.get('/api/jobs', authenticate, requireStaff, createListJobs({ pool }));
-  app.patch(JOB_PATH, authenticate, requireStaff, createRequireJob({ pool }), readJsonObject, createUpdateJob({ pool }));
+  app.patch(
+    JOB_PATH,
+    authenticate,
+    requireStaff,
+    createRequireJob({ pool }),
+    readJsonObject,
+    createUpdateJob({ pool }),
+  );
 
   const requireGalleryReader = requireRole('customer', 'staff', 'admin');
-  app.get(GALLERY_PATH, authenticate, requireGalleryReader, createRequirePhotoBooking({ pool }), createReadGallery({ pool }));
-  app.post(GALLERY_PATH, authenticate, requireStaff, createRequirePhotoBooking({ pool }), createUploadPhotos({ pool, uploadDir: config.uploadDir }));
-  app.get(PHOTO_FILE_PATH, authenticate, requireGalleryReader, createReadPhotoFile({ pool, uploadDir: config.uploadDir }));
-  app.put(SELECTION_PATH, authenticate, requireRole('customer'), createRequirePhotoBooking({ pool }), readJsonObject, createChoosePhotos({ pool }));
+  app.get(
+    GALLERY_PATH,
+    authenticate,
+    requireGalleryReader,
+    createRequirePhotoBooking({ pool }),
+    createReadGallery({ pool }),
+  );
+  app.post(
+    GALLERY_PATH,
+    authenticate,
+    requireStaff,
+    createRequirePhotoBooking({ pool }),
+    createUploadPhotos({ pool, uploadDir: config.uploadDir }),
+  );
+  app.get(
+    PHOTO_FILE_PATH,
+    authenticate,
+    requireGalleryReader,
+    createReadPhotoFile({ pool, uploadDir: config.uploadDir }),
+  );
+  app.put(
+    SELECTION_PATH,
+    authenticate,
+    requireRole('customer'),
+    createRequirePhotoBooking({ pool }),
+    readJsonObject,
+    createChoosePhotos({ pool }),
+  );
 
   app.use(handleUnknownPath);
   app.use(handleError);

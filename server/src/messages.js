@@ -127,7 +127,9 @@ export function refuseInvalid(errors) {
 // What a request may choose from. The values of the caller are compared here and
 // not in the query, so no text that PostgreSQL refuses can reach it.
 async function readChoices(pool) {
-  const { rows: [choices] } = await pool.query(
+  const {
+    rows: [choices],
+  } = await pool.query(
     `SELECT ARRAY(SELECT DISTINCT shoot_type FROM gradstudio.packages) AS "shootTypes",
             ARRAY(SELECT id FROM gradstudio.extras) AS "extraIds",
             to_char(open_time, 'HH24:MI') AS "openTime",
@@ -192,7 +194,9 @@ async function storeMessage(client, { id, conversationId, number, senderId, sent
 export async function addMessage(client, { appNow, conversationId, user, message }) {
   // A statement of its own: it has to see what the holder of the lock before
   // this one has written.
-  const { rows: [{ number }] } = await client.query(
+  const {
+    rows: [{ number }],
+  } = await client.query(
     'SELECT coalesce(max(number), 0) + 1 AS number FROM gradstudio.messages WHERE conversation_id = $1',
     [conversationId],
   );

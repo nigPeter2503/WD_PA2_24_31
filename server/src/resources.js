@@ -12,7 +12,9 @@ export const INVALID_DATE = 'Ngày không hợp lệ (dạng YYYY-MM-DD).';
 // of the day. One statement, so that the hours and the jobs are of one moment.
 // db is the pool or the client of a transaction.
 export async function readDay(db, date, { exceptBookingId = null } = {}) {
-  const { rows: [day] } = await db.query(
+  const {
+    rows: [day],
+  } = await db.query(
     `WITH work AS (
        SELECT staff_id, room_id, starts_at, ends_at, id,
               json_build_object(

@@ -27,18 +27,28 @@ function StartPaymentForm({ booking, kind, describedBy, onOutdated }) {
 
   return (
     <form className='customer-booking-action' onSubmit={handleSubmit}>
-      <div className='form-alert' role='alert'>{error?.message}</div>
-      {fieldError && <p className='field-error' id={`payment-${kind}-error`}>{fieldError}</p>}
+      <div className='form-alert' role='alert'>
+        {error?.message}
+      </div>
+      {fieldError && (
+        <p className='field-error' id={`payment-${kind}-error`}>
+          {fieldError}
+        </p>
+      )}
       <button
-        aria-describedby={[describedBy, fieldError ? `payment-${kind}-error` : null].filter(Boolean).join(' ') || undefined}
+        aria-describedby={
+          [describedBy, fieldError ? `payment-${kind}-error` : null].filter(Boolean).join(' ') || undefined
+        }
         aria-invalid={fieldError ? true : undefined}
         className='button button-primary'
         disabled={isSending}
         type='submit'
       >
-        {isSending ? 'Đang mở cổng thanh toán…' : (
-          kind === 'deposit' ? 'Thanh toán cọc 30%' : 'Thanh toán phần còn lại 70%'
-        )}
+        {isSending
+          ? 'Đang mở cổng thanh toán…'
+          : kind === 'deposit'
+            ? 'Thanh toán cọc 30%'
+            : 'Thanh toán phần còn lại 70%'}
       </button>
     </form>
   );

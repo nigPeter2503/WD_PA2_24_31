@@ -103,7 +103,9 @@ function SignInPage() {
         {from ? 'Bạn cần đăng nhập để mở trang này.' : 'Đăng nhập để vào trang của bạn tại GradStudio.'}
       </p>
       <form className='sign-in-form' noValidate onSubmit={handleSubmit}>
-        <div className='form-alert' role='alert'>{formError}</div>
+        <div className='form-alert' role='alert'>
+          {formError}
+        </div>
         <div className='form-field'>
           <label htmlFor='sign-in-email'>E-mail</label>
           <input
@@ -118,7 +120,11 @@ function SignInPage() {
             aria-describedby={emailError ? 'sign-in-email-error' : undefined}
             onChange={handleChange}
           />
-          {emailError && <p className='field-error' id='sign-in-email-error'>{emailError}</p>}
+          {emailError && (
+            <p className='field-error' id='sign-in-email-error'>
+              {emailError}
+            </p>
+          )}
         </div>
         <div className='form-field'>
           <label htmlFor='sign-in-password'>Mật khẩu</label>
@@ -134,7 +140,11 @@ function SignInPage() {
             aria-describedby={passwordError ? 'sign-in-password-error' : undefined}
             onChange={handleChange}
           />
-          {passwordError && <p className='field-error' id='sign-in-password-error'>{passwordError}</p>}
+          {passwordError && (
+            <p className='field-error' id='sign-in-password-error'>
+              {passwordError}
+            </p>
+          )}
         </div>
         <button className='button button-primary' type='submit' disabled={isSubmitting}>
           {isSubmitting ? 'Đang đăng nhập…' : 'Đăng nhập'}

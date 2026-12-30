@@ -8,7 +8,7 @@ import { resolveUploadRoot } from './seed-previews.js';
 export async function preparePhotoRoot(uploadDir) {
   const root = await resolveUploadRoot(uploadDir);
   await mkdir(root, { recursive: true, mode: 0o700 });
-  if ((await lstat(root)).isSymbolicLink() || await realpath(root) !== root) {
+  if ((await lstat(root)).isSymbolicLink() || (await realpath(root)) !== root) {
     throw new Error('The private photo folder changed.');
   }
   return root;
@@ -42,8 +42,13 @@ export async function discardPhotoFiles(owned) {
 
 // Seed keys have subfolders. Check every component without following links.
 export async function readPhotoFile(root, key) {
-  if (typeof key !== 'string' || key.includes('\0') || key.includes('\\')
-    || path.isAbsolute(key) || key.split('/').some((part) => !part || part === '.' || part === '..')) {
+  if (
+    typeof key !== 'string' ||
+    key.includes('\0') ||
+    key.includes('\\') ||
+    path.isAbsolute(key) ||
+    key.split('/').some((part) => !part || part === '.' || part === '..')
+  ) {
     throw new Error('Invalid private photo key.');
   }
   let target = root;

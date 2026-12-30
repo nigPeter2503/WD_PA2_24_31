@@ -14,14 +14,14 @@ let currentSession;
 
 function isValidSession(session) {
   return Boolean(
-    session
-      && typeof session.token === 'string'
-      && session.token !== ''
-      && session.user
-      && typeof session.user.id === 'string'
-      && typeof session.user.name === 'string'
-      && ROLES.includes(session.user.role)
-      && (session.generation === undefined || typeof session.generation === 'string'),
+    session &&
+    typeof session.token === 'string' &&
+    session.token !== '' &&
+    session.user &&
+    typeof session.user.id === 'string' &&
+    typeof session.user.name === 'string' &&
+    ROLES.includes(session.user.role) &&
+    (session.generation === undefined || typeof session.generation === 'string'),
   );
 }
 

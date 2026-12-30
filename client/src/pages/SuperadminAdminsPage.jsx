@@ -47,7 +47,11 @@ function SuperadminAdminsPage() {
     <div className='management-page'>
       <header className='management-stack'>
         <h1>Tài khoản Admin</h1>
-        <div><Link className='nav-link' to='/superadmin'>Về trang Quản trị hệ thống</Link></div>
+        <div>
+          <Link className='nav-link' to='/superadmin'>
+            Về trang Quản trị hệ thống
+          </Link>
+        </div>
       </header>
       {content}
     </div>

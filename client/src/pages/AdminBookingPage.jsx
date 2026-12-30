@@ -57,12 +57,18 @@ function AdminBookingPage() {
     <div className='management-page'>
       <header className='management-stack'>
         <h1>{title}</h1>
-        <div><Link className='nav-link' to='/admin/bookings'>Về danh sách booking</Link></div>
+        <div>
+          <Link className='nav-link' to='/admin/bookings'>
+            Về danh sách booking
+          </Link>
+        </div>
       </header>
       {error && (
         <div className='data-state data-state-error' role='alert'>
           <p>{error}</p>
-          <button className='button button-secondary' disabled={isLoading} onClick={handleRetry} type='button'>Thử lại</button>
+          <button className='button button-secondary' disabled={isLoading} onClick={handleRetry} type='button'>
+            Thử lại
+          </button>
         </div>
       )}
       <OutdatedNotice refusal={refusal} />
@@ -82,7 +88,11 @@ function AdminBookingPage() {
               onSaved={handleBookingSaved}
             />
           </div>
-          {settledNotice && <p className='management-success' role='status'>{settledNotice}</p>}
+          {settledNotice && (
+            <p className='management-success' role='status'>
+              {settledNotice}
+            </p>
+          )}
           {Array.isArray(booking.data.payments) && (
             <BookingPayments booking={booking.data} onOutdated={handleOutdated} onSettled={handleSettled} />
           )}

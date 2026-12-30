@@ -29,36 +29,89 @@ class SeedError extends Error {
 // of the table's own type, so no statement is put together from strings.
 const LOADS = [
   ['users', 'INSERT INTO gradstudio.users SELECT * FROM json_populate_recordset(NULL::gradstudio.users, $1)'],
-  ['userCredentials', 'INSERT INTO gradstudio.user_credentials SELECT * FROM json_populate_recordset(NULL::gradstudio.user_credentials, $1)'],
+  [
+    'userCredentials',
+    'INSERT INTO gradstudio.user_credentials SELECT * FROM json_populate_recordset(NULL::gradstudio.user_credentials, $1)',
+  ],
   ['settings', 'INSERT INTO gradstudio.settings SELECT * FROM json_populate_recordset(NULL::gradstudio.settings, $1)'],
-  ['dailyBreaks', 'INSERT INTO gradstudio.daily_breaks SELECT * FROM json_populate_recordset(NULL::gradstudio.daily_breaks, $1)'],
+  [
+    'dailyBreaks',
+    'INSERT INTO gradstudio.daily_breaks SELECT * FROM json_populate_recordset(NULL::gradstudio.daily_breaks, $1)',
+  ],
   ['rooms', 'INSERT INTO gradstudio.rooms SELECT * FROM json_populate_recordset(NULL::gradstudio.rooms, $1)'],
   ['services', 'INSERT INTO gradstudio.services SELECT * FROM json_populate_recordset(NULL::gradstudio.services, $1)'],
   ['packages', 'INSERT INTO gradstudio.packages SELECT * FROM json_populate_recordset(NULL::gradstudio.packages, $1)'],
   ['extras', 'INSERT INTO gradstudio.extras SELECT * FROM json_populate_recordset(NULL::gradstudio.extras, $1)'],
-  ['samplePhotos', 'INSERT INTO gradstudio.sample_photos SELECT * FROM json_populate_recordset(NULL::gradstudio.sample_photos, $1)'],
+  [
+    'samplePhotos',
+    'INSERT INTO gradstudio.sample_photos SELECT * FROM json_populate_recordset(NULL::gradstudio.sample_photos, $1)',
+  ],
   ['reviews', 'INSERT INTO gradstudio.reviews SELECT * FROM json_populate_recordset(NULL::gradstudio.reviews, $1)'],
-  ['conversations', 'INSERT INTO gradstudio.conversations SELECT * FROM json_populate_recordset(NULL::gradstudio.conversations, $1)'],
-  ['proposals', 'INSERT INTO gradstudio.proposals SELECT * FROM json_populate_recordset(NULL::gradstudio.proposals, $1)'],
-  ['proposalMilestones', 'INSERT INTO gradstudio.proposal_milestones SELECT * FROM json_populate_recordset(NULL::gradstudio.proposal_milestones, $1)'],
+  [
+    'conversations',
+    'INSERT INTO gradstudio.conversations SELECT * FROM json_populate_recordset(NULL::gradstudio.conversations, $1)',
+  ],
+  [
+    'proposals',
+    'INSERT INTO gradstudio.proposals SELECT * FROM json_populate_recordset(NULL::gradstudio.proposals, $1)',
+  ],
+  [
+    'proposalMilestones',
+    'INSERT INTO gradstudio.proposal_milestones SELECT * FROM json_populate_recordset(NULL::gradstudio.proposal_milestones, $1)',
+  ],
   ['messages', 'INSERT INTO gradstudio.messages SELECT * FROM json_populate_recordset(NULL::gradstudio.messages, $1)'],
   ['bookings', 'INSERT INTO gradstudio.bookings SELECT * FROM json_populate_recordset(NULL::gradstudio.bookings, $1)'],
-  ['bookingExtras', 'INSERT INTO gradstudio.booking_extras SELECT * FROM json_populate_recordset(NULL::gradstudio.booking_extras, $1)'],
-  ['bookingMilestones', 'INSERT INTO gradstudio.booking_milestones SELECT * FROM json_populate_recordset(NULL::gradstudio.booking_milestones, $1)'],
+  [
+    'bookingExtras',
+    'INSERT INTO gradstudio.booking_extras SELECT * FROM json_populate_recordset(NULL::gradstudio.booking_extras, $1)',
+  ],
+  [
+    'bookingMilestones',
+    'INSERT INTO gradstudio.booking_milestones SELECT * FROM json_populate_recordset(NULL::gradstudio.booking_milestones, $1)',
+  ],
   ['jobs', 'INSERT INTO gradstudio.jobs SELECT * FROM json_populate_recordset(NULL::gradstudio.jobs, $1)'],
   ['payments', 'INSERT INTO gradstudio.payments SELECT * FROM json_populate_recordset(NULL::gradstudio.payments, $1)'],
-  ['paymentApplications', 'INSERT INTO gradstudio.payment_applications SELECT * FROM json_populate_recordset(NULL::gradstudio.payment_applications, $1)'],
+  [
+    'paymentApplications',
+    'INSERT INTO gradstudio.payment_applications SELECT * FROM json_populate_recordset(NULL::gradstudio.payment_applications, $1)',
+  ],
   ['photos', 'INSERT INTO gradstudio.photos SELECT * FROM json_populate_recordset(NULL::gradstudio.photos, $1)'],
-  ['reminders', 'INSERT INTO gradstudio.reminders SELECT * FROM json_populate_recordset(NULL::gradstudio.reminders, $1)'],
+  [
+    'reminders',
+    'INSERT INTO gradstudio.reminders SELECT * FROM json_populate_recordset(NULL::gradstudio.reminders, $1)',
+  ],
 ];
 
 // Every table of schema.sql. All but the marker are emptied, children first.
 const TABLES = [
-  'booking_extras', 'booking_milestones', 'bookings', 'conversations', 'daily_breaks', 'extras', 'jobs',
-  'message_request_extras', 'message_requests', 'messages', 'packages', 'payment_applications',
-  'payment_receipts', 'payment_results', 'payment_settlements', 'payments', 'photos', 'proposal_milestones', 'proposals',
-  'reminders', 'reviews', 'rooms', 'sample_photos', 'schema_marker', 'services', 'settings',
-  'user_credentials', 'users',
+  'booking_extras',
+  'booking_milestones',
+  'bookings',
+  'conversations',
+  'daily_breaks',
+  'extras',
+  'jobs',
+  'message_request_extras',
+  'message_requests',
+  'messages',
+  'packages',
+  'payment_applications',
+  'payment_receipts',
+  'payment_results',
+  'payment_settlements',
+  'payments',
+  'photos',
+  'proposal_milestones',
+  'proposals',
+  'reminders',
+  'reviews',
+  'rooms',
+  'sample_photos',
+  'schema_marker',
+  'services',
+  'settings',
+  'user_credentials',
+  'users',
 ];
 
 const LOCK_TABLES = `
@@ -145,12 +198,15 @@ const DESCRIBE_STRUCTURE = `
 
 async function describeStructure(client) {
   const { rows } = await client.query(DESCRIBE_STRUCTURE, [APPLICATION]);
-  return createHash('sha256').update(rows.map((row) => row.line).join('\n')).digest('hex');
+  return createHash('sha256')
+    .update(rows.map((row) => row.line).join('\n'))
+    .digest('hex');
 }
 
 function refuse(reason) {
-  return new SeedError(`The gradstudio schema in this database ${reason}. Nothing was changed. `
-    + 'Use a new empty database.');
+  return new SeedError(
+    `The gradstudio schema in this database ${reason}. Nothing was changed. ` + 'Use a new empty database.',
+  );
 }
 
 // Returns 'created' or 'reset'. Throws before any change when the schema is not
@@ -194,7 +250,7 @@ async function prepareSchema(client) {
   if (marker.version !== SCHEMA_VERSION) {
     throw refuse(`is not version ${SCHEMA_VERSION}`);
   }
-  if (marker.structure_sha256 !== await describeStructure(client)) {
+  if (marker.structure_sha256 !== (await describeStructure(client))) {
     throw refuse('was changed after it was created');
   }
 

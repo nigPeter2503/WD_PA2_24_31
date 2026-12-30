@@ -59,7 +59,12 @@ function PrivatePreview({ photo, onFailure, reloadKey = 0 }) {
   };
 
   if (current?.error) return <p className='data-state-error'>{current.error}</p>;
-  if (!current?.objectUrl) return <p className='data-state' role='status'>Đang tải ảnh…</p>;
+  if (!current?.objectUrl)
+    return (
+      <p className='data-state' role='status'>
+        Đang tải ảnh…
+      </p>
+    );
   return <img alt={'Ảnh xem trước ' + fileName} loading='lazy' onError={handleImageError} src={current.objectUrl} />;
 }
 

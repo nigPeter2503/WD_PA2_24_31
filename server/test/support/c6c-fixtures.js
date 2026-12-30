@@ -16,7 +16,8 @@ export const needDeposit = invalidState('Cần thanh toán cọc 30% trước kh
 export const needShoot = invalidState('Cần hoàn thành buổi chụp trước khi thanh toán phần còn lại.');
 export const needChoice = invalidState('Cần chọn ảnh trước khi thanh toán phần còn lại.');
 export const needDelivery = invalidState('Chỉ nhận ảnh được khi booking đã thanh toán đủ và có link file ảnh.');
-export const notReady = 'Đã nhận tiền nhưng buổi chụp chưa hoàn thành hoặc chưa có ảnh được chọn. Studio sẽ đối soát và liên hệ với bạn.';
+export const notReady =
+  'Đã nhận tiền nhưng buổi chụp chưa hoàn thành hoặc chưa có ảnh được chọn. Studio sẽ đối soát và liên hệ với bạn.';
 export const successMessage = 'Thanh toán phần còn lại thành công.';
 
 function invalidState(message) {
@@ -28,10 +29,15 @@ export function start(api, bookingId = booking.id, actor = actors.linh, input = 
 }
 
 export async function choose(api, photoIds) {
-  const response = await api.request('put', '/api/bookings/' + booking.id + '/selection', actors.linh).send({ photoIds });
+  const response = await api
+    .request('put', '/api/bookings/' + booking.id + '/selection', actors.linh)
+    .send({ photoIds });
   assert.equal(response.status, 200, 'E23 owner saves the choice');
   assert.equal(response.body.selectedCount, photoIds.length);
-  const selected = response.body.photos.filter((item) => item.selected).map(({ id }) => id).sort();
+  const selected = response.body.photos
+    .filter((item) => item.selected)
+    .map(({ id }) => id)
+    .sort();
   assert.deepEqual(selected, [...photoIds].sort());
 }
 
@@ -48,16 +54,25 @@ export function receive(api) {
 export function assertStart(response, status = 201, id = remainderId) {
   assert.equal(response.status, status, 'Authorized E16 remainder status');
   const { payment: saved, redirectUrl } = response.body ?? {};
-  assert.ok(Number.isFinite(Date.parse(saved?.expiresAt)) && Date.parse(saved.expiresAt) > Date.now(),
-    'Remainder expires on the real clock');
-  assertBody(response, status, {
-    payment: payment(booking.id, remainderAmount, { id, kind: 'remainder', expiresAt: saved.expiresAt }),
-    redirectUrl,
-  }, 'E16 remainder');
+  assert.ok(
+    Number.isFinite(Date.parse(saved?.expiresAt)) && Date.parse(saved.expiresAt) > Date.now(),
+    'Remainder expires on the real clock',
+  );
+  assertBody(
+    response,
+    status,
+    {
+      payment: payment(booking.id, remainderAmount, { id, kind: 'remainder', expiresAt: saved.expiresAt }),
+      redirectUrl,
+    },
+    'E16 remainder',
+  );
   assert.ok(typeof redirectUrl === 'string' && URL.canParse(redirectUrl), 'Absolute sandbox URL');
   const url = new URL(redirectUrl);
-  assert.ok(url.origin + url.pathname === 'https://sandbox.vnpaytest.vn/paymentv2/vpcpay.html',
-    'Remainder uses the configured sandbox');
+  assert.ok(
+    url.origin + url.pathname === 'https://sandbox.vnpaytest.vn/paymentv2/vpcpay.html',
+    'Remainder uses the configured sandbox',
+  );
   assert.deepEqual(url.searchParams.getAll('vnp_Amount'), ['126000000']);
   const reference = url.searchParams.get('vnp_TxnRef');
   assert.ok(/^[a-z0-9]{1,100}$/i.test(reference ?? '') && reference !== id, 'Distinct gateway reference');
@@ -67,7 +82,11 @@ export function assertStart(response, status = 201, id = remainderId) {
 export function applied(started, status = booking.status) {
   return {
     payment: {
-      ...started.payment, status: 'Thành công', outcome: 'applied', canRetry: false, message: successMessage,
+      ...started.payment,
+      status: 'Thành công',
+      outcome: 'applied',
+      canRetry: false,
+      message: successMessage,
     },
     booking: { ...booking, status, paymentStatus: 'Đã thanh toán đủ' },
   };
@@ -76,7 +95,12 @@ export function applied(started, status = booking.status) {
 export function reviewed(started) {
   return {
     payment: {
-      ...started.payment, status: 'Thành công', outcome: 'review', needsReview: true, canRetry: false, message: notReady,
+      ...started.payment,
+      status: 'Thành công',
+      outcome: 'review',
+      needsReview: true,
+      canRetry: false,
+      message: notReady,
     },
     booking,
   };
@@ -106,6 +130,7 @@ export async function reviewRecheck(studio, started) {
     assertBody(await confirm(freshApi, signed), 200, expected, 'E18 reviewed receipt replay');
   });
   assertError(await start(api), 409, {
-    code: 'PAYMENT_IN_REVIEW', message: 'Booking GS-1019 có khoản thanh toán đang chờ studio đối soát.',
+    code: 'PAYMENT_IN_REVIEW',
+    message: 'Booking GS-1019 có khoản thanh toán đang chờ studio đối soát.',
   });
 }

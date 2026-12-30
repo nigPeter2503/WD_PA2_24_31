@@ -46,11 +46,30 @@ const SEEDED_ADMINS = [
 // The younger Admin is inserted first and has no password, so neither the order
 // of insertion nor the order of the ids gives the right list.
 const PEOPLE = {
-  youngerAdmin: { id: 'u-c1-admin-b', name: 'Quản trị C1 mới', email: 'c1-admin-b@c1.test', role: 'admin', order: 900_009 },
+  youngerAdmin: {
+    id: 'u-c1-admin-b',
+    name: 'Quản trị C1 mới',
+    email: 'c1-admin-b@c1.test',
+    role: 'admin',
+    order: 900_009,
+  },
   customer: { id: 'u-c1-customer', name: 'Khách C1', email: 'c1-customer@c1.test', role: 'customer', order: 900_001 },
-  staff: { id: 'u-c1-staff', name: 'Nhân viên C1', email: 'c1-staff@c1.test', role: 'staff', skill: 'makeup', order: 900_002 },
+  staff: {
+    id: 'u-c1-staff',
+    name: 'Nhân viên C1',
+    email: 'c1-staff@c1.test',
+    role: 'staff',
+    skill: 'makeup',
+    order: 900_002,
+  },
   admin: { id: 'u-c1-admin', name: 'Quản trị C1', email: 'c1-admin@c1.test', role: 'admin', order: 900_003 },
-  superadmin: { id: 'u-c1-superadmin', name: 'Quản trị hệ thống C1', email: 'c1-superadmin@c1.test', role: 'superadmin', order: 900_004 },
+  superadmin: {
+    id: 'u-c1-superadmin',
+    name: 'Quản trị hệ thống C1',
+    email: 'c1-superadmin@c1.test',
+    role: 'superadmin',
+    order: 900_004,
+  },
 };
 const PEOPLE_IDS = Object.values(PEOPLE).map((person) => person.id);
 
@@ -59,12 +78,32 @@ const HASH_BYTES = 64;
 
 // Everything an observation may repeat. Any other text is only counted as such.
 const LISTED = new Set([
-  'token', 'user', 'id', 'name', 'role', 'email', 'password', 'body', 'error', 'code', 'message', 'fields',
-  'HS256', 'VALIDATION_ERROR', 'INVALID_CREDENTIALS', 'UNAUTHORIZED', 'FORBIDDEN', 'NOT_FOUND', 'SERVER_ERROR',
-  'Không tìm thấy đường dẫn này.', 'Hệ thống đang gặp sự cố, vui lòng thử lại sau.',
-  ...Object.values(MESSAGES), ...Object.values(FIELD_MESSAGES),
-  ...[...Object.values(PEOPLE), ...SEEDED_ADMINS]
-    .flatMap(({ id, name, email, role }) => [id, name, email, role].filter(Boolean)),
+  'token',
+  'user',
+  'id',
+  'name',
+  'role',
+  'email',
+  'password',
+  'body',
+  'error',
+  'code',
+  'message',
+  'fields',
+  'HS256',
+  'VALIDATION_ERROR',
+  'INVALID_CREDENTIALS',
+  'UNAUTHORIZED',
+  'FORBIDDEN',
+  'NOT_FOUND',
+  'SERVER_ERROR',
+  'Không tìm thấy đường dẫn này.',
+  'Hệ thống đang gặp sự cố, vui lòng thử lại sau.',
+  ...Object.values(MESSAGES),
+  ...Object.values(FIELD_MESSAGES),
+  ...[...Object.values(PEOPLE), ...SEEDED_ADMINS].flatMap(({ id, name, email, role }) =>
+    [id, name, email, role].filter(Boolean),
+  ),
 ]);
 
 function listed(value) {
@@ -125,7 +164,8 @@ async function insertPeople(pool, passwords) {
       }
     }
   });
-  return Object.values(hashes).flatMap(({ salt, hash }) => [salt, hash])
+  return Object.values(hashes)
+    .flatMap(({ salt, hash }) => [salt, hash])
     .flatMap((bytes) => [bytes.toString('hex'), bytes.toString('base64'), bytes.toString('base64url')]);
 }
 
@@ -151,16 +191,20 @@ export async function setUpC1() {
   try {
     const passwords = createPasswords();
     const storedValues = await guarded('Adding the test accounts', () => insertPeople(pool, passwords));
-    const accounts = Object.fromEntries(Object.entries(PEOPLE)
-      .map(([key, person]) => [key, { ...person, password: passwords[key] }]));
+    const accounts = Object.fromEntries(
+      Object.entries(PEOPLE).map(([key, person]) => [key, { ...person, password: passwords[key] }]),
+    );
     return {
       pool,
       config,
       accounts,
       wrongSecret: randomBytes(48).toString('base64url'),
       secrets: [config.jwtSecret, ...Object.values(passwords), ...storedValues],
-      expectedAdmins: [...SEEDED_ADMINS, PEOPLE.admin, PEOPLE.youngerAdmin]
-        .map(({ id, name, email }) => ({ id, name, email })),
+      expectedAdmins: [...SEEDED_ADMINS, PEOPLE.admin, PEOPLE.youngerAdmin].map(({ id, name, email }) => ({
+        id,
+        name,
+        email,
+      })),
       async tearDown() {
         try {
           await guarded('Removing the test accounts', () => removePeople(pool));
@@ -333,9 +377,11 @@ export function observeAdmins(c1, { response }) {
   return {
     ...observeAnswer(c1, response),
     admins: Array.isArray(body)
-      ? body.map((admin) => (isObject(admin)
-        ? Object.fromEntries(Object.entries(admin).map(([key, value]) => [listed(key), listed(value)]))
-        : 'not an object'))
+      ? body.map((admin) =>
+          isObject(admin)
+            ? Object.fromEntries(Object.entries(admin).map(([key, value]) => [listed(key), listed(value)]))
+            : 'not an object',
+        )
       : 'not a list',
   };
 }
@@ -352,7 +398,7 @@ export function observeAllowedOrigin({ response }, origin) {
   if (allowed.includes('*')) {
     return 'wildcard';
   }
-  return allowed.toLowerCase().includes(origin.toLowerCase()) ? 'the caller\'s origin' : 'another origin';
+  return allowed.toLowerCase().includes(origin.toLowerCase()) ? "the caller's origin" : 'another origin';
 }
 
 // --- The app factory in its own process --------------------------------------
@@ -391,8 +437,12 @@ export async function buildAppInChild(c1, jwtSecret) {
     child.stdin.end(input);
   });
   const databasePassword = new URL(c1.config.databaseUrl).password;
-  const privateValues = [c1.config.databaseUrl, databasePassword, decodeURIComponent(databasePassword), ...c1.secrets]
-    .filter(Boolean);
+  const privateValues = [
+    c1.config.databaseUrl,
+    databasePassword,
+    decodeURIComponent(databasePassword),
+    ...c1.secrets,
+  ].filter(Boolean);
   let exit = 'zero';
   if (error) {
     exit = Number.isInteger(error.code) ? 'nonzero' : 'stopped or not started';

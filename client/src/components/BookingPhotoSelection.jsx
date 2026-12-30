@@ -22,7 +22,14 @@ function validateSelection(photoIds, { photos, limit }) {
 
 // paymentCheck, optional: why no payment can be offered yet, while the booking is not up to date.
 function BookingPhotoSelection({
-  booking, gallery, onSaved, onOutdated, onRefresh, onPreviewFailure, paymentCheck, previewReloadKey,
+  booking,
+  gallery,
+  onSaved,
+  onOutdated,
+  onRefresh,
+  onPreviewFailure,
+  paymentCheck,
+  previewReloadKey,
 }) {
   const { send, isSending, error, clearError } = useApiAction({ onOutdated });
   const [draft, setDraft] = useState(null);
@@ -79,7 +86,11 @@ function BookingPhotoSelection({
       <div className='customer-booking-stack'>
         <EmptyState message='Booking này chưa có ảnh xem trước.' />
         {canChoose && (
-          <div><button className='button button-secondary' onClick={onRefresh} type='button'>Cập nhật ảnh xem trước</button></div>
+          <div>
+            <button className='button button-secondary' onClick={onRefresh} type='button'>
+              Cập nhật ảnh xem trước
+            </button>
+          </div>
         )}
       </div>
     );
@@ -89,11 +100,19 @@ function BookingPhotoSelection({
     <>
       {canChoose ? (
         <form className='customer-booking-stack' onSubmit={handleSubmit}>
-          <div className='form-alert' role='alert'>{error?.message}</div>
+          <div className='form-alert' role='alert'>
+            {error?.message}
+          </div>
           <fieldset className='customer-booking-stack customer-gallery-field'>
             <legend>Chọn ảnh để chỉnh sửa</legend>
-            <p id={countId} role='status'>Đã chọn {draft ? photoIds.length : selectedCount}/{limit} ảnh</p>
-            {fieldError && <p className='field-error' id={errorId}>{fieldError}</p>}
+            <p id={countId} role='status'>
+              Đã chọn {draft ? photoIds.length : selectedCount}/{limit} ảnh
+            </p>
+            {fieldError && (
+              <p className='field-error' id={errorId}>
+                {fieldError}
+              </p>
+            )}
             <ul className='customer-gallery-grid'>
               {photos.map((photo, index) => {
                 const inputId = `${groupId}-${photo.id}`;
@@ -129,18 +148,23 @@ function BookingPhotoSelection({
         </form>
       ) : (
         <>
-          <p>Đã chọn {selectedCount}/{limit} ảnh</p>
+          <p>
+            Đã chọn {selectedCount}/{limit} ảnh
+          </p>
           <ReadOnlyGallery onPreviewFailure={onPreviewFailure} photos={photos} reloadKey={previewReloadKey} />
         </>
       )}
 
-      {needsRemainder && (
-        paymentCheck ? <p role='status'>{paymentCheck}</p>
-          : remainder.message ? <p>{remainder.message}</p>
-            : selectedCount > 0 && !hasChanges ? (
-              <StartPaymentForm booking={booking} kind='remainder' onOutdated={onOutdated} />
-            ) : <p>Chọn và lưu ảnh trước khi thanh toán phần còn lại 70%.</p>
-      )}
+      {needsRemainder &&
+        (paymentCheck ? (
+          <p role='status'>{paymentCheck}</p>
+        ) : remainder.message ? (
+          <p>{remainder.message}</p>
+        ) : selectedCount > 0 && !hasChanges ? (
+          <StartPaymentForm booking={booking} kind='remainder' onOutdated={onOutdated} />
+        ) : (
+          <p>Chọn và lưu ảnh trước khi thanh toán phần còn lại 70%.</p>
+        ))}
     </>
   );
 }

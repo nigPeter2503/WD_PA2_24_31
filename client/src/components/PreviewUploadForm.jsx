@@ -47,9 +47,12 @@ function PreviewUploadForm({ endpoint, onOutdated, onSaved }) {
   const isBusy = isChecking || isSending;
   const fieldError = clientError || (error?.status === 400 ? error.fields.photos : undefined);
 
-  useEffect(() => () => {
-    validation.current = null;
-  }, []);
+  useEffect(
+    () => () => {
+      validation.current = null;
+    },
+    [],
+  );
 
   // The file input is disabled while busy, so focus moves only after the render that enables it again.
   useEffect(() => {
@@ -92,13 +95,18 @@ function PreviewUploadForm({ endpoint, onOutdated, onSaved }) {
     }
     const body = new FormData();
     files.forEach((file) => body.append('photos', file));
-    send(endpoint, { method: 'POST', body }, (gallery) => {
-      onSaved(gallery);
-      setInputKey((key) => key + 1);
-      setSavedMessage('Đã tải ảnh xem trước.');
-    }, (failure) => {
-      setFocusRequest({ target: failure.status === 400 && failure.fields?.photos ? 'photos' : 'alert' });
-    });
+    send(
+      endpoint,
+      { method: 'POST', body },
+      (gallery) => {
+        onSaved(gallery);
+        setInputKey((key) => key + 1);
+        setSavedMessage('Đã tải ảnh xem trước.');
+      },
+      (failure) => {
+        setFocusRequest({ target: failure.status === 400 && failure.fields?.photos ? 'photos' : 'alert' });
+      },
+    );
   };
 
   return (
@@ -119,13 +127,19 @@ function PreviewUploadForm({ endpoint, onOutdated, onSaved }) {
           onChange={handleChange}
           type='file'
         />
-        <p className='form-alert' ref={alertRef} role='alert' tabIndex={-1}>{error?.message}</p>
+        <p className='form-alert' ref={alertRef} role='alert' tabIndex={-1}>
+          {error?.message}
+        </p>
         <div>
           <button className='button button-primary' disabled={isBusy} type='submit'>
             {isBusy ? 'Đang xử lý ảnh…' : 'Tải ảnh lên'}
           </button>
         </div>
-        {savedMessage && <p className='management-success' role='status'>{savedMessage}</p>}
+        {savedMessage && (
+          <p className='management-success' role='status'>
+            {savedMessage}
+          </p>
+        )}
       </form>
     </section>
   );
