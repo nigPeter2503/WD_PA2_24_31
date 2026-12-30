@@ -2,7 +2,7 @@
 
 Steps G7 (pay the 30% deposit) and G9 (pay the remaining 70% after the shoot and the choice of photos), through the VNPay sandbox.
 
-**State of this file.** It describes what the server and the front end must do. Neither is built yet. VNPay is the team's conditional choice: the team has not yet confirmed that it has working sandbox credentials, that the sandbox accepts the return address below, or that a live payment works. No example here is evidence of a real payment.
+**State of this file.** The server and the front end implement it. Both payments of GS-1024 succeeded in the VNPay sandbox on 28 December 2026 (`BACKEND.md`). No example here is evidence of a real payment.
 
 The examples run in order on a fresh seed and need no payment. They use three bookings of the seed: GS-1018 (Linh, waiting for its deposit), GS-1019 (Linh, shoot done, no photo chosen) and GS-1022 (Khánh, shoot not done). A signed result can come only from the gateway, so the examples show how `POST /api/payments/confirm` refuses everything else. What a real signed result does is in "Checks that need the gateway".
 
@@ -90,7 +90,7 @@ Each payment is one attempt. When it is made, the server saves these values and 
 | Merchant, booking, customer, `kind` | From the server's configuration, the path, the token and the checked body. |
 | Amount and currency | The booking's `deposit` or `remainder`, a whole number of đồng, and `VND`. Never from the request. |
 | Schedule version | The number of the booking's schedule at that moment. Every accepted move of the booking, also a move back to an earlier time, gives it a new number that was never used before. |
-| Expiry | 15 minutes after the attempt was made, on the real clock. This is a provisional limit of the team, to be compared with the gateway's own limits before the server is written. |
+| Expiry | 15 minutes after the attempt was made, on the real clock. This is a provisional limit of the team, to be compared with the gateway's own limits. |
 
 The outgoing request uses `vnp_Version=2.1.0`, `vnp_Command=pay`, `vnp_CurrCode=VND`, `vnp_Locale=vn` and `vnp_OrderType=other`. It omits `vnp_BankCode` so the customer chooses at the gateway. Set `vnp_OrderInfo` to the ASCII text `GradStudio payment <payment id>`, replacing the placeholder with the payment's public id.
 
@@ -109,9 +109,9 @@ The gateway's amount is the number of đồng multiplied by 100. The server mult
 
 ### What is known about the gateway
 
-The plan is the VNPay payment API 2.1.0. The team's notes come from the provider's [payment guide](https://sandbox.vnpayment.vn/apis/docs/thanh-toan-pay/pay.html), read on 2026-12-15, and its [signing guide](https://sandbox.vnpayment.vn/apis/docs/chuyen-doi-thuat-toan/changeTypeHash.html). They were not read again for this change. Everything marked "to check" must be read in the provider's guide before the server is written, and nothing here may be used instead of that guide.
+The plan is the VNPay payment API 2.1.0. The team's notes come from the provider's [payment guide](https://sandbox.vnpayment.vn/apis/docs/thanh-toan-pay/pay.html), read on 2026-12-15, and its [signing guide](https://sandbox.vnpayment.vn/apis/docs/chuyen-doi-thuat-toan/changeTypeHash.html). They were not read again for this change. Everything marked "to check" must be read in the provider's guide, and nothing here may be used instead of that guide.
 
-| Topic | What the plan uses | Source | To check before the server is written |
+| Topic | What the plan uses | Source | To check |
 |---|---|---|---|
 | Signature | HMAC-SHA512 over the sorted, URL-encoded parameters, made and verified on the server only | team's notes | Which returned parameters are included, how a space and an empty value are encoded, and the letter case of the signature |
 | Amount | `vnp_Amount`, đồng × 100 | team's notes for the unit | That the returned amount has the same unit and form |
@@ -127,7 +127,7 @@ The plan is the VNPay payment API 2.1.0. The team's notes come from the provider
 
 ## Back from the gateway
 
-This part is work the front end still has to do. Today the client opens `redirectUrl` as a route inside the app and has a screen that lets the browser choose the result. Both must go.
+`client/public/payment-return.html` and `client/src/pages/PaymentReturnPage.jsx` do this.
 
 Two addresses must not be confused:
 
@@ -1187,7 +1187,7 @@ Content-Type: application/json
 
 ## Checks that need the gateway
 
-An example cannot take a reference or a signature out of an earlier answer, so none of these is written as a request above. None of them has been run.
+An example cannot take a reference or a signature out of an earlier answer, so none of these is written as a request above. `BACKEND.md` says which of them have been run.
 
 **In the sandbox**, by a person, for the deposit and for the remainder separately:
 
@@ -1224,3 +1224,4 @@ Passing these offline tests does not replace the sandbox checks of both amounts.
 - 2026-12-23: clarified sandbox request defaults and result classification, retained a booking-wide hold for a verified possible debit to prevent a second charge, and clarified terminal bookings and additional receipts. Setup: unchanged, a fresh seed and the gateway settings. The existing examples still show refusal of unsigned or malformed results. Signed-result acceptance and the local return setup still need a sandbox check.
 - 2026-12-29: `POST /api/bookings/:id/payments` takes the optional `date` and `time` that the customer's screen shows and refuses a schedule that has changed, because a customer whose page was open during a move could pay for a time they had never seen. A request without the two fields works as before. Added two refusals to the examples and the two fields to the first start. Setup: unchanged, a fresh seed and the gateway settings; no example needs a move.
 - 2026-12-29: added `POST /api/payments/:id/settle` and the outcome `refunded`, because a customer who closed the gateway's page, or whose money arrived too late, could never pay again and nobody in the app could help. An Admin can close an expired attempt as not received, apply money that the gateway has confirmed after the slot was checked again, or record that it was given back. No Admin can turn a payment without a verified result into money received. Setup: unchanged, a fresh seed and the gateway settings. The new examples use `pay-1018-1`, which this file starts, and `pay-1019-1` of the seed; a payment that needs review takes 15 minutes or a signed result, so the file shows the refusals and the server's own tests make the settlements.
+- 2026-12-30: removed the statements that the server and the front end are not built, that the sandbox is not confirmed and that no check with the gateway has been run, because they are out of date. No endpoint, field or example changed. Setup: unchanged.

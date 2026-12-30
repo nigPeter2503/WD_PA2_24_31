@@ -90,7 +90,7 @@ A payment needs review when money may have been taken but the booking could not 
 
 ### Manual VNPay sandbox evidence
 
-A team member verified the success path on one booking, `GS-1024`, using the built client and the Express API. The screenshots supplied by the team show both installments and the final delivery state.
+On 28 December 2026 Minh verified the success path on one booking, `GS-1024`, using the built client and the Express API. The screenshots supplied by the team show both installments and the final delivery state.
 
 | Check | Observed result |
 |---|---|
@@ -98,9 +98,11 @@ A team member verified the success path on one booking, `GS-1024`, using the bui
 | G9 remainder | After photo selection, `pay-1024-2` succeeded for 1,260,000 VND. The booking showed `Đã thanh toán đủ`. |
 | G9 delivery | The customer confirmed receipt. The booking showed `Hoàn thành`, confirmed receipt and displayed the final photo link. |
 
+The other sandbox checks of `docs/api/06-payments.md` were not run in the sandbox.
+
 ### Integration checks
 
-The R7/R9 integration source at `9dafd39` passed 244 of 244 tests with the corrected C5a expectation. The separate replay of the original C5a test at `551d7dc` passed 15 of 16 and reproduced the date-only assertion failure at line 633. The lecturer's contract checker passed 232 of 232 examples in its default mode on `9dafd39`, with a fresh seed before each contract file.
+The R7/R9 integration source at `9dafd39` passed 244 of 244 tests with the corrected C5a expectation. The separate replay of the original C5a test at `551d7dc`, a commit of an earlier checkout that is not in this repository, passed 15 of 16 and reproduced the date-only assertion failure at line 633. The lecturer's contract checker passed 232 of 232 examples in its default mode on `9dafd39`, with a fresh seed before each contract file.
 
 The fixes of 29 December 2026 ran on Node 22 and PostgreSQL 17 with disposable databases. Each new test file failed from a clean copy of its own commit and passed with the code after it.
 
@@ -108,9 +110,56 @@ The fixes of 29 December 2026 ran on Node 22 and PostgreSQL 17 with disposable d
 |---|---|
 | Full suite | 267 of 267 passed. Before the fixes, `fb8d0ab` passed 244 of 244. |
 | New tests before their code | `c9a` 0 of 2, `c9b` 0 of 3, `c9c` 0 of 11, `c9d` 0 of 5, `c9e` 0 of 2. |
-| First committed version of each test file | Every file but one is unchanged since its first commit. The first `c5a-booking-changes.test.js` (`30c334c`) passes 15 of 16 on the final code, with the same failed test as before the fixes. |
-| Lecturer's contract checker | 246 of 246 examples as written, with no value notes, both with all files on one seed and with a fresh seed for each file. |
+| First committed version of each test file | At `9b75e9e` every file but one was unchanged since its first commit. The first `c5a-booking-changes.test.js` (`30c334c`) gives 15 of 16 on the final code when GS-1019 wins its race test, and 16 of 16 when GS-1022 wins. The next section explains why. |
+| Lecturer's contract checker | 246 of 246 examples as written, both with all files on one seed and with a fresh seed for each file. The tool also prints a note where a value differs: five for the image files, whose content the contract does not show, and one for a topic in `03-conversations.md` that `1f8c477` had changed by mistake. `8cf312e` puts the topic back. |
 | Browser | The new customer, Admin and staff screens ran against the built client, Express and PostgreSQL. The gateway results were signed by a local script with a test key, not by VNPay. Nine pages had no horizontal overflow at 360 px. |
+
+### The C5a expectation that changed
+
+`454b09d` (2026-12-27) changed one expectation of `c5a-booking-changes.test.js`. In its race test two bookings ask for the same photographer at once. When GS-1019 wins, it goes to another day at the same time. The first version expected `booking_milestones`, `bookings` and `jobs` to change. The current one expects `bookings` and `jobs`.
+
+- **The old list was wrong.** The date is `bookings.shoot_date`. `booking_milestones` holds the times, people and room, and this move leaves them as they are.
+- **The rule did not change.** R7, the contract and the schema stayed the same, so the edit went against the team's own rule of `7f3981f`: a test changes only when the rule itself changed. Minh proposed the change, because the wrong list blocked C5a.
+- **The test did not become weaker.** It still compares the list exactly. The table shows runs in which GS-1019 was made to win, with deliberate faults in temporary copies of the code at `9b75e9e`.
+
+| Fault | Current version | First version |
+|---|---|---|
+| None | 16 of 16 | 15 of 16, refuses correct code |
+| Milestone times stored one second late | 15 of 16, the list catches it | 16 of 16, the fault is accepted |
+| The version of a sent reminder raised | 14 of 16, caught | 14 of 16, caught |
+
+The current version catches the first fault only when GS-1019 wins the race.
+
+### Tests and the code they guard
+
+Every test file ran at its own first commit, and the same version again at the commit with its code. No file passed a single test at its first commit, and none failed because of the environment. Node 22.24.0, PostgreSQL 17.12, a new database for each run, 29 December 2026.
+
+| Test file | Tests | Red at | Green at | Why it was red |
+|---|---:|---|---|---|
+| `c1-auth` | 12 | `b7de1bb` | `5af6b5e` | no endpoint |
+| `c2a-conversations` | 23 | `c3d68f6` | `5e4fd8c` | no endpoint |
+| `c2b-answers` | 10 | `f0a85c5` | `840609d` | no endpoint |
+| `c3-schedule` | 23 | `107a8fc` | `f7b7557` | no endpoint |
+| `c4-bookings` | 19 | `4cfbb4c` | `4e3ee16` | no endpoint |
+| `c5a-booking-changes` | 16 | `30c334c` | `9dafd39` | no endpoint. Green only when GS-1022 wins the race, see above |
+| `c5a-race-verification` | 4 | `8fbe561` | `9dafd39` | no endpoint |
+| `c5b-delivery` | 14 | `7bcc7de` | `d78e304` | no endpoint |
+| `c6a-payments` | 11 | `0f077aa` | `7a051c2` | no endpoint |
+| `c6b-deposit-confirm` | 18 | `765e6b7` | `9a9f9f2` | no endpoint |
+| `c6c-remainder` | 11 | `b948c55` | `30105f3` | the payment route did not know the remainder |
+| `c7a-jobs` | 15 | `d91fd84` | `1fdac5a` | no endpoint |
+| `c7b-photos` | 22 | `3a73045` | `6ec9901` | no endpoint |
+| `c7c-selection` | 12 | `b75d334` | `fe6f4fd` | no endpoint |
+| `c8a-admin-settings` | 19 | `997a68b` | `309e1d9` | no endpoint |
+| `c8b-move-delivery` | 1 | `9c2143c` | `9dafd39` | no endpoint, so this red says nothing about the reminder |
+| `c8b-reminders` | 14 | `b8762ba` | `d8c30cd` | no endpoint |
+| `c9a-moved-shoot` | 2 | `85c4940` | `a379340` | wrong rule: moved jobs stayed `Đã xong` |
+| `c9b-seen-schedule` | 3 | `a5f3bc9` | `a2eefaf` | wrong rule: the seen schedule was ignored |
+| `c9c-settlement` | 11 | `552b072` | `460d07e` | no endpoint |
+| `c9d-new-conversation` | 5 | `54c75c5` | `a8295ec` | no endpoint |
+| `c9e-finished-reminder` | 2 | `b455b53` | `d9fe8e3` | wrong rule: finished bookings got a reminder |
+
+A red commit shows that the test can fail. It does not show that no draft of the code existed yet: `AI-LOG.md` names drafts for C5a, `c9c` and `c9d`.
 
 ### Mailpit acceptance
 
@@ -123,6 +172,19 @@ Verified R9 on `resume/integration` at `b4b456b` with Node 22.24.0, disposable P
 | Cancellation before sending | Thảo cancelled GS-1022 through `PATCH /api/bookings/GS-1022` and received HTTP 200. The unsent reminder disappeared from the customer's list. The worker reported zero sent, and Mailpit remained empty. |
 | Finished before sending (29 December 2026, at `d9fe8e3`) | With the reminder of GS-1020 set back to unsent in the database, Thảo added the final link and Khánh pressed Nhận ảnh. The next run sent one message, for GS-1022 only, and a second run sent none. |
 
+The checks were repeated on 30 December 2026 on `main` at `9b75e9e`, with the same versions and the same clock. `8d89cfb` has the same `server/` folder.
+
+| Check on 30 December 2026 | Observed result |
+|---|---|
+| Due reminder | Mailpit went from 0 to 1. The message reached Khánh's demo address with GS-1022, 24/10/2026, 16:30–17:30 and Phòng A. |
+| Second run, and a run after a server restart | Both reported zero sent. Mailpit held the same single message with the same message ID. |
+| Cancellation before sending | Thảo cancelled GS-1022 through the API. Two runs sent nothing, and the reminder left the customer's list. |
+| Finished before sending | With the reminder of GS-1020 set back to unsent in the database and the booking then finished through the API, a run sent one message, for GS-1022 only. Without finishing GS-1020, the same setup sent two. |
+| Move before sending | Moved to 18:00: nothing at 17:00, one message with the clock at 18:00. Moved to 13:00: one message at once. Each message had the text of the customer's list. |
+| Move after sending | No second message. The list kept the text that was sent. |
+
+The due reminder, the second run and the run after a restart gave the same result at `20fe913` on `pa5/quality-gates`, where the server code is reformatted. Two runs at once, a mail server that refuses and an unknown outcome were not run with Mailpit. `c8b-reminders.test.js` tests them with a mail server of its own. A changed setting and a run that stops before contact were not run with Mailpit either.
+
 ### Browser, persistence and history checks
 
 These checks ran from `resume/integration` at `d844072`.
@@ -132,6 +194,17 @@ These checks ran from `resume/integration` at `d844072`.
 | Browser at 360, 768 and 1280 px | Served the existing `client/dist` through a loopback proxy to Express and PostgreSQL 17. At each width, Edge loaded the public catalogue, customer chat and booking gallery, admin conversation and booking controls, staff jobs, and Superadmin accounts and settings. Tested pages had no horizontal page overflow. The three-width run checked screens and navigation. The sandbox payments were verified in the separate manual walkthrough. |
 | Persistence after restart | Before restarting Express, saved a customer chat message, moved GS-1022 to 18:00, and uploaded a private PNG preview. After restart with the same PostgreSQL database and upload storage, the browser showed the message and moved time and retrieved the preview bytes. The startup log showed no new seed during restart. |
 | History secret scan | Checked reachable history in the integration and preserved C5a checkouts, covering the seven GitHub branch tips. One GitHub-only tip was checked using its changed blob and its already-scanned parent. No committed secret-bearing environment filename or credible match was found for the configured token, key and credential URL patterns. One historical PostgreSQL URL match in `server/.env.example` used placeholders. The content scan covered text blobs and did not inspect binary contents or perform live credential validation. |
+
+Persistence and history were repeated on 30 December 2026 on `main` at `9b75e9e`, through the API and without a browser.
+
+| Check on 30 December 2026 | Observed result |
+|---|---|
+| Server restart | A customer message, the move of GS-1022 to 18:00, two private previews (JPEG and PNG), a photo choice and a new conversation were the same after a restart without a new seed. The images came back with the same SHA-256. |
+| PostgreSQL restart | With the data kept and the server still running, every answer, the rows of all 28 tables and the uploaded files were the same. |
+| Sign-in after a restart | A token from before the restart still worked with the same `JWT_SECRET`. With another `JWT_SECRET` it got 401. |
+| History secret scan | 208 commits of the 11 GitHub branches and the pull requests, with 835 file versions: no key or password of a real service. The matches were demo accounts, test values and placeholders. The contents of 28 binary files and the text of pull request 3, which GitHub answers with 404, were not read. A second scan the same day covered 225 commits and looked for 32 capital letters in a row, a form that a signing key can have, because the first patterns could miss a key without digits. It found nothing. |
+
+Both restarts were clean stops. A crash or a power cut was not tried.
 
 ## 9. Product owner decisions
 
@@ -149,7 +222,11 @@ The changes of 29 December 2026 leave these points open:
 - Two people who change the same booking or the settings at once are not warned: the later save wins.
 - An Admin cannot withdraw a waiting proposal, and a customer can still agree to a time that was taken since. The deposit then refuses it.
 - After a change of the opening hours the settings screen reminds the Superadmin of existing bookings, but it does not list them. A customer whose waiting booking is now outside the hours is told that the time is no longer free.
-- The settlement and the check of the seen schedule have not run against the live VNPay sandbox, and the cancellation check with Mailpit was not repeated.
+- The settlement and the check of the seen schedule have not run against the live VNPay sandbox.
+- No test covers a booking that is cancelled while its previews are being uploaded. The contract asks for 404 and no stored file (`08-photos.md`).
+- A cancelled or refused payment has not been tried on the page of the VNPay sandbox. The tests use results that they sign themselves.
+- The screens changed on 29 December were checked for horizontal overflow at 360 px only, not at 768 and 1280 px.
+- `npm run seed` and `npm test` empty any unchanged version 2 database of this app, without a question. The demo needs a database of its own.
 
 ## Manual business checks
 
