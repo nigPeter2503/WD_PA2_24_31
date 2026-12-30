@@ -909,3 +909,17 @@ Changed: `81f7456` adds the results to BACKEND.md. `c9dc9e2` removes lines from 
 Rejected: The first repeat of the restart check. It sent the message without its `kind` and got 400, so it showed nothing about messages. The second one sent it correctly. The statement that tests cover every extra check of the photo contract was also rejected: a cancellation during an upload has no test, and section 10 of BACKEND.md now says so.
 
 By hand: Đạt read and approved the prompt shortly after the session had started. The assistant checked the results, not a member.
+
+### 2026-12-30 — Independent review of pull request 5
+
+Tool: Claude Code (Opus 5.6), the separate agent that also reviewed pull request 4
+
+Asked for: Review the whole diff of pull request 5 against the report, the code and the tests before the merge.
+
+Kept: The new rows in BACKEND.md. The reviewer compared them with the report and found one sentence without a record: the runs on `20fe913`. They did take place. The session that repeated the checks also ran the due reminder, a second run and a run after a restart on that commit of `pa5/quality-gates`, but the entry on D05 to D07 does not say so.
+
+Changed: `5501b44` corrects 06-payments.md and the contract README, which still described the server and the return page as not built. `0eadcb0` corrects 08-photos.md, because the tests make the app again and do not restart the server. `7a3c541` lists in BACKEND.md the checks that were not run in the sandbox or with Mailpit. `94cd01a` says in brief.md who sent each prompt. `b201363` removes one more outdated line about previews, which the review had missed. The entry on `9dafd39` also left something out: Minh wrote that Codex did the original work in all ten entries, and one of them names `9dafd39`. That Minh did this work and Codex advised is Đạt's explanation.
+
+Rejected: Deleting the sentence on `20fe913`, because the run is real. The first version of the four contract changes had searched for a few phrases only and missed the lines that the review found.
+
+By hand: Đạt read the report on D05 to D07 and approved the results. An assistant did the review and the corrections.
