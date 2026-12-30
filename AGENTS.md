@@ -23,6 +23,8 @@ Call relative `/api` paths from [the contract](docs/api/README.md). Review contr
 
 Check role and ownership on the server, parameterize SQL and validate file contents and size. Calculate prices on the server. Recheck availability under the scheduling lock before confirming a deposit or moving a booking. Verify gateway signatures and apply each result once.
 
+When a rule or query depends on booking status, name all four statuses and state how each is handled.
+
 ## Never
 
 - Never commit credentials, environment files or runtime uploads. Never log tokens or payment details.
