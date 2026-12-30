@@ -853,3 +853,17 @@ Changed: `9d24919` says so in BACKEND.md. The older entry "Date-only assertion c
 Rejected: `454b09d` as a mistake of an assistant in section 5. `9dafd39` stays out as well until Minh says who wrote it.
 
 By hand: Minh gave the answer, and Đạt passed it on.
+
+### 2026-12-30 — Independent review of pull request 4
+
+Tool: Claude Code (Opus 5.6), a separate agent that had not written the text
+
+Asked for: Review the whole diff of pull request 4 against the review list before the merge. Đạt decided that an independent review takes the place of a teammate's approval for his pull requests.
+
+Kept: The evidence. Every commit named in the text exists and shows what the text says, all 22 rows of the test table match the history, and the corrected contract value is right.
+
+Changed: Two blocking findings. A sentence in section 4 of HARNESS.md had become false, corrected by `d93439e` in PA5-TASKS.md, and the milestones of section 5 were not explained, corrected by `63fcb65`. Smaller ones: `3ee68e7`, `c0fc05a` and `cc4a487` make a sentence exact in BACKEND.md, the contract and brief.md, and `a47e4dc` records the way of reviewing. The entry on D03 and D04 says that the words "no value notes" came from "Checks and records of the fixes". They stood only in BACKEND.md.
+
+Rejected: Splitting `20c9fc2` and `a91b6b3`, which hold more than one concern, because pushed commits stay as they are.
+
+By hand: Đạt decided on this way of reviewing and on the merge after it. An assistant did the review. No teammate has approved the pull request.
