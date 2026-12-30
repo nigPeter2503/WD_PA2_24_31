@@ -396,8 +396,4 @@ The server refuses every payment page outside two sandbox hosts (`server/src/pay
 
 ## 7. What we would change
 
-We would run lint on the first prototype push. Replaying `npm run lint` at `ff07823` caught a title assignment during render. At `6434757` each page sets its title in an effect and lint passes. A required check would have surfaced this before the next screen was built.
-
-For concurrent booking moves, we would exercise each winner separately before accepting a green suite. The C5a-F1 log records a passing suite that missed the failing GS-1019 path. We would retain the first test, record both outcomes and review any change to the expected tables separately from the implementation.
-
-We would also check the log format at each review. The PA#3 review found nine earlier requests rewritten in `6e5a106`. An agreed template and dated corrections would preserve the original wording and the reason for each correction.
+The first gate we would set up is lint, as a required check from the first push of the prototype. Replaying `npm run lint` at `ff07823` caught a title assignment during render. At `6434757` each page sets its title in an effect and lint passes. A required check would have surfaced this before the next screen was built. Our lint ran by hand until PA#5, and `9d5e549` added it to CI.
