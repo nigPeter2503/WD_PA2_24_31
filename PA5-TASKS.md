@@ -176,7 +176,7 @@ The rubric asks for a red run or commit for every gate in section 2. The client 
 
 **Form for an incident:** what the assistant produced · which check caught it · the command that shows it · the commit of the fix · the rule added, or why none was needed.
 
-**Candidates from PA4:**
+**Candidates from PA4 and from the fixes of 29 December:**
 
 | Incident | Caught by | Commits |
 |---|---|---|
@@ -191,8 +191,8 @@ The rubric asks for a red run or commit for every gate in section 2. The client 
 
 - [x] D01 Compare original RED tests with implementation commits and subsequent GREEN runs.
 - [x] D02 Review the C5a date-only move assertion. Distinguish the original replay from the corrected integration suite, and write the reason for the change for `HARNESS.md`.
-- [x] D03 Identify at least two PA4 incidents with evidence of an assistant mistake. Include an automated detection if available. An expected RED test alone does not establish an AI mistake.
-- [x] D04 Match each incident to the faulty output, detecting check, fix SHA and resulting rule or reason no rule was needed.
+- [x] D03 Identify at least two incidents from PA4 or from the fixes of 29 December, with evidence of an assistant mistake. Include an automated detection if available. An expected RED test alone does not establish an AI mistake.
+- [ ] D04 Match each incident to the faulty output, detecting check, fix SHA and resulting rule or reason no rule was needed.
 
 ### P1 — Verify remaining risks
 
@@ -222,7 +222,7 @@ Nghị owns `AGENTS.md` and `SELF_ASSESSMENT_REPORT.md`, and reviews the whole o
 
 **Candidate from PA2:** the assistant set `document.title` directly while a component rendered, in `src/App.jsx` at `ff07823`. ESLint reported "This value cannot be modified". Fixed in `6434757`, which moves the titles into effects.
 
-**Rules that can trace to an incident.** Section 5 of `HARNESS.md` proposes four, one for each incident: run lint before every commit (I1), run the contract checker after a change in `docs/api/` as soon as the code answers and read its notes (I2), name all four statuses in a rule that depends on the booking status (I3), and run a test that depends on timing at least five times (I4). Add each one in its own commit, add its row in section 4, and tell Đạt the commit for section 5. A rule that is not added needs a reason there. `88fca96` already covers the changed C5a assertion.
+**Rules that can trace to an incident.** Section 5 of `HARNESS.md` proposes four, one for each incident: run lint before every commit (I1), run the contract checker after a change in `docs/api/` as soon as the code answers and read its notes (I2), name all four statuses in a rule that depends on the booking status (I3), and run a test that depends on timing at least five times (I4). Add each one in its own commit, add its row in section 4, and tell Đạt the commit for section 5. A rule that is not added needs a reason there. A fifth comes from `454b09d`, which was a decision of the team: "Never change an assertion to make a test pass. If the test is wrong, say why in the commit and in `HARNESS.md`."
 
 **The short `AGENTS.md`** has about 500 words, down from almost 4,000. Keep the stack, the commands as in section 3, the conventions and the never list. Update the log template to the format above, and add the rules for English and for the review round. Remove the PA4 deadline, work orders and finished C5a instructions: Git keeps them. The never list is about this product, for example never commit `.env`, never edit or skip a test to make it pass, and never call the payment gateway outside its sandbox.
 
