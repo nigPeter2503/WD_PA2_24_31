@@ -224,6 +224,9 @@ The changes of 29 December 2026 leave these points open:
 - After a change of the opening hours the settings screen reminds the Superadmin of existing bookings, but it does not list them. A customer whose waiting booking is now outside the hours is told that the time is no longer free.
 - The settlement and the check of the seen schedule have not run against the live VNPay sandbox.
 - No test covers a booking that is cancelled while its previews are being uploaded. The contract asks for 404 and no stored file (`08-photos.md`).
+- A cancelled or refused payment has not been tried on the page of the VNPay sandbox. The tests use results that they sign themselves.
+- The screens changed on 29 December were checked for horizontal overflow at 360 px only, not at 768 and 1280 px.
+- `npm run seed` and `npm test` empty any database that this app created, without a question. The demo needs a database of its own.
 
 ## Manual business checks
 
