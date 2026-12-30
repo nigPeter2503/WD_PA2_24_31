@@ -333,6 +333,7 @@ From the repository root, list the history with `git log --follow --reverse --da
 | 2026-12-30 | PA#5 | `6588d86` | Required at least five runs and a record of every result for timing-dependent tests. | Expose results that vary with the race winner as in [I4](#i4-two-check-results-reported-wrongly-final-build). |
 | 2026-12-30 | PA#5 | `f522b98` | Documented that CI runs the listed scripts on every push. | PR #7 merged the workflow into `main` at `81b4529`. |
 | 2026-12-30 | PA#5 | `233f25d` | Restored owner approval before commits, pushes and merges, and restored Git identity and attribution rules. | Keep the approval requirements in [section 6](#6-human-gates) current. |
+| 2026-12-30 | PA#5 | `8bb2765` | Removed the clause on AI attribution in commit messages. | Decision of the project owner in the review of PR #8. |
 
 The entry titles above refer to [AI-LOG.md](AI-LOG.md). Three rule-to-evidence links are especially relevant:
 
