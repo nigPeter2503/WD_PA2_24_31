@@ -937,3 +937,17 @@ Changed: The entry "Minh's answers on `9dafd39` and the `Tool` lines" is wrong a
 Rejected: Listing the mistake that `a379340` corrected as a mistake of an assistant in section 5 of HARNESS.md. The work order of 23 December asked to keep the status of a finished shoot after a move, and Đạt had approved that decision. The code did what was asked.
 
 By hand: Đạt confirmed who wrote the code. An assistant compared the files.
+
+### 2026-12-30 — D08 and D10: human gates and open gaps
+
+Tool: Claude Code (Opus 5.6), one session for the evidence and another for the prompt, the check and the documents
+
+Asked for: List the steps that one command does not undo, who ran each one and where that is recorded, find work that the team kept for itself, and list what was never verified (entry 17 of brief.md).
+
+Kept: The table of steps with its people and commits, the PA#2 screenshots and checker results as the work kept by the team, and three new gaps for BACKEND.md.
+
+Changed: `b8d7bff` adds section 6 to HARNESS.md and `6e2faf5` adds the gaps to section 10 of BACKEND.md. The check compared the merges and the force push with the activity list of GitHub, and the quoted rule with `e9c3157`. The report also found that the entry on `9dafd39` was wrong, which the correction above records. "Independent review of pull request 5" repeats the same wrong explanation, so the correction holds for it too.
+
+Rejected: The setup of the React project as work kept by the team. Its entry has `Tool: None`, but nothing says that this was a choice. The sandbox payments of 28 December are not used either until Minh says whether it was one. The report's proposal to count the mistake corrected in `a379340` as a mistake of an assistant, was not taken over either, because the code followed a work order that an assistant had drafted and Đạt had approved.
+
+By hand: Đạt read and approved the prompt before the session started.
