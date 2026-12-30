@@ -937,3 +937,17 @@ Changed: After [run #1](https://github.com/nigPeter2503/WD_PA2_24_31/actions/run
 Rejected: None. Codex replayed Prettier 3.10.3 in memory on the 65 changed files from parent commit `274cc09`. All 65 outputs matched `4920b30` exactly.
 
 By hand: Minh ran `npm --prefix client run format:write` to format the 65 files. He then ran `npm --prefix client run format:check`, `npm --prefix client run lint` and `npm --prefix client run build` locally. All three checks returned exit code `0`. Minh pushed the commit and checked both client jobs in GitHub Actions.
+
+### 2026-12-30 — M02 Resolve the server formatting failures
+
+Tool: OpenAI Codex (GPT-6)
+
+Asked for: Verify the server formatting change, check the test results and distinguish Minh's work from the automated checks.
+
+Kept: Codex replayed Prettier 3.10.3 in memory on the 68 changed files from `91f4c65`. All 68 outputs matched `9f3c384` exactly, including 37 test and support files. This covered the three integrated C5a files. The original C5a revision `551d7dc` was unavailable locally and was not replayed.
+
+Changed: [Run #1](https://github.com/nigPeter2503/WD_PA2_24_31/actions/runs/52665753503) flagged 68 server files. After Minh's formatting commit `9f3c384`, [Server format](https://github.com/nigPeter2503/WD_PA2_24_31/actions/runs/52675429189/job/163016486861) passed. Codex verified that [Server tests](https://github.com/nigPeter2503/WD_PA2_24_31/actions/runs/52675429189/job/163016486764) passed 267 of 267 tests in 68.58 seconds with no skips, cancellations or todos.
+
+Rejected: None. Codex ran `npm --prefix server run format:check` locally (exit 0) and `npm --prefix server run lint` (exit 1). The 28 errors and 0 warnings matched [Server lint](https://github.com/nigPeter2503/WD_PA2_24_31/actions/runs/52675429189/job/163016486712). Lint fixes remain separate. Codex did not rerun HTTP tests locally because no disposable PostgreSQL 17 database was confirmed.
+
+By hand: Minh formatted the server files, ran checks, reviewed the changes for unintended logic edits, committed and pushed `9f3c384`, and shared the Actions run for verification.
