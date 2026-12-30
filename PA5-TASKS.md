@@ -13,12 +13,12 @@ PA5 documents how the team checks AI-assisted work, which mistakes those checks 
 | Owner | Branch | Responsibility | `HARNESS.md` sections | Estimated effort |
 |---|---|---|---|---:|
 | Ngô Gia Minh (24120095) | `pa5/quality-gates` | Design, implement and debug the automated checks | 2 The gates, 3 How to run them | 40% |
-| Nguyễn Đức Đạt (24120037), project owner | `pa5/backend-review` | Verify backend behavior and investigate incidents | 5 Self-review, 6 Human gates | 30% |
+| Nguyễn Đức Đạt (24120037) | `pa5/backend-review` | Verify backend behavior and investigate incidents | 5 Self-review, 6 Human gates | 30% |
 | Tô Lãng Nghị (24120101) | `pa5/ai-dossier` | Trace rules and AI use through Git and review the dossier | 1 Team, 4 Rules file timeline, 7 What we would change | 30% |
 
 Each member writes and commits their own sections of `HARNESS.md` and their own `AI-LOG.md` entries. Only Nghị edits `AGENTS.md` and `SELF_ASSESSMENT_REPORT.md`. Only Đạt edits `BACKEND.md`. Only Minh edits package files, lint and formatter settings and the workflow.
 
-**Approved by the project owner on 29 December 2026:** adding Prettier to `client/` and `server/`, and ESLint with `@eslint/js` and `globals` to `server/`. Any other package needs a new approval.
+**Approved by Đạt on 29 December 2026:** adding Prettier to `client/` and `server/`, and ESLint with `@eslint/js` and `globals` to `server/`. Any other package needs a new approval.
 
 ## What the rubric scores
 
@@ -50,7 +50,7 @@ Follow these steps for every task.
 
 When you use an assistant, give it the task id, the rubric row and the files it may edit. Ask for the SHA or the command behind each claim, and check that yourself before you accept it.
 
-**Stop and ask the project owner** before you install another package, change a test, change the contract, switch off a lint rule, delete a branch or touch a file that another member owns. Formatting and lint fixes may touch test files, but never an assertion.
+**Stop and ask Đạt**, who approves whether a change is feasible and fits the project, before you install another package, change a test, change the contract, switch off a lint rule, delete a branch or touch a file that another member owns. Formatting and lint fixes may touch test files, but never an assertion.
 
 ## Writing standard
 
@@ -194,7 +194,7 @@ The rubric asks for a red run or commit for every gate in section 2. The client 
 - [x] D01 Compare original RED tests with implementation commits and subsequent GREEN runs.
 - [x] D02 Review the C5a date-only move assertion. Distinguish the original replay from the corrected integration suite, and write the reason for the change for `HARNESS.md`.
 - [x] D03 Identify at least two incidents from PA4 or from the fixes of 29 December, with evidence of an assistant mistake. Include an automated detection if available. An expected RED test alone does not establish an AI mistake.
-- [ ] D04 Match each incident to the faulty output, detecting check, fix SHA and resulting rule or reason no rule was needed.
+- [x] D04 Match each incident to the faulty output, detecting check, fix SHA and resulting rule or reason no rule was needed.
 
 ### P1 — Verify remaining risks
 
@@ -202,7 +202,7 @@ The rubric asks for a red run or commit for every gate in section 2. The client 
 - [x] D06 Verify data persists across a server restart without reseeding.
 - [x] D07 Review secret exposure across Git history. Report findings without copying secret values.
 - [ ] D08 Document who controlled irreversible operations and where each decision is recorded. Include one deliberately non-delegated task with a matching AI log entry.
-- [ ] D09 Write and commit sections 5–6 of `HARNESS.md` and check the incident references against Git.
+- [x] D09 Write and commit sections 5–6 of `HARNESS.md` and check the incident references against Git.
 - [x] D10 List remaining verification gaps, including any untested browser flows or viewport widths.
 
 **Done when** section 5 has at least three incidents together with the one from N07, and section 6 names a person and a record for every step. Identify the exact revision and environment for each reported test result.

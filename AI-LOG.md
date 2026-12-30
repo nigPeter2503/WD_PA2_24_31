@@ -1305,3 +1305,227 @@ Changed: `b3b526f` adds the Admin's conversation list to the pages of the overfl
 Rejected: New messages for these two commits. They describe who did a step and do not credit a tool with the commit.
 
 By hand: Đạt decided to keep both messages and approved the 11 commits before the push.
+
+### 2026-12-30 — N07 · Reproduce the PA2 render error
+
+Tool: Codex (GPT-6.3 Astra)
+
+Asked for: Reproduce the PA2 render error for the private handoff.
+
+Kept: Separate clean installs and lint runs on Node 24.19.0.
+
+Changed: At `ff07823` lint exited 1 at src/App.jsx:21. At `6434757` it exited 0 after title updates moved into effects.
+
+Rejected: A new lint rule because react-hooks/immutability already detected it.
+
+By hand: None reported for this assistant task. Team review pending.
+
+### 2026-12-30 — N02 · Complete sections 1 and 7
+
+Tool: Codex (GPT-6.3 Astra)
+
+Asked for: Complete sections 1 and 7 for the private handoff.
+
+Kept: The reviewed outline and PR 3 corrections.
+
+Changed: `863458e` records contributions and lessons from the replay, C5a and the log rewrite.
+
+Rejected: Attributing pending sections to completed work.
+
+By hand: None reported for this assistant task. Team review pending.
+
+### 2026-12-30 — N05 · Shorten the rules and trace their history
+
+Tool: Codex (GPT-6.3 Astra)
+
+Asked for: Shorten the rules and trace their history for the private handoff.
+
+Kept: The commands from the manifests and workflow at `20fe913`.
+
+Changed: `bbaae03` and `a509f7f` replace obsolete instructions and add peer review. `9b0ffac` records both changes.
+
+Rejected: Claiming these scripts already exist on the base branch.
+
+By hand: None reported for this assistant task. Team review pending.
+
+### 2026-12-30 — N06 · Audit earlier log coverage
+
+Tool: Codex (GPT-6.3 Astra)
+
+Asked for: Audit earlier log coverage for the private handoff.
+
+Kept: All earlier entries and their original dates.
+
+Changed: The three local archive logs matched the main prefix after newline normalization and trimming. F1c, reminder refusal and F02 matched the recorded commits.
+
+Rejected: Inferring individual prompt authorship from Git alone.
+
+By hand: None reported for this assistant task. Team review pending.
+
+### 2026-12-30 — N08 · Check available PA5 peer entries
+
+Tool: Codex (GPT-6.3 Astra)
+
+Asked for: Check available PA5 peer entries for the private handoff.
+
+Kept: The shared log prefix at `9b75e9e`.
+
+Changed: At `20fe913` and `aef00e1` all 12 additional entries have six fields. The original C5a count depends on the race winner.
+
+Rejected: Treating historical runs as independent reruns.
+
+By hand: None reported for this assistant task. Team review pending.
+
+### 2026-12-30 — N01 and N09 · Map the rubric and draft estimates
+
+Tool: Codex (GPT-6.3 Astra)
+
+Asked for: Map the rubric and draft estimates for the private handoff.
+
+Kept: Six criteria worth 100 points.
+
+Changed: `6facd7d` lists gaps and provisional marks for review.
+
+Rejected: Using this estimate as a signed submission score.
+
+By hand: None reported for this assistant task. Team review pending.
+
+### 2026-12-30 — N10 and N11 · Check available references and section coverage
+
+Tool: Codex (GPT-6.3 Astra)
+
+Asked for: Check available references and section coverage for the private handoff.
+
+Kept: The seven headings and ten historical rules changes.
+
+Changed: Section 4 now has two PA5 rows. Sections 2, 3, 5 and 6 still require integration.
+
+Rejected: Final sign-off before the peer sections and CI evidence are available.
+
+By hand: None reported for this assistant task. Team review pending.
+
+### 2026-12-30 — N11 · Integrate the quality gates into the dossier
+
+Tool: Codex (GPT-6)
+
+Asked for: Resolve the integration finding from Minh's PR #8 review.
+
+Kept: Both parent histories, all quality gate files and both sets of PA#5 log entries.
+
+Changed: `c47b53a` merges `81b4529` and appends the seven dossier entries after the complete main log. Verified both parent log versions against their blob IDs before writing the combined log.
+
+Rejected: Taking either side alone when resolving the log conflict.
+
+By hand: None for this assistant run.
+
+### 2026-12-30 — N05 · Reconcile the rules with the integrated dossier
+
+Tool: Codex (GPT-6)
+
+Asked for: Align the gate commands, incident I2 and the human approval references.
+
+Kept: The verified rules history and the existing review rotation.
+
+Changed: `176f75d` links the actual gate setup and names how to run the checker for I2. `fde587d` records that change and links the historical permission rule and the current review rules.
+
+Rejected: Keeping a reference to section 12 of the shortened rules file.
+
+By hand: None for this assistant run.
+
+### 2026-12-30 — N09 and N10 · Refresh the provisional assessment evidence
+
+Tool: Codex (GPT-6)
+
+Asked for: Update the score rationale to reflect the evidence from the integrated quality gate, self-review and human gate sections.
+
+Kept: The team's six rubric categories and the provisional 60/100 estimate.
+
+Changed: `a922b59` cites the five passing CI jobs on `81b4529`, the rehearsal at `0650f45` and the recorded failure and recovery evidence. It names the incident decisions and final verification still pending.
+
+Rejected: Treating green CI on main as the final-tag rehearsal or marking the score as agreed.
+
+By hand: None for this assistant run. Team sign-off is pending.
+
+### 2026-12-30 — Apply the incident and review rules
+
+Tool: Codex (GPT-6)
+
+Asked for: Address Đạt's remaining rules and CI findings in PR #8.
+
+Kept: The checker rule in `176f75d` and the assertion rule in `bbaae03`.
+
+Changed: `348d610`, `edbff0f` and `6588d86` add I1, I3 and I4 in separate commits. `f522b98` documents CI on every push. `233f25d` restores owner approval, Git identity and commit attribution rules. Both package lint scripts passed locally.
+
+Rejected: Combining the three incident rules in a single commit.
+
+By hand: Đạt identified the missing rules in the PR review.
+
+### 2026-12-30 — Record push attribution
+
+Tool: Codex (GPT-6)
+
+Asked for: Resolve who operated the five ordinary pushes and the 11 November force push for `bob35306`.
+
+Kept: The GitHub event counts and the old and new tips, `fff6158` and `ea92e95`.
+
+Changed: `3750b40` records Nghị's confirmation in HARNESS §6. The two tips diverge from `bda59df`, with two commits on the old side and one Screen 2 documentation commit on the replacement side.
+
+Rejected: Recording a presumed reason for the force push as established fact.
+
+By hand: Nghị confirmed that an assistant ran all five ordinary pushes and that he ran the force push. The reason at the time was not confirmed.
+
+### 2026-12-30 — Reconcile contributions and propose revised marks
+
+Tool: Codex (GPT-6)
+
+Asked for: Credit each member's work and reassess PA#5 after integrating the gates.
+
+Kept: The planned 40/30/30 shares, the six rubric criteria and their evidence.
+
+Changed: `3750b40` adds the completed work to HARNESS §1 and reconciles §§4–5 with the rules commits. `851559a` proposes 83/100 across the six criteria and records the remaining checks.
+
+Rejected: Reusing the pre-integration estimate or reporting the revised estimate as a team decision.
+
+By hand: Nghị confirmed that team agreement is still pending.
+
+### 2026-12-30 — Finish the dossier sections of pull request 8
+
+Tool: Claude Code (Opus 5.6)
+
+Asked for: Make the corrections that were still open in the review of pull request 8, except the self-assessment, so that the dossier can be merged.
+
+Kept: Nghị's rules for I1, I3 and I4, the answers about the pushes, and the first paragraph of section 7.
+
+Changed: `69ad47d` merges `main` and keeps the log entries of both sides. `7091a53` adds the parts of GradStudio from PA#2 to PA#4 to section 1. It also replaces `3a3ad7d`, which was named as Đạt's work although Minh made that commit. `a439012` reduces section 7 to one gate, as the rubric asks. `8bb2765` takes the clause on AI attribution out of AGENTS.md, and `80cffb6` adds that change to the timeline. `4de27b6` adds the merges of pull requests 7 and 9 to section 6. `0969174` ticks D04 and D09: all commits named in sections 5 and 6 exist, and each rule of section 5 matches the commit that it names.
+
+Rejected: The paragraphs of section 7 on the race test and the log format. The rubric asks for one paragraph on one gate.
+
+By hand: Đạt decided to leave the clause on AI attribution out and to keep the self-assessment for the end. Đạt gave the order for the merges of pull requests 7 and 9.
+
+### 2026-12-30 — Independent review of the dossier sections
+
+Tool: Claude Code (Opus 5.6), the separate agent that also reviewed pull requests 4 to 6 and 9
+
+Asked for: Compare pull request 8 with the rubric, the history and `main` before the new commits are pushed.
+
+Kept: The merge with `main`, the 19 rows of the timeline, the four rules of section 5 and the commits named for each member.
+
+Changed: `647d426` corrects section 6. It named a version of the rules from 28 December for steps that are older, and it now says that the five pushes from `bob35306` went against the first rules file. `6415e0a` corrects two records in the table and removes a guess about the force push. `4a57386` adds the work of 29 December and the receipt to section 1. `f415321` names the project owner in AGENTS.md, and `40ea498` adds that change to the timeline. The previous entry says that all commits named in sections 5 and 6 exist. One of them, `fff6158`, opens on GitHub only, because the force push took it off `main`.
+
+Rejected: Nothing from the review.
+
+By hand: Nghị approved pull requests 7 and 9 on GitHub. An assistant ran the merge commands of both with Đạt's account, each time on Đạt's order.
+
+### 2026-12-30 — Correction: the scope of Đạt's approval
+
+Tool: Claude Code (Opus 5.6)
+
+Asked for: Correct the approval rule. Đạt is not the project owner and approves within one scope: whether a change is feasible and fits the project.
+
+Kept: The rule that every commit, push and merge needs an explicit approval.
+
+Changed: `50018df` replaces the title in AGENTS.md by that scope. `f415321` had added the title after the review. `7048fee` uses the same wording in the timeline and in sections 5 and 6 of HARNESS.md. `1a3ea5e` takes the title out of PA5-TASKS.md.
+
+Rejected: Editing the earlier entries, prompts and commit messages that call Đạt the project owner. They stay as they were written, and this entry corrects them.
+
+By hand: Đạt read the list of commits before the push, found the wrong title and gave the scope of the approval.
