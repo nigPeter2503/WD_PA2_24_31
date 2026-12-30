@@ -75,8 +75,9 @@ const PREMIUM = {
 export const EVENING = {
   ...PREMIUM,
   time: '18:00',
-  text: 'Chào Khánh, khung 09:00 đang trùng lịch của Mai. Mai bận 08:00–12:00. Studio đề xuất makeup 17:00–18:00 '
-    + 'với Mai, sau đó chụp 18:00–20:00 với Tuấn tại Phòng B.',
+  text:
+    'Chào Khánh, khung 09:00 đang trùng lịch của Mai. Mai bận 08:00–12:00. Studio đề xuất makeup 17:00–18:00 ' +
+    'với Mai, sau đó chụp 18:00–20:00 với Tuấn tại Phòng B.',
 };
 export const EVENING_PLAN = [makeup('17:00', '18:00'), shoot('18:00', '20:00', TUAN, ROOM_B)];
 
@@ -84,8 +85,9 @@ export const EVENING_PLAN = [makeup('17:00', '18:00'), shoot('18:00', '20:00', T
 export const AFTERNOON = {
   ...PREMIUM,
   time: '14:00',
-  text: 'Chào Linh, khung 09:00 đang trùng lịch của Mai. Mai bận 08:00–12:00. Studio đề xuất makeup 13:00–14:00 '
-    + 'với Mai, sau đó chụp 14:00–16:00 với Tuấn tại Phòng B.',
+  text:
+    'Chào Linh, khung 09:00 đang trùng lịch của Mai. Mai bận 08:00–12:00. Studio đề xuất makeup 13:00–14:00 ' +
+    'với Mai, sau đó chụp 14:00–16:00 với Tuấn tại Phòng B.',
 };
 export const AFTERNOON_PLAN = [makeup('13:00', '14:00'), shoot('14:00', '16:00', TUAN, ROOM_B)];
 
@@ -128,9 +130,11 @@ export function afterProposal(before, { date, packageId, text = null }, mileston
 // proposal shows the new status, and nothing else of the older messages changes.
 export function afterAnswer(before, customer, proposalId, answer, text = null) {
   const isAgreed = answer === 'agree';
-  const messages = before.messages.map((message) => (message.proposal?.id === proposalId
-    ? { ...message, proposal: { ...message.proposal, status: isAgreed ? 'Đã đồng ý' : 'Đã từ chối' } }
-    : message));
+  const messages = before.messages.map((message) =>
+    message.proposal?.id === proposalId
+      ? { ...message, proposal: { ...message.proposal, status: isAgreed ? 'Đã đồng ý' : 'Đã từ chối' } }
+      : message,
+  );
   const { proposal } = messages.find((message) => message.proposal?.id === proposalId);
   return afterMessage(
     { ...before, agreedProposalId: isAgreed ? proposalId : before.agreedProposalId, messages },
@@ -198,7 +202,9 @@ function createApi(c2b, client) {
 // --- Two answers at once -------------------------------------------------------
 
 async function countWaitingSessions(pool) {
-  const { rows: [{ count }] } = await pool.query(
+  const {
+    rows: [{ count }],
+  } = await pool.query(
     `SELECT count(*)::int AS count FROM pg_stat_activity
       WHERE datname = current_database() AND cardinality(pg_blocking_pids(pid)) > 0`,
   );
@@ -212,25 +218,31 @@ async function countWaitingSessions(pool) {
 // waiting. That number is only reported: how the server waits is its own choice.
 export async function answerAtOnce(c2b, conversationId, proposalId, sendAll) {
   let outcomes;
-  const waiting = await guarded('Holding the rows', () => withTransaction(c2b.pool, async (client) => {
-    await client.query("SET LOCAL lock_timeout = '5s'");
-    await client.query('SELECT 1 FROM gradstudio.conversations WHERE id = $1 FOR UPDATE', [conversationId]);
-    await client.query('SELECT 1 FROM gradstudio.proposals WHERE id = $1 FOR UPDATE', [proposalId]);
+  const waiting = await guarded('Holding the rows', () =>
+    withTransaction(c2b.pool, async (client) => {
+      await client.query("SET LOCAL lock_timeout = '5s'");
+      await client.query('SELECT 1 FROM gradstudio.conversations WHERE id = $1 FOR UPDATE', [conversationId]);
+      await client.query('SELECT 1 FROM gradstudio.proposals WHERE id = $1 FOR UPDATE', [proposalId]);
 
-    const requests = sendAll();
-    // Takes every error at once, so that none is left without a handler.
-    outcomes = Promise.allSettled(requests);
-    let isAnswered = false;
-    Promise.race(requests).catch(() => {}).finally(() => { isAnswered = true; });
+      const requests = sendAll();
+      // Takes every error at once, so that none is left without a handler.
+      outcomes = Promise.allSettled(requests);
+      let isAnswered = false;
+      Promise.race(requests)
+        .catch(() => {})
+        .finally(() => {
+          isAnswered = true;
+        });
 
-    const giveUpAt = Date.now() + BARRIER_TIMEOUT_MS;
-    let seen = 0;
-    while (!isAnswered && seen < requests.length && Date.now() < giveUpAt) {
-      await delay(BARRIER_POLL_MS);
-      seen = Math.max(seen, await countWaitingSessions(c2b.pool));
-    }
-    return seen;
-  }));
+      const giveUpAt = Date.now() + BARRIER_TIMEOUT_MS;
+      let seen = 0;
+      while (!isAnswered && seen < requests.length && Date.now() < giveUpAt) {
+        await delay(BARRIER_POLL_MS);
+        seen = Math.max(seen, await countWaitingSessions(c2b.pool));
+      }
+      return seen;
+    }),
+  );
   const responses = (await outcomes).map(({ value, reason }) => {
     if (reason) {
       throw reason;
@@ -273,7 +285,9 @@ export async function collectRefusals(c2b, cases) {
 // proposals with their milestones and the messages that carry them.
 export async function readStoredChat(c2b, conversationId) {
   const { status, messages } = await guarded('Reading the chat', async () => {
-    const { rows: [chat] } = await c2b.pool.query(
+    const {
+      rows: [chat],
+    } = await c2b.pool.query(
       `SELECT c.status,
               (SELECT json_agg(json_build_object('id', m.id, 'number', m.number, 'kind', m.kind,
                                                  'senderId', m.sender_id, 'proposalId', m.proposal_id) ORDER BY m.number)
@@ -292,7 +306,11 @@ export function storedChat(expected) {
   return {
     status: expected.status,
     messages: messages.map(({ id, number, kind, senderId, proposal }) => ({
-      id, number, kind, senderId, proposalId: proposal?.id ?? null,
+      id,
+      number,
+      kind,
+      senderId,
+      proposalId: proposal?.id ?? null,
     })),
     proposals: proposalsOf(expected).map(({ id, status, date, packageId, milestones }, index) => ({
       id,
@@ -301,9 +319,15 @@ export function storedChat(expected) {
       date,
       packageId,
       milestones: milestones.map(({ staffName, ...milestone }) => milestone),
-      messages: messages.filter(({ proposal }) => proposal?.id === id)
+      messages: messages
+        .filter(({ proposal }) => proposal?.id === id)
         .map(({ number, kind, senderId, text, sentAt, ...message }) => ({
-          id: message.id, number, kind, senderId, text, sentAt,
+          id: message.id,
+          number,
+          kind,
+          senderId,
+          text,
+          sentAt,
         })),
     })),
   };

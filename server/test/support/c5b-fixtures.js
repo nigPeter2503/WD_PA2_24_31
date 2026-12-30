@@ -91,7 +91,15 @@ export const RELINKED_1021 = {
   extras: [{ id: 'ex-ao-dai', name: 'Thuê áo dài', price: 200_000 }],
   date: '2026-10-10',
   milestones: [
-    { kind: 'shoot', from: '09:00', to: '10:30', staffId: 'u-tuan', staffName: 'Tuấn', roomId: 'room-b', place: 'Phòng B' },
+    {
+      kind: 'shoot',
+      from: '09:00',
+      to: '10:30',
+      staffId: 'u-tuan',
+      staffName: 'Tuấn',
+      roomId: 'room-b',
+      place: 'Phòng B',
+    },
   ],
   price: 1_490_000,
   deposit: 447_000,
@@ -168,7 +176,8 @@ function createApi(c5b, client) {
     return guarded('The HTTP request', async () => request.timeout(REQUEST_TIMEOUT));
   };
   return {
-    setLink: (caller, id, body, search = '') => send(client.put(`/api/bookings/${id}/final-link${search}`), caller, body),
+    setLink: (caller, id, body, search = '') =>
+      send(client.put(`/api/bookings/${id}/final-link${search}`), caller, body),
     receive: (caller, id, search = '') => send(client.post(`/api/bookings/${id}/receive${search}`), caller),
     bookings: (caller) => send(client.get('/api/bookings'), caller),
     booking: (caller, id) => send(client.get(`/api/bookings/${id}`), caller),
@@ -179,7 +188,9 @@ function createApi(c5b, client) {
 // --- Two receipts at once ------------------------------------------------------
 
 async function countWaitingSessions(pool) {
-  const { rows: [{ count }] } = await pool.query(
+  const {
+    rows: [{ count }],
+  } = await pool.query(
     `SELECT count(*)::int AS count FROM pg_stat_activity
       WHERE datname = current_database() AND cardinality(pg_blocking_pids(pid)) > 0`,
   );
@@ -196,25 +207,31 @@ export async function sendTogether(c5b, bookingId, sendAll) {
   let settled;
   let waiting;
   try {
-    waiting = await guarded('Holding the booking', () => withTransaction(c5b.pool, async (client) => {
-      // The server lets go by itself if this process stops while it holds the row.
-      await client.query("SET LOCAL lock_timeout = '5s'; SET LOCAL idle_in_transaction_session_timeout = '10s'");
-      await client.query('SELECT 1 FROM gradstudio.bookings WHERE id = $1 FOR UPDATE', [bookingId]);
+    waiting = await guarded('Holding the booking', () =>
+      withTransaction(c5b.pool, async (client) => {
+        // The server lets go by itself if this process stops while it holds the row.
+        await client.query("SET LOCAL lock_timeout = '5s'; SET LOCAL idle_in_transaction_session_timeout = '10s'");
+        await client.query('SELECT 1 FROM gradstudio.bookings WHERE id = $1 FOR UPDATE', [bookingId]);
 
-      const requests = sendAll();
-      // Takes every error at once, so that none is left without a handler.
-      outcomes = Promise.allSettled(requests);
-      let isAnswered = false;
-      Promise.race(requests).catch(() => {}).finally(() => { isAnswered = true; });
+        const requests = sendAll();
+        // Takes every error at once, so that none is left without a handler.
+        outcomes = Promise.allSettled(requests);
+        let isAnswered = false;
+        Promise.race(requests)
+          .catch(() => {})
+          .finally(() => {
+            isAnswered = true;
+          });
 
-      const giveUpAt = Date.now() + BARRIER_TIMEOUT_MS;
-      let seen = 0;
-      while (!isAnswered && seen < requests.length && Date.now() < giveUpAt) {
-        await delay(BARRIER_POLL_MS);
-        seen = Math.max(seen, await countWaitingSessions(c5b.pool));
-      }
-      return seen;
-    }));
+        const giveUpAt = Date.now() + BARRIER_TIMEOUT_MS;
+        let seen = 0;
+        while (!isAnswered && seen < requests.length && Date.now() < giveUpAt) {
+          await delay(BARRIER_POLL_MS);
+          seen = Math.max(seen, await countWaitingSessions(c5b.pool));
+        }
+        return seen;
+      }),
+    );
   } finally {
     // The row is free here, also after an error. Every request has a time limit.
     settled = await outcomes;
@@ -246,23 +263,37 @@ export function readStoredBookings(c5b) {
 // The rows behind the seeded bookings with the changed one in its place. Every
 // booking of the seed is at its first schedule version.
 export function storedBookings(changed) {
-  return replaceIn(ALL_SEEDED, changed).map(({
-    id, customerId, conversationId, packageId, groupSize, date, price, deposit, remainder, status, paymentStatus, note, finalLink,
-  }) => ({
-    id,
-    number: Number(id.slice('GS-'.length)),
-    customerId,
-    conversationId,
-    packageId,
-    groupSize,
-    date,
-    price,
-    deposit,
-    remainder,
-    status,
-    paymentStatus,
-    note,
-    finalLink,
-    scheduleVersion: 1,
-  }));
+  return replaceIn(ALL_SEEDED, changed).map(
+    ({
+      id,
+      customerId,
+      conversationId,
+      packageId,
+      groupSize,
+      date,
+      price,
+      deposit,
+      remainder,
+      status,
+      paymentStatus,
+      note,
+      finalLink,
+    }) => ({
+      id,
+      number: Number(id.slice('GS-'.length)),
+      customerId,
+      conversationId,
+      packageId,
+      groupSize,
+      date,
+      price,
+      deposit,
+      remainder,
+      status,
+      paymentStatus,
+      note,
+      finalLink,
+      scheduleVersion: 1,
+    }),
+  );
 }

@@ -34,9 +34,7 @@ export function handleError(error, req, res, next) {
     res.destroy();
     return;
   }
-  const known = error instanceof ApiError
-    ? error
-    : new ApiError(500, 'SERVER_ERROR', SERVER_ERROR_MESSAGE);
+  const known = error instanceof ApiError ? error : new ApiError(500, 'SERVER_ERROR', SERVER_ERROR_MESSAGE);
   const body = { code: known.code, message: known.message };
   if (known.status === 400 && known.fields) {
     body.fields = known.fields;

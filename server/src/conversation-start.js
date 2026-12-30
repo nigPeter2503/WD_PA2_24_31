@@ -29,8 +29,11 @@ async function requireNoOpenConversation(client, customerId) {
     [customerId],
   );
   if (rowCount > 0) {
-    throw new ApiError(409, 'ALREADY_EXISTS',
-      'Bạn đang có cuộc trò chuyện chưa kết thúc với studio, hãy gửi yêu cầu trong cuộc trò chuyện đó.');
+    throw new ApiError(
+      409,
+      'ALREADY_EXISTS',
+      'Bạn đang có cuộc trò chuyện chưa kết thúc với studio, hãy gửi yêu cầu trong cuộc trò chuyện đó.',
+    );
   }
 }
 

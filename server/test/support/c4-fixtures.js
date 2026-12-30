@@ -68,7 +68,10 @@ function byId(a, b) {
 }
 
 function extrasOf(ids) {
-  return CATALOG.extras.filter(({ id }) => ids.includes(id)).map(({ id, name, price }) => ({ id, name, price })).sort(byId);
+  return CATALOG.extras
+    .filter(({ id }) => ids.includes(id))
+    .map(({ id, name, price }) => ({ id, name, price }))
+    .sort(byId);
 }
 
 const PAID = {
@@ -92,9 +95,17 @@ function paid(bookingId, number, kind, amount) {
   };
 }
 
-function seeded(id, customer, packageId, [status, paymentStatus], date, milestones, [price, deposit, remainder], note, {
-  conversationId = null, extraIds = [], finalLink = null, payments = [],
-} = {}) {
+function seeded(
+  id,
+  customer,
+  packageId,
+  [status, paymentStatus],
+  date,
+  milestones,
+  [price, deposit, remainder],
+  note,
+  { conversationId = null, extraIds = [], finalLink = null, payments = [] } = {},
+) {
   return {
     id,
     status,
@@ -120,27 +131,76 @@ const UNPAID = ['Chờ cọc 30%', 'Chưa thanh toán'];
 
 // Section 5 of README.md, as GET /api/bookings/:id shows them.
 export const BOOKINGS = {
-  gs1018: seeded('GS-1018', USERS.linh, 'pk-portrait-cv-basic', UNPAID, '2026-10-30',
-    [shoot('10:00', '11:00', TUAN, ROOM_B)], [690_000, 207_000, 483_000], 'Ảnh thẻ và ảnh CV nền xanh nhạt.'),
-  gs1019: seeded('GS-1019', USERS.linh, 'pk-graduation-premium', ['Đã đặt lịch', 'Đã cọc 30%'], '2026-10-23',
-    [makeup('13:00', '14:00'), shoot('14:00', '16:00', TUAN, ROOM_B)], [1_800_000, 540_000, 1_260_000],
-    'Chụp cùng áo cử nhân của khoa.', { payments: [paid('GS-1019', 1, 'deposit', 540_000)] }),
-  gs1020: seeded('GS-1020', USERS.khanh, 'pk-portrait-cv-basic', ['Đã đặt lịch', 'Đã thanh toán đủ'], '2026-10-17',
-    [shoot('10:00', '11:00', HA, ROOM_A)], [690_000, 207_000, 483_000], 'Ảnh hồ sơ nền xám, áo vest.',
-    { payments: [paid('GS-1020', 1, 'deposit', 207_000), paid('GS-1020', 2, 'remainder', 483_000)] }),
-  gs1021: seeded('GS-1021', USERS.giaHan, 'pk-portrait-couple', ['Hoàn thành', 'Đã thanh toán đủ'], '2026-10-10',
-    [shoot('09:00', '10:30', TUAN, ROOM_B)], [1_490_000, 447_000, 1_043_000], 'Hai bạn mặc áo dài đôi màu xanh.', {
+  gs1018: seeded(
+    'GS-1018',
+    USERS.linh,
+    'pk-portrait-cv-basic',
+    UNPAID,
+    '2026-10-30',
+    [shoot('10:00', '11:00', TUAN, ROOM_B)],
+    [690_000, 207_000, 483_000],
+    'Ảnh thẻ và ảnh CV nền xanh nhạt.',
+  ),
+  gs1019: seeded(
+    'GS-1019',
+    USERS.linh,
+    'pk-graduation-premium',
+    ['Đã đặt lịch', 'Đã cọc 30%'],
+    '2026-10-23',
+    [makeup('13:00', '14:00'), shoot('14:00', '16:00', TUAN, ROOM_B)],
+    [1_800_000, 540_000, 1_260_000],
+    'Chụp cùng áo cử nhân của khoa.',
+    { payments: [paid('GS-1019', 1, 'deposit', 540_000)] },
+  ),
+  gs1020: seeded(
+    'GS-1020',
+    USERS.khanh,
+    'pk-portrait-cv-basic',
+    ['Đã đặt lịch', 'Đã thanh toán đủ'],
+    '2026-10-17',
+    [shoot('10:00', '11:00', HA, ROOM_A)],
+    [690_000, 207_000, 483_000],
+    'Ảnh hồ sơ nền xám, áo vest.',
+    { payments: [paid('GS-1020', 1, 'deposit', 207_000), paid('GS-1020', 2, 'remainder', 483_000)] },
+  ),
+  gs1021: seeded(
+    'GS-1021',
+    USERS.giaHan,
+    'pk-portrait-couple',
+    ['Hoàn thành', 'Đã thanh toán đủ'],
+    '2026-10-10',
+    [shoot('09:00', '10:30', TUAN, ROOM_B)],
+    [1_490_000, 447_000, 1_043_000],
+    'Hai bạn mặc áo dài đôi màu xanh.',
+    {
       conversationId: 'c-gia-han',
       extraIds: ['ex-ao-dai'],
       finalLink: 'https://files.gradstudio.test/GS-1021',
       payments: [paid('GS-1021', 1, 'deposit', 447_000), paid('GS-1021', 2, 'remainder', 1_043_000)],
-    }),
-  gs1022: seeded('GS-1022', USERS.khanh, 'pk-portrait-cv-basic', ['Đã đặt lịch', 'Đã cọc 30%'], '2026-10-24',
-    [shoot('16:30', '17:30', TUAN, ROOM_A)], [690_000, 207_000, 483_000], 'Ảnh CV nền trắng, áo sơ mi.',
-    { payments: [paid('GS-1022', 1, 'deposit', 207_000)] }),
-  gs1023: seeded('GS-1023', USERS.giaHuy, 'pk-graduation-group', UNPAID, '2026-10-31',
-    [shoot('08:00', '11:00', HA, ROOM_A)], [3_350_000, 1_005_000, 2_345_000], 'Nhóm 5 bạn, cần thêm 1 áo cử nhân.',
-    { extraIds: ['ex-gown'] }),
+    },
+  ),
+  gs1022: seeded(
+    'GS-1022',
+    USERS.khanh,
+    'pk-portrait-cv-basic',
+    ['Đã đặt lịch', 'Đã cọc 30%'],
+    '2026-10-24',
+    [shoot('16:30', '17:30', TUAN, ROOM_A)],
+    [690_000, 207_000, 483_000],
+    'Ảnh CV nền trắng, áo sơ mi.',
+    { payments: [paid('GS-1022', 1, 'deposit', 207_000)] },
+  ),
+  gs1023: seeded(
+    'GS-1023',
+    USERS.giaHuy,
+    'pk-graduation-group',
+    UNPAID,
+    '2026-10-31',
+    [shoot('08:00', '11:00', HA, ROOM_A)],
+    [3_350_000, 1_005_000, 2_345_000],
+    'Nhóm 5 bạn, cần thêm 1 áo cử nhân.',
+    { extraIds: ['ex-gown'] },
+  ),
 };
 
 const { gs1018, gs1019, gs1020, gs1021, gs1022, gs1023 } = BOOKINGS;
@@ -167,8 +227,24 @@ export const GS_1024 = {
   extras: [],
   date: '2026-10-24',
   milestones: [
-    { kind: 'makeup', from: '13:00', to: '14:00', staffId: 'u-mai', staffName: 'Mai', roomId: null, place: 'Khu makeup' },
-    { kind: 'shoot', from: '14:00', to: '16:00', staffId: 'u-tuan', staffName: 'Tuấn', roomId: 'room-b', place: 'Phòng B' },
+    {
+      kind: 'makeup',
+      from: '13:00',
+      to: '14:00',
+      staffId: 'u-mai',
+      staffName: 'Mai',
+      roomId: null,
+      place: 'Khu makeup',
+    },
+    {
+      kind: 'shoot',
+      from: '14:00',
+      to: '16:00',
+      staffId: 'u-tuan',
+      staffName: 'Tuấn',
+      roomId: 'room-b',
+      place: 'Phòng B',
+    },
   ],
   price: 1_800_000,
   deposit: 540_000,
@@ -225,9 +301,13 @@ export function afterProposal(before, { body, milestones }) {
 
 // A booking made from the agreement of a conversation. The money is written in
 // the test: [price, deposit, remainder].
-export function newBooking(id, chat, { body: { date, packageId }, milestones }, [price, deposit, remainder], {
-  extraIds = [], groupSize = null, note = null,
-} = {}) {
+export function newBooking(
+  id,
+  chat,
+  { body: { date, packageId }, milestones },
+  [price, deposit, remainder],
+  { extraIds = [], groupSize = null, note = null } = {},
+) {
   return {
     id,
     status: 'Chờ cọc 30%',
@@ -298,7 +378,8 @@ function createApi(c4, client) {
   return {
     book: (caller, body, search = '') => send(client.post(`/api/bookings${search}`), caller, body),
     bookings: (caller, search = '', body = undefined) => send(client.get(`/api/bookings${search}`), caller, body),
-    booking: (caller, id, search = '', body = undefined) => send(client.get(`/api/bookings/${id}${search}`), caller, body),
+    booking: (caller, id, search = '', body = undefined) =>
+      send(client.get(`/api/bookings/${id}${search}`), caller, body),
     propose: (caller, id, body) => send(client.post(`/api/conversations/${id}/proposals`), caller, body),
     answer: (caller, id, body) => send(client.post(`/api/proposals/${id}/answer`), caller, body),
     chat: (caller, id) => send(client.get(`/api/conversations/${id}`), caller),
@@ -314,14 +395,39 @@ function createApi(c4, client) {
 // shown, because it could be one that must stay private. Its name stays, so an
 // answer with a field too many never equals an expected one.
 const KNOWN_FIELDS = new Set([
-  'error', 'code', 'message', 'fields', 'body', 'conversationId', 'extraIds', 'groupSize', 'note',
-  ...Object.keys(BOOKINGS.gs1022), ...Object.keys(BOOKINGS.gs1022.payments[0]),
-  ...Object.keys(BOOKINGS.gs1022.milestones[0]), ...Object.keys(BOOKINGS.gs1023.extras[0]),
-  ...Object.keys(CONVERSATIONS.linh), ...Object.keys(CONVERSATIONS.linh.messages[0]),
+  'error',
+  'code',
+  'message',
+  'fields',
+  'body',
+  'conversationId',
+  'extraIds',
+  'groupSize',
+  'note',
+  ...Object.keys(BOOKINGS.gs1022),
+  ...Object.keys(BOOKINGS.gs1022.payments[0]),
+  ...Object.keys(BOOKINGS.gs1022.milestones[0]),
+  ...Object.keys(BOOKINGS.gs1023.extras[0]),
+  ...Object.keys(CONVERSATIONS.linh),
+  ...Object.keys(CONVERSATIONS.linh.messages[0]),
   ...Object.keys(CONVERSATIONS.minhChau.messages[1].proposal),
-  'openTime', 'closeTime', 'breaks', 'staff', 'rooms', 'busy', 'label', 'skill', 'time', 'clash', 'reasons', 'suggestions',
+  'openTime',
+  'closeTime',
+  'breaks',
+  'staff',
+  'rooms',
+  'busy',
+  'label',
+  'skill',
+  'time',
+  'clash',
+  'reasons',
+  'suggestions',
   // Only in the stored rows.
-  'number', 'jobs', 'reminders', 'photos',
+  'number',
+  'jobs',
+  'reminders',
+  'photos',
 ]);
 const PRIVATE_TEXT = /eyJ[\w-]+\.|postgres(?:ql)?:\/\/|[^\s@]+@[^\s@]+/i;
 
@@ -343,8 +449,12 @@ function clean(c4, value) {
     return value.map((item) => clean(c4, item));
   }
   if (typeof value === 'object' && value !== null) {
-    return Object.fromEntries(Object.entries(value)
-      .map(([name, item]) => [name, KNOWN_FIELDS.has(name) ? clean(c4, item) : '<unexpected field>']));
+    return Object.fromEntries(
+      Object.entries(value).map(([name, item]) => [
+        name,
+        KNOWN_FIELDS.has(name) ? clean(c4, item) : '<unexpected field>',
+      ]),
+    );
   }
   return value;
 }

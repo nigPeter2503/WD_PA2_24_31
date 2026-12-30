@@ -110,7 +110,9 @@ async function lockChosenConversation(client, id, user) {
   }
   // A statement of its own: it has to see what the holder of the lock before this
   // one has written.
-  const { rows: [conversation] } = await client.query(
+  const {
+    rows: [conversation],
+  } = await client.query(
     `SELECT b.id AS "bookingId",
             CASE WHEN agreed.id IS NOT NULL THEN json_build_object(
               'proposalId', agreed.id,
@@ -142,9 +144,9 @@ async function takeNextNumber(client) {
   await client.query("SELECT pg_advisory_xact_lock(hashtextextended('gradstudio booking number', 0))");
   // A statement of its own: it has to see the number taken before this one. A
   // refused or failed request leaves no booking, so it uses up no number.
-  const { rows: [{ number }] } = await client.query(
-    'SELECT coalesce(max(number), 0) + 1 AS number FROM gradstudio.bookings',
-  );
+  const {
+    rows: [{ number }],
+  } = await client.query('SELECT coalesce(max(number), 0) + 1 AS number FROM gradstudio.bookings');
   return number;
 }
 
@@ -184,7 +186,10 @@ async function storeBooking(client, { number, proposalId, groupSize, note, extra
 // so an amount, a customer or a date in the body changes nothing.
 export function createCreateBooking({ pool }) {
   return async (req, res) => {
-    const { body: { conversationId, extraIds, groupSize, note }, user } = req;
+    const {
+      body: { conversationId, extraIds, groupSize, note },
+      user,
+    } = req;
 
     const booking = await withTransaction(pool, async (client) => {
       const conversation = await lockChosenConversation(client, conversationId, user);
@@ -212,7 +217,9 @@ export function createCreateBooking({ pool }) {
         note: trimNote(note),
         extras,
         amounts: priceBooking({
-          packagePrice: agreement.packagePrice, groupSize: people, extraPrices: extras.map(({ price }) => price),
+          packagePrice: agreement.packagePrice,
+          groupSize: people,
+          extraPrices: extras.map(({ price }) => price),
         }),
       });
       return findBooking(client, id, user);

@@ -76,7 +76,10 @@ export function calendar(date, lists = {}, { openTime = '08:00', closeTime = '20
       { ...TUAN, skill: 'photographer', busy: tuan },
       { ...HA, skill: 'photographer', busy: ha },
     ],
-    rooms: [{ ...ROOM_A, busy: roomA }, { ...ROOM_B, busy: roomB }],
+    rooms: [
+      { ...ROOM_A, busy: roomA },
+      { ...ROOM_B, busy: roomB },
+    ],
   });
 }
 
@@ -114,7 +117,13 @@ export function makeup(from, to) {
 
 export function shoot(from, to, photographer, room) {
   return {
-    kind: 'shoot', from, to, staffId: photographer.id, staffName: photographer.name, roomId: room.id, place: room.name,
+    kind: 'shoot',
+    from,
+    to,
+    staffId: photographer.id,
+    staffName: photographer.name,
+    roomId: room.id,
+    place: room.name,
   };
 }
 
@@ -168,7 +177,13 @@ export function afterMessage(before, status, { kind, sender, text, request = nul
     request,
     proposal,
   };
-  return { ...before, status, lastMessage: added.text, lastMessageAt: STORY_NOW, messages: [...before.messages, added] };
+  return {
+    ...before,
+    status,
+    lastMessage: added.text,
+    lastMessageAt: STORY_NOW,
+    messages: [...before.messages, added],
+  };
 }
 
 // The conversation after its first proposal, sent by the given Admin.
@@ -193,14 +208,16 @@ export function storedProposal(conversationId, messageNumber, { date, packageId 
     date,
     packageId,
     milestones: milestones.map(({ staffName, ...milestone }) => milestone),
-    messages: [{
-      id: `${conversationId}-m${messageNumber}`,
-      number: messageNumber,
-      kind: 'proposal',
-      senderId: 'u-thao',
-      text: text === null ? null : shorten(text),
-      sentAt: STORY_NOW,
-    }],
+    messages: [
+      {
+        id: `${conversationId}-m${messageNumber}`,
+        number: messageNumber,
+        kind: 'proposal',
+        senderId: 'u-thao',
+        text: text === null ? null : shorten(text),
+        sentAt: STORY_NOW,
+      },
+    ],
   };
 }
 
@@ -243,10 +260,13 @@ function requireRows(result, expected) {
 // Writes the jobs of the early morning again with the values they have. They
 // now lie behind the later ones in the table, so only a sorted list is in order.
 export async function moveEarlyJobsBack(pool) {
-  requireRows(await pool.query(
-    'UPDATE gradstudio.jobs SET title = title WHERE work_date = $1 AND starts_at < $2',
-    ['2026-10-24', '10:00'],
-  ), 3);
+  requireRows(
+    await pool.query('UPDATE gradstudio.jobs SET title = title WHERE work_date = $1 AND starts_at < $2', [
+      '2026-10-24',
+      '10:00',
+    ]),
+    3,
+  );
 }
 
 // The two statuses that agreeing to the seeded proposal of c-minh-chau leaves.
@@ -254,14 +274,21 @@ export async function moveEarlyJobsBack(pool) {
 // its message is not made up here.
 export function agreeSeededProposal(pool) {
   return withTransaction(pool, async (client) => {
-    requireRows(await client.query(
-      'UPDATE gradstudio.proposals SET status = $1 WHERE id = $2 AND conversation_id = $3 AND status = $4',
-      ['Đã đồng ý', 'c-minh-chau-p1', 'c-minh-chau', 'Chờ trả lời'],
-    ), 1);
-    requireRows(await client.query(
-      'UPDATE gradstudio.conversations SET status = $1 WHERE id = $2 AND status = $3',
-      ['Đã chốt lịch', 'c-minh-chau', 'Đang tư vấn'],
-    ), 1);
+    requireRows(
+      await client.query(
+        'UPDATE gradstudio.proposals SET status = $1 WHERE id = $2 AND conversation_id = $3 AND status = $4',
+        ['Đã đồng ý', 'c-minh-chau-p1', 'c-minh-chau', 'Chờ trả lời'],
+      ),
+      1,
+    );
+    requireRows(
+      await client.query('UPDATE gradstudio.conversations SET status = $1 WHERE id = $2 AND status = $3', [
+        'Đã chốt lịch',
+        'c-minh-chau',
+        'Đang tư vấn',
+      ]),
+      1,
+    );
   });
 }
 
@@ -293,9 +320,8 @@ function createApi(c3, client) {
   return {
     resources: (caller, search) => send(client.get(`/api/resources${search}`), caller),
     check: (caller, body, search = '') => send(client.post(`/api/schedule/check${search}`), caller, body),
-    propose: (caller, id, body, search = '') => send(
-      client.post(`/api/conversations/${id}/proposals${search}`), caller, body,
-    ),
+    propose: (caller, id, body, search = '') =>
+      send(client.post(`/api/conversations/${id}/proposals${search}`), caller, body),
     list: (caller) => send(client.get('/api/conversations'), caller),
     read: (caller, id) => send(client.get(`/api/conversations/${id}`), caller),
     write: (caller, id, body) => send(client.post(`/api/conversations/${id}/messages`), caller, body),
@@ -308,13 +334,57 @@ function createApi(c3, client) {
 // Every field name of the answers above. The value of any other field is not
 // shown, because it could be one that must stay private.
 const KNOWN_FIELDS = new Set([
-  'error', 'code', 'message', 'fields', 'body',
-  'date', 'openTime', 'closeTime', 'reminderHoursBefore', 'breaks', 'staff', 'rooms', 'busy', 'from', 'to', 'label',
-  'bookingId', 'id', 'name', 'skill',
-  'time', 'clash', 'milestones', 'reasons', 'suggestions', 'text', 'kind', 'staffId', 'staffName', 'roomId', 'place',
-  'packageId', 'makeupArtistId', 'photographerId',
-  'customerId', 'customerName', 'topic', 'status', 'agreedProposalId', 'lastMessage', 'lastMessageAt', 'messages',
-  'senderId', 'senderName', 'senderRole', 'sentAt', 'request', 'proposal', 'shootType', 'extras', 'packageName',
+  'error',
+  'code',
+  'message',
+  'fields',
+  'body',
+  'date',
+  'openTime',
+  'closeTime',
+  'reminderHoursBefore',
+  'breaks',
+  'staff',
+  'rooms',
+  'busy',
+  'from',
+  'to',
+  'label',
+  'bookingId',
+  'id',
+  'name',
+  'skill',
+  'time',
+  'clash',
+  'milestones',
+  'reasons',
+  'suggestions',
+  'text',
+  'kind',
+  'staffId',
+  'staffName',
+  'roomId',
+  'place',
+  'packageId',
+  'makeupArtistId',
+  'photographerId',
+  'customerId',
+  'customerName',
+  'topic',
+  'status',
+  'agreedProposalId',
+  'lastMessage',
+  'lastMessageAt',
+  'messages',
+  'senderId',
+  'senderName',
+  'senderRole',
+  'sentAt',
+  'request',
+  'proposal',
+  'shootType',
+  'extras',
+  'packageName',
   // Only in the stored rows.
   'number',
 ]);
@@ -330,8 +400,12 @@ function clean(c3, value) {
     return value.map((item) => clean(c3, item));
   }
   if (typeof value === 'object' && value !== null) {
-    return Object.fromEntries(Object.entries(value)
-      .map(([name, item]) => [name, KNOWN_FIELDS.has(name) ? clean(c3, item) : '<unexpected field>']));
+    return Object.fromEntries(
+      Object.entries(value).map(([name, item]) => [
+        name,
+        KNOWN_FIELDS.has(name) ? clean(c3, item) : '<unexpected field>',
+      ]),
+    );
   }
   return value;
 }

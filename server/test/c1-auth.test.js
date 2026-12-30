@@ -32,13 +32,19 @@ const LIMIT = { timeout: 60_000 };
 
 let c1;
 
-before(async () => {
-  c1 = await setUpC1();
-}, { timeout: 120_000 });
+before(
+  async () => {
+    c1 = await setUpC1();
+  },
+  { timeout: 120_000 },
+);
 
-after(async () => {
-  await c1?.tearDown();
-}, { timeout: 30_000 });
+after(
+  async () => {
+    await c1?.tearDown();
+  },
+  { timeout: 30_000 },
+);
 
 function withApp(callback) {
   return withHttpServer(createApp({ config: c1.config, pool: c1.pool }), callback);
@@ -65,16 +71,24 @@ test('E01 every role signs in and gets its profile and an eight-hour HS256 token
   });
 });
 
-test('E01 ignores the case and the outer spaces of the e-mail but keeps the spaces of the password', LIMIT, async () => {
-  await withApp(async (client) => {
-    const { customer } = c1.accounts;
-    const typed = await signIn(client, { email: `  ${customer.email.toUpperCase()} `, password: customer.password });
-    const trimmed = await signIn(client, { email: customer.email, password: customer.password.trim() });
+test(
+  'E01 ignores the case and the outer spaces of the e-mail but keeps the spaces of the password',
+  LIMIT,
+  async () => {
+    await withApp(async (client) => {
+      const { customer } = c1.accounts;
+      const typed = await signIn(client, { email: `  ${customer.email.toUpperCase()} `, password: customer.password });
+      const trimmed = await signIn(client, { email: customer.email, password: customer.password.trim() });
 
-    assert.deepEqual(observeSignIn(c1, typed), expectedSignIn(customer), 'e-mail in capitals between spaces');
-    assert.deepEqual(observeRefusal(c1, trimmed), expectedRefusal(401, 'INVALID_CREDENTIALS'), 'password without its spaces');
-  });
-});
+      assert.deepEqual(observeSignIn(c1, typed), expectedSignIn(customer), 'e-mail in capitals between spaces');
+      assert.deepEqual(
+        observeRefusal(c1, trimmed),
+        expectedRefusal(401, 'INVALID_CREDENTIALS'),
+        'password without its spaces',
+      );
+    });
+  },
+);
 
 test('E01 ignores a role sent with the sign-in', LIMIT, async () => {
   await withApp(async (client) => {
@@ -83,7 +97,11 @@ test('E01 ignores a role sent with the sign-in', LIMIT, async () => {
     assert.deepEqual(observeSignIn(c1, answer), expectedSignIn(customer));
 
     const list = await listAdmins(client, `Bearer ${answer.response.body.token}`);
-    assert.deepEqual(observeRefusal(c1, list), expectedRefusal(403, 'FORBIDDEN'), 'the token is still that of a customer');
+    assert.deepEqual(
+      observeRefusal(c1, list),
+      expectedRefusal(403, 'FORBIDDEN'),
+      'the token is still that of a customer',
+    );
   });
 });
 
@@ -144,7 +162,11 @@ test('E01 names every missing or invalid field in one 400', LIMIT, async () => {
       ['list as password', { email, password: [password] }, { password: wrongType }],
       ['password with U+0000', { email, password: 'c1\u0000c1' }, { password: wrongType }],
       ['password of 65 characters', { email, password: 'x'.repeat(65) }, { password: passwordTooLong }],
-      ['both invalid', { email: 'c1-customer.c1.test', password: '' }, { email: emailInvalid, password: passwordMissing }],
+      [
+        'both invalid',
+        { email: 'c1-customer.c1.test', password: '' },
+        { email: emailInvalid, password: passwordMissing },
+      ],
       ['both of a wrong type', { email: false, password: true }, { email: emailInvalid, password: wrongType }],
     ];
     const control = await signIn(client, credentials(customer));
@@ -218,7 +240,10 @@ test('E25 answers 403 to an admin, a staff member and a customer', LIMIT, async 
     const refusals = [];
     for (const account of [admin, staff, customer]) {
       refusals.push([account.role, await listAdmins(client, bearerFor(account))]);
-      refusals.push([`${account.role} asking as superadmin`, await listAdmins(client, bearerFor(account), { role: 'superadmin' })]);
+      refusals.push([
+        `${account.role} asking as superadmin`,
+        await listAdmins(client, bearerFor(account), { role: 'superadmin' }),
+      ]);
     }
     const digestAfter = await readDatabaseDigest(c1);
 
@@ -280,23 +305,33 @@ test('S1 SQL in a sign-in field never signs in, breaks the server or changes dat
     const { customer } = c1.accounts;
     const invalidEmail = expectedRefusal(400, 'VALIDATION_ERROR', { email: FIELD_MESSAGES.emailInvalid });
     const wrongCredentials = expectedRefusal(401, 'INVALID_CREDENTIALS');
-    const inputs = ['\' OR \'1\'=\'1', '\'; DROP TABLE users; --'];
+    const inputs = ["' OR '1'='1", "'; DROP TABLE users; --"];
     const digestBefore = await readDatabaseDigest(c1);
 
     const control = await signIn(client, credentials(customer));
     const refusals = [];
     for (const input of inputs) {
-      refusals.push([`e-mail ${input}`, invalidEmail, await signIn(client, { email: input, password: customer.password })]);
-      refusals.push([`password ${input}`, wrongCredentials, await signIn(client, { email: customer.email, password: input })]);
+      refusals.push([
+        `e-mail ${input}`,
+        invalidEmail,
+        await signIn(client, { email: input, password: customer.password }),
+      ]);
+      refusals.push([
+        `password ${input}`,
+        wrongCredentials,
+        await signIn(client, { email: customer.email, password: input }),
+      ]);
     }
     // Shaped like an address, so it can pass validation and reach the query. In
     // a query built from strings it would find the customer and sign in.
     const address = await signIn(client, { email: `'or(email)='${customer.email}`, password: customer.password });
     const controlAfter = await signIn(client, credentials(customer));
     const digestAfter = await readDatabaseDigest(c1);
-    t.diagnostic(`S1 statuses: control ${control.response.status}, inputs ${
-      [...refusals.map(([, , answer]) => answer), address].map((answer) => answer.response.status).join(' ')
-    }, control again ${controlAfter.response.status}`);
+    t.diagnostic(
+      `S1 statuses: control ${control.response.status}, inputs ${[...refusals.map(([, , answer]) => answer), address]
+        .map((answer) => answer.response.status)
+        .join(' ')}, control again ${controlAfter.response.status}`,
+    );
 
     assert.deepEqual(observeSignIn(c1, control), expectedSignIn(customer), 'the valid sign-in');
     for (const [name, expected, answer] of refusals) {

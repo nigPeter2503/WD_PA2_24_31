@@ -24,7 +24,9 @@ const MILESTONE_WORDS = {
 // What a schedule may choose from. The values of the caller are compared here
 // and not in the query, so no text that PostgreSQL refuses can reach it.
 async function readChoices(db) {
-  const { rows: [choices] } = await db.query(
+  const {
+    rows: [choices],
+  } = await db.query(
     `SELECT (SELECT coalesce(json_agg(json_build_object(
                       'id', id, 'durationMinutes', duration_minutes, 'includesMakeup', includes_makeup)), '[]'::json)
                FROM gradstudio.packages) AS packages,
@@ -68,14 +70,17 @@ export async function readPlan(db, body) {
       date: isCalendarDate(date) ? undefined : INVALID_DATE,
       time: isTime(time) ? undefined : 'Giờ không hợp lệ (dạng HH:MM, phút là 00 hoặc 30).',
       packageId: checkChoice(packageId, chosenPackage, {
-        missing: 'Vui lòng chọn gói chụp.', unknown: 'Gói chụp không có trong danh mục.',
+        missing: 'Vui lòng chọn gói chụp.',
+        unknown: 'Gói chụp không có trong danh mục.',
       }),
       makeupArtistId: checkArtist(makeupArtistId, makeupArtist, chosenPackage),
       photographerId: checkChoice(photographerId, photographer, {
-        missing: 'Vui lòng chọn nhiếp ảnh gia.', unknown: 'Người này không phải nhiếp ảnh gia.',
+        missing: 'Vui lòng chọn nhiếp ảnh gia.',
+        unknown: 'Người này không phải nhiếp ảnh gia.',
       }),
       roomId: checkChoice(roomId, room, {
-        missing: 'Vui lòng chọn phòng chụp.', unknown: 'Phòng chụp không tồn tại.',
+        missing: 'Vui lòng chọn phòng chụp.',
+        unknown: 'Phòng chụp không tồn tại.',
       }),
     },
     plan: { date, time, packageId, durationMinutes: chosenPackage?.durationMinutes, makeupArtist, photographer, room },
@@ -128,7 +133,17 @@ function joinPeriods(periods) {
 function planMilestones({ durationMinutes, makeupArtist, photographer, room }, start) {
   const shoot = { kind: 'shoot', start, end: start + durationMinutes, person: photographer, room, place: room.name };
   return makeupArtist
-    ? [{ kind: 'makeup', start: start - MAKEUP_MINUTES, end: start, person: makeupArtist, room: null, place: MAKEUP_PLACE }, shoot]
+    ? [
+        {
+          kind: 'makeup',
+          start: start - MAKEUP_MINUTES,
+          end: start,
+          person: makeupArtist,
+          room: null,
+          place: MAKEUP_PLACE,
+        },
+        shoot,
+      ]
     : [shoot];
 }
 
@@ -150,8 +165,12 @@ function findBusyReasons(resource, resources, milestone) {
   const { busy } = resources.find(({ id }) => id === resource.id);
   return joinPeriods(busy.map(toPeriod))
     .filter((period) => overlaps(period, milestone))
-    .map((period) => `${resource.name} bận ${showPeriod(period)}, trùng giờ ${
-      MILESTONE_WORDS[milestone.kind].inside} ${showPeriod(milestone)}.`);
+    .map(
+      (period) =>
+        `${resource.name} bận ${showPeriod(period)}, trùng giờ ${
+          MILESTONE_WORDS[milestone.kind].inside
+        } ${showPeriod(milestone)}.`,
+    );
 }
 
 // Why the milestones clash on the day, in the order of the contract: milestone,
@@ -165,7 +184,8 @@ function findReasons(milestones, day) {
     return [
       ...findBusyReasons(person, day.staff, milestone),
       ...(room ? findBusyReasons(room, day.rooms, milestone) : []),
-      ...day.breaks.filter((pause) => overlaps(toPeriod(pause), milestone))
+      ...day.breaks
+        .filter((pause) => overlaps(toPeriod(pause), milestone))
         .map((pause) => `${subject} trùng giờ ${pause.label.toLowerCase()} ${pause.from}–${pause.to}.`),
       ...(isOpen ? [] : [`${subject} nằm ngoài giờ mở cửa ${day.openTime}–${day.closeTime}.`]),
     ];

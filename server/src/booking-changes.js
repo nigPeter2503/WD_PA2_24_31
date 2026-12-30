@@ -88,7 +88,9 @@ async function lockBooking(client, id) {
 // A statement of its own after the locks: it has to see what their holders before
 // this one have written. The people and the room come from the stored milestones.
 async function readPlannedBooking(client, id) {
-  const { rows: [booking] } = await client.query(
+  const {
+    rows: [booking],
+  } = await client.query(
     `SELECT b.id,
             b.status,
             to_char(b.shoot_date, 'YYYY-MM-DD') AS date,
@@ -180,7 +182,11 @@ async function moveBooking(client, booking, { date, time }) {
 // does not list is ignored.
 export function createChangeBooking({ pool }) {
   return async (req, res) => {
-    const { body: { date, time, status }, bookingId, user } = req;
+    const {
+      body: { date, time, status },
+      bookingId,
+      user,
+    } = req;
     checkChange({ date, time, status });
 
     const changed = await withTransaction(pool, async (client) => {

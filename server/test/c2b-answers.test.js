@@ -51,14 +51,20 @@ const BROKEN_JSON = '{"answer": "agree"';
 
 let c2b;
 
-before(async () => {
-  // The settings, a signing key of this run and a pool.
-  c2b = await setUpC2a();
-}, { timeout: 30_000 });
+before(
+  async () => {
+    // The settings, a signing key of this run and a pool.
+    c2b = await setUpC2a();
+  },
+  { timeout: 30_000 },
+);
 
-after(async () => {
-  await c2b?.tearDown();
-}, { timeout: 30_000 });
+after(
+  async () => {
+    await c2b?.tearDown();
+  },
+  { timeout: 30_000 },
+);
 
 function show(response) {
   return observe(c2b, response);
@@ -114,19 +120,30 @@ test('E07 agreeing settles the chat for both sides, and no new proposal can foll
     const replied = await write(api, thao, requested, REPLY, 'Đang tư vấn');
     const waiting = await propose(api, replied, EVENING, EVENING_PLAN);
     assert.deepEqual(
-      [waiting.messages.at(-1).id, waiting.messages.at(-1).proposal.id], ['c-khanh-m4', P1], 'the proposal of the contract',
+      [waiting.messages.at(-1).id, waiting.messages.at(-1).proposal.id],
+      ['c-khanh-m4', P1],
+      'the proposal of the contract',
     );
     const text = 'Mình chốt lịch 18:00 nhé.';
-    const { result: response, changed } = await watchTables(c2b, () => api.answer(khanh, P1, { answer: 'agree', text }));
+    const { result: response, changed } = await watchTables(c2b, () =>
+      api.answer(khanh, P1, { answer: 'agree', text }),
+    );
     t.diagnostic(`E07 request, reply and proposal 201 x3, owner agrees ${response.status}`);
 
     const agreed = afterAnswer(waiting, khanh, P1, 'agree', text);
     assertAnswered(response, agreed, 'Khánh agrees');
     // The same in plain words, apart from the helper that builds the expected chat.
     const { status, bookingId, agreedProposalId, lastMessage, lastMessageAt, messages } = response.body;
-    assert.deepEqual({ status, bookingId, agreedProposalId, lastMessage, lastMessageAt }, {
-      status: 'Đã chốt lịch', bookingId: null, agreedProposalId: P1, lastMessage: text, lastMessageAt: STORY_NOW,
-    });
+    assert.deepEqual(
+      { status, bookingId, agreedProposalId, lastMessage, lastMessageAt },
+      {
+        status: 'Đã chốt lịch',
+        bookingId: null,
+        agreedProposalId: P1,
+        lastMessage: text,
+        lastMessageAt: STORY_NOW,
+      },
+    );
     assert.deepEqual(
       messages.map(({ id, kind, senderId, proposal }) => [id, kind, senderId, proposal?.status ?? null]),
       [
@@ -163,16 +180,24 @@ test('E07 declining keeps the chat open, and only the next proposal can still be
       chat = await write(api, khanh, chat, { kind: 'text', text: `Câu hỏi ${number} của Khánh.` }, 'Chưa trả lời');
     }
     const text = 'Giờ này mình bận, studio xem giúp mình giờ khác nhé.';
-    const { result: response, changed } = await watchTables(c2b, () => api.answer(khanh, P1, { answer: 'decline', text }));
+    const { result: response, changed } = await watchTables(c2b, () =>
+      api.answer(khanh, P1, { answer: 'decline', text }),
+    );
     t.diagnostic(`E07 proposal and 8 texts 201 x9, owner declines ${response.status}`);
 
     const declined = afterAnswer(chat, khanh, P1, 'decline', text);
     assertAnswered(response, declined, 'Khánh declines');
     const { status, bookingId, agreedProposalId, messages } = response.body;
-    assert.deepEqual({ status, bookingId, agreedProposalId }, { status: 'Đang tư vấn', bookingId: null, agreedProposalId: null });
+    assert.deepEqual(
+      { status, bookingId, agreedProposalId },
+      { status: 'Đang tư vấn', bookingId: null, agreedProposalId: null },
+    );
     assert.deepEqual(
       [messages[1], messages.at(-1)].map(({ id, kind, proposal }) => [id, kind, proposal.id, proposal.status]),
-      [['c-khanh-m2', 'proposal', P1, 'Đã từ chối'], ['c-khanh-m11', 'answer', P1, 'Đã từ chối']],
+      [
+        ['c-khanh-m2', 'proposal', P1, 'Đã từ chối'],
+        ['c-khanh-m11', 'answer', P1, 'Đã từ chối'],
+      ],
     );
     assert.deepEqual(changed, ['conversations', 'messages', 'proposals'], 'the tables that changed');
     assert.deepEqual(await readStoredChat(c2b, 'c-khanh'), storedChat(declined), 'the stored rows');
@@ -181,10 +206,19 @@ test('E07 declining keeps the chat open, and only the next proposal can still be
 
     const again = await propose(api, declined, PORTRAIT, PORTRAIT_PLAN);
     const { id, proposal } = again.messages.at(-1);
-    assert.deepEqual([id, proposal.id, proposal.status], ['c-khanh-m12', 'c-khanh-p2', 'Chờ trả lời'], 'the second proposal');
-    const stale = await collectRefusals(c2b, ['agree', 'decline'].map((answer) => [
-      `${answer} to p1 while p2 waits`, ALREADY_ANSWERED, () => api.answer(khanh, P1, { answer }),
-    ]));
+    assert.deepEqual(
+      [id, proposal.id, proposal.status],
+      ['c-khanh-m12', 'c-khanh-p2', 'Chờ trả lời'],
+      'the second proposal',
+    );
+    const stale = await collectRefusals(
+      c2b,
+      ['agree', 'decline'].map((answer) => [
+        `${answer} to p1 while p2 waits`,
+        ALREADY_ANSWERED,
+        () => api.answer(khanh, P1, { answer }),
+      ]),
+    );
     const second = await api.answer(khanh, 'c-khanh-p2', { answer: 'agree' });
     t.diagnostic(`E07 p1 again ${statusesOf(stale)}, p2 ${second.status}`);
 
@@ -193,7 +227,8 @@ test('E07 declining keeps the chat open, and only the next proposal can still be
     assertRefusals(stale);
     assert.equal(second.body.agreedProposalId, 'c-khanh-p2');
     assert.deepEqual(
-      second.body.messages.filter((message) => message.proposal)
+      second.body.messages
+        .filter((message) => message.proposal)
         .map((message) => [message.id, message.proposal.id, message.proposal.status]),
       [
         ['c-khanh-m2', P1, 'Đã từ chối'],
@@ -208,7 +243,12 @@ test('E07 declining keeps the chat open, and only the next proposal can still be
 });
 
 test('E07 a proposal takes one answer, whether the second one repeats or contradicts it', LIMIT, async (t) => {
-  const pairs = [['agree', 'agree'], ['agree', 'decline'], ['decline', 'decline'], ['decline', 'agree']];
+  const pairs = [
+    ['agree', 'agree'],
+    ['agree', 'decline'],
+    ['decline', 'decline'],
+    ['decline', 'agree'],
+  ];
   for (const [first, second] of pairs) {
     const scenario = `${first}, then ${second}: `;
     await withFreshApp(c2b, async (api) => {
@@ -222,14 +262,24 @@ test('E07 a proposal takes one answer, whether the second one repeats or contrad
       const { body, answer: answerMessage, textTooLong } = FIELD_MESSAGES;
       const refusals = await collectRefusals(c2b, [
         // For the same decision this is an exact repetition.
-        ['the second answer with the first text', ALREADY_ANSWERED, () => api.answer(khanh, P1, { answer: second, text })],
+        [
+          'the second answer with the first text',
+          ALREADY_ANSWERED,
+          () => api.answer(khanh, P1, { answer: second, text }),
+        ],
         ['the second answer without a text', ALREADY_ANSWERED, () => api.answer(khanh, P1, { answer: second })],
-        ['the agreed proposal of a finished chat', ALREADY_ANSWERED,
-          () => api.answer(giaHan, 'c-gia-han-p1', { answer: second })],
+        [
+          'the agreed proposal of a finished chat',
+          ALREADY_ANSWERED,
+          () => api.answer(giaHan, 'c-gia-han-p1', { answer: second }),
+        ],
         // 400 comes before 409, and 404 before both.
         ['an unknown answer', invalid({ answer: answerMessage }), () => api.answer(khanh, P1, { answer: 'maybe' })],
-        ['a text that is too long', invalid({ text: textTooLong }),
-          () => api.answer(khanh, P1, { answer: second, text: 'x'.repeat(1001) })],
+        [
+          'a text that is too long',
+          invalid({ text: textTooLong }),
+          () => api.answer(khanh, P1, { answer: second, text: 'x'.repeat(1001) }),
+        ],
         ['broken JSON', invalid({ body }), () => api.answer(khanh, P1, BROKEN_JSON)],
         ['another customer', proposalNotFound(P1), () => api.answer(linh, P1, { answer: second })],
         ['another customer with broken JSON', proposalNotFound(P1), () => api.answer(linh, P1, BROKEN_JSON)],
@@ -239,7 +289,11 @@ test('E07 a proposal takes one answer, whether the second one repeats or contrad
       assert.deepEqual(show(await api.read(khanh, 'c-khanh')), success(200, answered), `${scenario}the chat stays`);
       // It is m4: no refusal used up a number.
       const next = await write(
-        api, khanh, answered, { kind: 'text', text: 'Cảm ơn studio.' }, first === 'agree' ? 'Đã chốt lịch' : 'Chưa trả lời',
+        api,
+        khanh,
+        answered,
+        { kind: 'text', text: 'Cảm ơn studio.' },
+        first === 'agree' ? 'Đã chốt lịch' : 'Chưa trả lời',
       );
       assert.equal(next.messages.at(-1).id, 'c-khanh-m4');
     });
@@ -265,55 +319,74 @@ function claim(user, chatId) {
   };
 }
 
-test('S4 a customer answers only the proposals of their own chat, and a foreign one looks like a missing one', LIMIT, async (t) => {
-  await withFreshApp(c2b, async (api) => {
-    const waitingKhanh = await proposeToKhanh(api);
-    const waitingLinh = await propose(api, CONVERSATIONS.linh, AFTERNOON, AFTERNOON_PLAN);
-    const foreign = [
-      [linh, khanh, P1],
-      [khanh, linh, 'c-linh-p1'],
-      // This one is in the seed.
-      [linh, USERS.minhChau, 'c-minh-chau-p1'],
-      // A customer without any chat.
-      [giaHuy, khanh, P1],
-    ].flatMap(([caller, owner, id]) => {
-      const claims = claim(owner, id.slice(0, -'-p1'.length));
-      return [
-        ['agrees', { answer: 'agree' }],
-        ['declines with a text', { answer: 'decline', text: 'Mình không đi được.' }],
-        ['claims to be the owner', { answer: 'agree', ...claims }, `?${new URLSearchParams(claims)}`],
-        ['claims to be the Admin', { answer: 'agree', ...claims, role: 'admin', senderRole: 'admin' }, '?role=admin'],
-        ['sends an unknown answer', { answer: 'maybe', text: 42 }],
-        ['sends broken JSON', BROKEN_JSON],
-      ].map(([name, body, search]) => [
-        `${caller.id} ${name} on ${id}`, proposalNotFound(id), () => api.answer(caller, id, body, search),
-      ]);
-    });
-    const missing = [
-      'c-khanh-p9', 'c-khong-co-p1', 'C-KHANH-P1', 'c-khanh', 'c-linh', 'c-khanh-m2', 'GS-1022', `${P1}\u0000`, 'x'.repeat(200),
-    ].flatMap((id) => [khanh, linh].map((caller) => [
-      `${caller.id} on ${describe(id)}`, proposalNotFound(id),
-      () => api.answer(caller, encodeURIComponent(id), { answer: 'agree' }),
-    ]));
-    const refusals = await collectRefusals(c2b, [...foreign, ...missing]);
-    // The owners send what the others were refused.
-    const byKhanh = await api.answer(khanh, P1, { answer: 'agree' });
-    const byLinh = await api.answer(linh, 'c-linh-p1', { answer: 'agree' });
-    t.diagnostic(`S4 owners ${countStatuses([byKhanh, byLinh])}, foreign and missing ids ${statusesOf(refusals)}`);
+test(
+  'S4 a customer answers only the proposals of their own chat, and a foreign one looks like a missing one',
+  LIMIT,
+  async (t) => {
+    await withFreshApp(c2b, async (api) => {
+      const waitingKhanh = await proposeToKhanh(api);
+      const waitingLinh = await propose(api, CONVERSATIONS.linh, AFTERNOON, AFTERNOON_PLAN);
+      const foreign = [
+        [linh, khanh, P1],
+        [khanh, linh, 'c-linh-p1'],
+        // This one is in the seed.
+        [linh, USERS.minhChau, 'c-minh-chau-p1'],
+        // A customer without any chat.
+        [giaHuy, khanh, P1],
+      ].flatMap(([caller, owner, id]) => {
+        const claims = claim(owner, id.slice(0, -'-p1'.length));
+        return [
+          ['agrees', { answer: 'agree' }],
+          ['declines with a text', { answer: 'decline', text: 'Mình không đi được.' }],
+          ['claims to be the owner', { answer: 'agree', ...claims }, `?${new URLSearchParams(claims)}`],
+          ['claims to be the Admin', { answer: 'agree', ...claims, role: 'admin', senderRole: 'admin' }, '?role=admin'],
+          ['sends an unknown answer', { answer: 'maybe', text: 42 }],
+          ['sends broken JSON', BROKEN_JSON],
+        ].map(([name, body, search]) => [
+          `${caller.id} ${name} on ${id}`,
+          proposalNotFound(id),
+          () => api.answer(caller, id, body, search),
+        ]);
+      });
+      const missing = [
+        'c-khanh-p9',
+        'c-khong-co-p1',
+        'C-KHANH-P1',
+        'c-khanh',
+        'c-linh',
+        'c-khanh-m2',
+        'GS-1022',
+        `${P1}\u0000`,
+        'x'.repeat(200),
+      ].flatMap((id) =>
+        [khanh, linh].map((caller) => [
+          `${caller.id} on ${describe(id)}`,
+          proposalNotFound(id),
+          () => api.answer(caller, encodeURIComponent(id), { answer: 'agree' }),
+        ]),
+      );
+      const refusals = await collectRefusals(c2b, [...foreign, ...missing]);
+      // The owners send what the others were refused.
+      const byKhanh = await api.answer(khanh, P1, { answer: 'agree' });
+      const byLinh = await api.answer(linh, 'c-linh-p1', { answer: 'agree' });
+      t.diagnostic(`S4 owners ${countStatuses([byKhanh, byLinh])}, foreign and missing ids ${statusesOf(refusals)}`);
 
-    const agreedKhanh = afterAnswer(waitingKhanh, khanh, P1, 'agree');
-    const agreedLinh = afterAnswer(waitingLinh, linh, 'c-linh-p1', 'agree');
-    // Still m3 in both chats: no refusal used up a number.
-    assertAnswered(byKhanh, agreedKhanh, 'Khánh answers c-khanh-p1');
-    assertAnswered(byLinh, agreedLinh, 'Linh answers c-linh-p1');
-    assertRefusals(refusals);
-    assert.deepEqual(show(await api.list(khanh)), success(200, [summaryOf(agreedKhanh)]), 'the list of Khánh');
-    assert.deepEqual(show(await api.list(linh)), success(200, [summaryOf(agreedLinh)]), 'the list of Linh');
-    assert.deepEqual(
-      show(await api.read(thao, 'c-minh-chau')), success(200, CONVERSATIONS.minhChau), 'the proposal nobody answered still waits',
-    );
-  });
-});
+      const agreedKhanh = afterAnswer(waitingKhanh, khanh, P1, 'agree');
+      const agreedLinh = afterAnswer(waitingLinh, linh, 'c-linh-p1', 'agree');
+      // Still m3 in both chats: no refusal used up a number.
+      assertAnswered(byKhanh, agreedKhanh, 'Khánh answers c-khanh-p1');
+      assertAnswered(byLinh, agreedLinh, 'Linh answers c-linh-p1');
+      assertRefusals(refusals);
+      assert.deepEqual(show(await api.list(khanh)), success(200, [summaryOf(agreedKhanh)]), 'the list of Khánh');
+      assert.deepEqual(show(await api.list(linh)), success(200, [summaryOf(agreedLinh)]), 'the list of Linh');
+      assert.deepEqual(
+        show(await api.read(thao, 'c-minh-chau')),
+        success(200, CONVERSATIONS.minhChau),
+        'the proposal nobody answered still waits',
+      );
+    });
+  },
+);
 
 test('S4 an answer is recorded for the signed-in customer and the proposal in the path only', LIMIT, async (t) => {
   await withFreshApp(c2b, async (api) => {
@@ -333,21 +406,29 @@ test('S4 an answer is recorded for the signed-in customer and the proposal in th
     };
     const text = 'Mình đồng ý ạ.';
     const refusals = await collectRefusals(c2b, [
-      ['Linh signs as Khánh', proposalNotFound(P1),
-        () => api.answer(linh, P1, { answer: 'agree', text, ...claim(khanh, 'c-khanh') })],
+      [
+        'Linh signs as Khánh',
+        proposalNotFound(P1),
+        () => api.answer(linh, P1, { answer: 'agree', text, ...claim(khanh, 'c-khanh') }),
+      ],
     ]);
-    const { result: response, changed } = await watchTables(c2b, () => api.answer(
-      khanh, P1, { answer: 'agree', text, ...claims, ...unlisted, senderRole: 'admin', role: 'admin' },
-      `?${new URLSearchParams({ ...claims, answer: 'decline' })}`,
-    ));
+    const { result: response, changed } = await watchTables(c2b, () =>
+      api.answer(
+        khanh,
+        P1,
+        { answer: 'agree', text, ...claims, ...unlisted, senderRole: 'admin', role: 'admin' },
+        `?${new URLSearchParams({ ...claims, answer: 'decline' })}`,
+      ),
+    );
     t.diagnostic(`S4 owner with other fields ${response.status}, another customer ${statusesOf(refusals)}`);
 
     const agreed = afterAnswer(waitingKhanh, khanh, P1, 'agree', text);
     assertAnswered(response, agreed, 'Khánh agrees and claims to be Linh');
     const { id, senderId, senderName, senderRole, sentAt, proposal } = response.body.messages.at(-1);
-    assert.deepEqual([id, senderId, senderName, senderRole, sentAt, proposal.id], [
-      'c-khanh-m3', 'u-khanh', 'Khánh', 'customer', STORY_NOW, P1,
-    ]);
+    assert.deepEqual(
+      [id, senderId, senderName, senderRole, sentAt, proposal.id],
+      ['c-khanh-m3', 'u-khanh', 'Khánh', 'customer', STORY_NOW, P1],
+    );
     assertRefusals(refusals);
     assert.deepEqual(changed, ['conversations', 'messages', 'proposals'], 'the tables that changed');
     assert.deepEqual(await readStoredChat(c2b, 'c-khanh'), storedChat(agreed), 'the stored rows of Khánh');
@@ -378,7 +459,11 @@ test('E07 checks the token, the role and the proposal, in this order, before the
         [`${name}, missing id`, expected, () => api.answer(caller, 'c-khong-co-p1', agree)],
         [`${name}, missing id, broken JSON`, expected, () => api.answer(caller, 'c-khong-co-p1', BROKEN_JSON)],
       ]),
-      ...[[linh, P1], [khanh, 'c-minh-chau-p1'], [khanh, 'c-khong-co-p1']].flatMap(([caller, id]) => [
+      ...[
+        [linh, P1],
+        [khanh, 'c-minh-chau-p1'],
+        [khanh, 'c-khong-co-p1'],
+      ].flatMap(([caller, id]) => [
         [`${caller.id} on ${id}, broken JSON`, proposalNotFound(id), () => api.answer(caller, id, BROKEN_JSON)],
         [`${caller.id} on ${id}, empty object`, proposalNotFound(id), () => api.answer(caller, id, {})],
       ]),
@@ -399,18 +484,52 @@ test('E07 refuses a body that is not a JSON object and names every invalid field
     const valid = JSON.stringify({ answer: 'agree' });
     const tooLong = 'x'.repeat(1001);
     const refusals = await collectRefusals(c2b, [
-      ...[BROKEN_JSON, `[${valid}]`, 'agree', '[]', '"agree"', '42', 'true', 'null']
-        .map((sent) => [`body ${sent}`, invalid({ body }), () => api.answer(khanh, P1, sent)]),
+      ...[BROKEN_JSON, `[${valid}]`, 'agree', '[]', '"agree"', '42', 'true', 'null'].map((sent) => [
+        `body ${sent}`,
+        invalid({ body }),
+        () => api.answer(khanh, P1, sent),
+      ]),
       ['an empty body counts as {}', invalid({ answer }), () => api.answer(khanh, P1, '')],
       ...[
-        undefined, null, '', '   ', 0, 1, true, false, ['agree'], { answer: 'agree' }, 'maybe', 'AGREE', 'Decline', ' agree',
-        'decline ', 'agreed', 'Đã đồng ý', 'đồng ý', 'constructor', 'agree\u0000',
-      ].map((value) => [`answer ${describe({ answer: value })}`, invalid({ answer }), () => api.answer(khanh, P1, { answer: value })]),
+        undefined,
+        null,
+        '',
+        '   ',
+        0,
+        1,
+        true,
+        false,
+        ['agree'],
+        { answer: 'agree' },
+        'maybe',
+        'AGREE',
+        'Decline',
+        ' agree',
+        'decline ',
+        'agreed',
+        'Đã đồng ý',
+        'đồng ý',
+        'constructor',
+        'agree\u0000',
+      ].map((value) => [
+        `answer ${describe({ answer: value })}`,
+        invalid({ answer }),
+        () => api.answer(khanh, P1, { answer: value }),
+      ]),
       ...[
         [{ text: 'Mình đồng ý ạ.' }, { answer }],
-        [{ answer: 'maybe', text: tooLong }, { answer, text: textTooLong }],
-        [{ answer: null, text: 42 }, { answer, text: wrongType }],
-        [{ answer: 42, text: 'Mình\u0000đồng ý.' }, { answer, text: wrongType }],
+        [
+          { answer: 'maybe', text: tooLong },
+          { answer, text: textTooLong },
+        ],
+        [
+          { answer: null, text: 42 },
+          { answer, text: wrongType },
+        ],
+        [
+          { answer: 42, text: 'Mình\u0000đồng ý.' },
+          { answer, text: wrongType },
+        ],
         [{ text: tooLong }, { answer, text: textTooLong }],
       ].map(([sent, fields]) => [`fields ${describe(sent)}`, invalid(fields), () => api.answer(khanh, P1, sent)]),
     ]);
@@ -451,22 +570,33 @@ test('E07 counts the optional text as sent, in Unicode characters, and stores it
   await withFreshApp(c2b, async (api) => {
     const waiting = await proposeToKhanh(api);
     const { textTooLong, wrongType } = FIELD_MESSAGES;
-    const refusals = await collectRefusals(c2b, [
-      ['1001 characters', `${longest}!`, textTooLong],
-      ['1000 characters and a space', `${longest} `, textTooLong],
-      ['1001 spaces', ' '.repeat(1001), textTooLong],
-      ['a number', 42, wrongType],
-      ['false', false, wrongType],
-      ['a list', ['Mình đồng ý ạ.'], wrongType],
-      ['an object', { text: 'Mình đồng ý ạ.' }, wrongType],
-      ['U+0000', 'Mình\u0000đồng ý.', wrongType],
-    ].flatMap(([name, text, message]) => ['agree', 'decline'].map((answer) => [
-      `${answer} with ${name}`, invalid({ text: message }), () => api.answer(khanh, P1, { answer, text }),
-    ])));
+    const refusals = await collectRefusals(
+      c2b,
+      [
+        ['1001 characters', `${longest}!`, textTooLong],
+        ['1000 characters and a space', `${longest} `, textTooLong],
+        ['1001 spaces', ' '.repeat(1001), textTooLong],
+        ['a number', 42, wrongType],
+        ['false', false, wrongType],
+        ['a list', ['Mình đồng ý ạ.'], wrongType],
+        ['an object', { text: 'Mình đồng ý ạ.' }, wrongType],
+        ['U+0000', 'Mình\u0000đồng ý.', wrongType],
+      ].flatMap(([name, text, message]) =>
+        ['agree', 'decline'].map((answer) => [
+          `${answer} with ${name}`,
+          invalid({ text: message }),
+          () => api.answer(khanh, P1, { answer, text }),
+        ]),
+      ),
+    );
     const response = await api.answer(khanh, P1, { answer: 'decline', text: 'Mình bận ạ.' });
     t.diagnostic(`E07 other texts ${statusesOf(refusals)}, then a valid one ${response.status}`);
 
-    assertAnswered(response, afterAnswer(waiting, khanh, P1, 'decline', 'Mình bận ạ.'), 'a valid text after the refusals');
+    assertAnswered(
+      response,
+      afterAnswer(waiting, khanh, P1, 'decline', 'Mình bận ạ.'),
+      'a valid text after the refusals',
+    );
     assertRefusals(refusals);
   });
 });
@@ -495,13 +625,21 @@ test('E07 an agreement holds nothing: its people, room and time stay free and no
 test('E07 of two different answers sent at once, one is stored and the other gets 409', LIMIT, async (t) => {
   const texts = { agree: 'Mình chốt lịch này nhé.', decline: 'Mình bận giờ này rồi ạ.' };
   // Which one wins is open, so both orders are sent.
-  for (const decisions of [['agree', 'decline'], ['decline', 'agree']]) {
+  for (const decisions of [
+    ['agree', 'decline'],
+    ['decline', 'agree'],
+  ]) {
     const scenario = `${decisions.join(' and ')}: `;
     await withFreshApp(c2b, async (api) => {
       const waiting = await proposeToKhanh(api);
-      const { result: { responses, waiting: seen }, changed } = await watchTables(c2b, () => answerAtOnce(
-        c2b, 'c-khanh', P1, () => decisions.map((answer) => api.answer(khanh, P1, { answer, text: texts[answer] })),
-      ));
+      const {
+        result: { responses, waiting: seen },
+        changed,
+      } = await watchTables(c2b, () =>
+        answerAtOnce(c2b, 'c-khanh', P1, () =>
+          decisions.map((answer) => api.answer(khanh, P1, { answer, text: texts[answer] })),
+        ),
+      );
       t.diagnostic(`E07 ${scenario}${countStatuses(responses)}, seen waiting for a lock: ${seen} of 2`);
 
       const winners = decisions.filter((answer, index) => responses[index].status === 200);
@@ -514,11 +652,19 @@ test('E07 of two different answers sent at once, one is stored and the other get
 
       assert.deepEqual(changed, tablesOfAnswer(winner), `${scenario}the tables that changed`);
       assert.deepEqual(await readStoredChat(c2b, 'c-khanh'), storedChat(answered), `${scenario}the stored rows`);
-      assert.deepEqual(show(await api.read(khanh, 'c-khanh')), success(200, answered), `${scenario}Khánh reads it back`);
+      assert.deepEqual(
+        show(await api.read(khanh, 'c-khanh')),
+        success(200, answered),
+        `${scenario}Khánh reads it back`,
+      );
       assert.deepEqual(show(await api.list(khanh)), success(200, [summaryOf(answered)]), `${scenario}the list`);
       // It is m4: the refused answer used up no number.
       const next = await write(
-        api, khanh, answered, { kind: 'text', text: 'Cảm ơn studio.' }, winner === 'agree' ? 'Đã chốt lịch' : 'Chưa trả lời',
+        api,
+        khanh,
+        answered,
+        { kind: 'text', text: 'Cảm ơn studio.' },
+        winner === 'agree' ? 'Đã chốt lịch' : 'Chưa trả lời',
       );
       assert.equal(next.messages.at(-1).id, 'c-khanh-m4');
     });

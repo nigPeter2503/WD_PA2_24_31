@@ -69,7 +69,17 @@ export function success(status, body) {
 // --- Expected catalogue ------------------------------------------------------
 
 function yearbook(id, name, price, durationMinutes, editedPhotos, includesMakeup, description) {
-  return { id, name, shootType: 'Kỷ yếu lớp', price, priceUnit: 'người', durationMinutes, editedPhotos, includesMakeup, description };
+  return {
+    id,
+    name,
+    shootType: 'Kỷ yếu lớp',
+    price,
+    priceUnit: 'người',
+    durationMinutes,
+    editedPhotos,
+    includesMakeup,
+    description,
+  };
 }
 
 function studio(id, name, shootType, price, durationMinutes, editedPhotos, includesMakeup, description) {
@@ -89,8 +99,24 @@ export const CATALOG = {
       fromPrice: 350_000,
       priceUnit: 'người',
       packages: [
-        yearbook('pk-yearbook-basic', 'Gói Kỷ yếu Cơ bản', 350_000, 180, 40, false, 'Chụp tập thể và nhóm nhỏ, 40 ảnh chỉnh sửa cho cả lớp.'),
-        yearbook('pk-yearbook-full', 'Gói Kỷ yếu Trọn gói', 450_000, 240, 60, true, 'Thêm makeup nhẹ cho cả lớp, 60 ảnh chỉnh sửa.'),
+        yearbook(
+          'pk-yearbook-basic',
+          'Gói Kỷ yếu Cơ bản',
+          350_000,
+          180,
+          40,
+          false,
+          'Chụp tập thể và nhóm nhỏ, 40 ảnh chỉnh sửa cho cả lớp.',
+        ),
+        yearbook(
+          'pk-yearbook-full',
+          'Gói Kỷ yếu Trọn gói',
+          450_000,
+          240,
+          60,
+          true,
+          'Thêm makeup nhẹ cho cả lớp, 60 ảnh chỉnh sửa.',
+        ),
       ],
     },
     {
@@ -100,8 +126,26 @@ export const CATALOG = {
       fromPrice: 1_800_000,
       priceUnit: 'gói',
       packages: [
-        studio('pk-graduation-premium', 'Gói Tốt nghiệp Premium', 'Tốt nghiệp cá nhân', 1_800_000, 120, 30, true, 'Makeup trước giờ chụp, 2 giờ chụp tại phòng, 30 ảnh chỉnh sửa.'),
-        studio('pk-graduation-group', 'Gói Tốt nghiệp Nhóm', 'Tốt nghiệp nhóm', 3_200_000, 180, 50, false, 'Cho nhóm đến 5 bạn, 3 giờ chụp tại phòng, 50 ảnh chỉnh sửa.'),
+        studio(
+          'pk-graduation-premium',
+          'Gói Tốt nghiệp Premium',
+          'Tốt nghiệp cá nhân',
+          1_800_000,
+          120,
+          30,
+          true,
+          'Makeup trước giờ chụp, 2 giờ chụp tại phòng, 30 ảnh chỉnh sửa.',
+        ),
+        studio(
+          'pk-graduation-group',
+          'Gói Tốt nghiệp Nhóm',
+          'Tốt nghiệp nhóm',
+          3_200_000,
+          180,
+          50,
+          false,
+          'Cho nhóm đến 5 bạn, 3 giờ chụp tại phòng, 50 ảnh chỉnh sửa.',
+        ),
       ],
     },
     {
@@ -111,13 +155,36 @@ export const CATALOG = {
       fromPrice: 690_000,
       priceUnit: 'gói',
       packages: [
-        studio('pk-portrait-cv-basic', 'Gói Chân dung/CV Cơ bản', 'Chân dung/CV', 690_000, 60, 10, false, '1 giờ chụp cho ảnh hồ sơ, CV và portfolio, 10 ảnh chỉnh sửa.'),
-        studio('pk-portrait-couple', 'Gói Chân dung đôi', 'Chân dung đôi', 1_290_000, 90, 20, false, 'Ảnh đôi cho bạn bè hoặc người thân, 90 phút chụp, 20 ảnh chỉnh sửa.'),
+        studio(
+          'pk-portrait-cv-basic',
+          'Gói Chân dung/CV Cơ bản',
+          'Chân dung/CV',
+          690_000,
+          60,
+          10,
+          false,
+          '1 giờ chụp cho ảnh hồ sơ, CV và portfolio, 10 ảnh chỉnh sửa.',
+        ),
+        studio(
+          'pk-portrait-couple',
+          'Gói Chân dung đôi',
+          'Chân dung đôi',
+          1_290_000,
+          90,
+          20,
+          false,
+          'Ảnh đôi cho bạn bè hoặc người thân, 90 phút chụp, 20 ảnh chỉnh sửa.',
+        ),
       ],
     },
   ],
   extras: [
-    { id: 'ex-makeup', name: 'Trang điểm (makeup)', price: 300_000, description: 'Makeup trong 60 phút trước giờ chụp, cho gói chưa có makeup.' },
+    {
+      id: 'ex-makeup',
+      name: 'Trang điểm (makeup)',
+      price: 300_000,
+      description: 'Makeup trong 60 phút trước giờ chụp, cho gói chưa có makeup.',
+    },
     { id: 'ex-gown', name: 'Thuê áo cử nhân', price: 150_000, description: 'Áo, mũ cử nhân và dây tua theo màu khoa.' },
     { id: 'ex-ao-dai', name: 'Thuê áo dài', price: 200_000, description: 'Chọn mẫu áo dài tại studio trước giờ chụp.' },
   ],
@@ -130,9 +197,30 @@ export const CATALOG = {
     sample('ink-notes', 'Ghi chú ngày vui', 'Minh họa những tấm thiệp và nét mực xanh'),
   ],
   reviews: [
-    { id: 'rv-1', customerName: 'Trần Gia Hân', serviceId: 'portrait-cv', rating: 5, text: 'Ảnh đôi rất tự nhiên, studio hướng dẫn tạo dáng kỹ và giao ảnh đúng hẹn.', date: '2026-10-19' },
-    { id: 'rv-2', customerName: 'Phạm Ngọc Anh', serviceId: 'graduation', rating: 4, text: 'Makeup nhẹ nhàng, bộ ảnh tốt nghiệp đẹp. Mong studio có thêm vài góc chụp ngoài trời.', date: '2026-07-02' },
-    { id: 'rv-3', customerName: 'Đại diện lớp 12A1', serviceId: 'yearbook', rating: 5, text: 'Cả lớp được chụp nhanh gọn, ảnh tập thể rất có hồn.', date: '2026-06-15' },
+    {
+      id: 'rv-1',
+      customerName: 'Trần Gia Hân',
+      serviceId: 'portrait-cv',
+      rating: 5,
+      text: 'Ảnh đôi rất tự nhiên, studio hướng dẫn tạo dáng kỹ và giao ảnh đúng hẹn.',
+      date: '2026-10-19',
+    },
+    {
+      id: 'rv-2',
+      customerName: 'Phạm Ngọc Anh',
+      serviceId: 'graduation',
+      rating: 4,
+      text: 'Makeup nhẹ nhàng, bộ ảnh tốt nghiệp đẹp. Mong studio có thêm vài góc chụp ngoài trời.',
+      date: '2026-07-02',
+    },
+    {
+      id: 'rv-3',
+      customerName: 'Đại diện lớp 12A1',
+      serviceId: 'yearbook',
+      rating: 5,
+      text: 'Cả lớp được chụp nhanh gọn, ảnh tập thể rất có hồn.',
+      date: '2026-06-15',
+    },
   ],
 };
 
@@ -203,35 +291,117 @@ function conversation(id, customer, topic, status, messages, { bookingId = null,
 }
 
 const MINH_CHAU_PROPOSAL = shootProposal(
-  'c-minh-chau-p1', 'Chờ trả lời', '2026-10-31', 'pk-portrait-cv-basic', 'Gói Chân dung/CV Cơ bản', '15:00', '16:00',
+  'c-minh-chau-p1',
+  'Chờ trả lời',
+  '2026-10-31',
+  'pk-portrait-cv-basic',
+  'Gói Chân dung/CV Cơ bản',
+  '15:00',
+  '16:00',
 );
 const GIA_HAN_PROPOSAL = shootProposal(
-  'c-gia-han-p1', 'Đã đồng ý', '2026-10-10', 'pk-portrait-couple', 'Gói Chân dung đôi', '09:00', '10:30',
+  'c-gia-han-p1',
+  'Đã đồng ý',
+  '2026-10-10',
+  'pk-portrait-couple',
+  'Gói Chân dung đôi',
+  '09:00',
+  '10:30',
 );
 
 export const CONVERSATIONS = {
   linh: conversation('c-linh', USERS.linh, 'Tốt nghiệp cá nhân', 'Chưa trả lời', [
-    message('c-linh-m1', 'text', USERS.linh, 'Gói tốt nghiệp có makeup còn lịch 24/10 lúc 09:00 không?', '2026-10-20T17:20:00+07:00'),
+    message(
+      'c-linh-m1',
+      'text',
+      USERS.linh,
+      'Gói tốt nghiệp có makeup còn lịch 24/10 lúc 09:00 không?',
+      '2026-10-20T17:20:00+07:00',
+    ),
   ]),
   minhChau: conversation('c-minh-chau', USERS.minhChau, 'Chân dung cá nhân', 'Đang tư vấn', [
-    message('c-minh-chau-m1', 'text', USERS.minhChau, 'Studio có chụp chân dung cá nhân phong cách tối giản không ạ?', '2026-10-20T15:40:00+07:00'),
-    message('c-minh-chau-m2', 'proposal', USERS.thao, 'Chào Minh Châu, studio đề xuất chụp 15:00–16:00 ngày 31/10/2026 với Tuấn tại Phòng B, gói Chân dung/CV Cơ bản.', '2026-10-20T16:10:00+07:00', { proposal: MINH_CHAU_PROPOSAL }),
+    message(
+      'c-minh-chau-m1',
+      'text',
+      USERS.minhChau,
+      'Studio có chụp chân dung cá nhân phong cách tối giản không ạ?',
+      '2026-10-20T15:40:00+07:00',
+    ),
+    message(
+      'c-minh-chau-m2',
+      'proposal',
+      USERS.thao,
+      'Chào Minh Châu, studio đề xuất chụp 15:00–16:00 ngày 31/10/2026 với Tuấn tại Phòng B, gói Chân dung/CV Cơ bản.',
+      '2026-10-20T16:10:00+07:00',
+      { proposal: MINH_CHAU_PROPOSAL },
+    ),
   ]),
   khanh: conversation('c-khanh', USERS.khanh, 'Tốt nghiệp cá nhân', 'Chưa trả lời', [
-    message('c-khanh-m1', 'text', USERS.khanh, 'Mình muốn chụp thêm một bộ ảnh tốt nghiệp cá nhân, studio tư vấn giúp mình nhé.', '2026-10-20T14:05:00+07:00'),
+    message(
+      'c-khanh-m1',
+      'text',
+      USERS.khanh,
+      'Mình muốn chụp thêm một bộ ảnh tốt nghiệp cá nhân, studio tư vấn giúp mình nhé.',
+      '2026-10-20T14:05:00+07:00',
+    ),
   ]),
   quocBao: conversation('c-quoc-bao', USERS.quocBao, 'Ảnh hồ sơ', 'Chưa trả lời', [
-    message('c-quoc-bao-m1', 'text', USERS.quocBao, 'Mình cần ảnh hồ sơ xin việc trong tuần này, studio còn lịch buổi tối không?', '2026-10-20T08:45:00+07:00'),
+    message(
+      'c-quoc-bao-m1',
+      'text',
+      USERS.quocBao,
+      'Mình cần ảnh hồ sơ xin việc trong tuần này, studio còn lịch buổi tối không?',
+      '2026-10-20T08:45:00+07:00',
+    ),
   ]),
-  giaHan: conversation('c-gia-han', USERS.giaHan, 'Chân dung đôi', 'Hoàn thành', [
-    message('c-gia-han-m1', 'text', USERS.giaHan, 'Mình muốn chụp ảnh đôi với bạn thân, mặc áo dài được không ạ?', '2026-10-02T19:00:00+07:00'),
-    message('c-gia-han-m2', 'proposal', USERS.thao, 'Studio đề xuất chụp 09:00–10:30 ngày 10/10/2026 với Tuấn tại Phòng B, có thuê áo dài.', '2026-10-02T19:20:00+07:00', { proposal: GIA_HAN_PROPOSAL }),
-    message('c-gia-han-m3', 'answer', USERS.giaHan, 'Dạ được ạ, hẹn studio ngày 10/10.', '2026-10-02T19:25:00+07:00', { proposal: GIA_HAN_PROPOSAL }),
-    message('c-gia-han-m4', 'text', USERS.giaHan, 'Ảnh đẹp lắm, cảm ơn studio!', '2026-10-19T21:00:00+07:00'),
-  ], { bookingId: 'GS-1021', agreedProposalId: 'c-gia-han-p1' }),
+  giaHan: conversation(
+    'c-gia-han',
+    USERS.giaHan,
+    'Chân dung đôi',
+    'Hoàn thành',
+    [
+      message(
+        'c-gia-han-m1',
+        'text',
+        USERS.giaHan,
+        'Mình muốn chụp ảnh đôi với bạn thân, mặc áo dài được không ạ?',
+        '2026-10-02T19:00:00+07:00',
+      ),
+      message(
+        'c-gia-han-m2',
+        'proposal',
+        USERS.thao,
+        'Studio đề xuất chụp 09:00–10:30 ngày 10/10/2026 với Tuấn tại Phòng B, có thuê áo dài.',
+        '2026-10-02T19:20:00+07:00',
+        { proposal: GIA_HAN_PROPOSAL },
+      ),
+      message(
+        'c-gia-han-m3',
+        'answer',
+        USERS.giaHan,
+        'Dạ được ạ, hẹn studio ngày 10/10.',
+        '2026-10-02T19:25:00+07:00',
+        { proposal: GIA_HAN_PROPOSAL },
+      ),
+      message('c-gia-han-m4', 'text', USERS.giaHan, 'Ảnh đẹp lắm, cảm ơn studio!', '2026-10-19T21:00:00+07:00'),
+    ],
+    { bookingId: 'GS-1021', agreedProposalId: 'c-gia-han-p1' },
+  ),
   ducAnh: conversation('c-duc-anh', USERS.ducAnh, 'Gia đình', 'Đang tư vấn', [
-    message('c-duc-anh-m1', 'text', USERS.ducAnh, 'Studio có nhận chụp ảnh gia đình 6 người vào cuối tuần không?', '2026-10-18T19:10:00+07:00'),
-    message('c-duc-anh-m2', 'text', USERS.thao, 'Chào anh Đức Anh, phòng chụp của studio phù hợp nhóm tối đa 5 người. Anh cho studio biết thêm ngày mong muốn nhé.', '2026-10-18T19:30:00+07:00'),
+    message(
+      'c-duc-anh-m1',
+      'text',
+      USERS.ducAnh,
+      'Studio có nhận chụp ảnh gia đình 6 người vào cuối tuần không?',
+      '2026-10-18T19:10:00+07:00',
+    ),
+    message(
+      'c-duc-anh-m2',
+      'text',
+      USERS.thao,
+      'Chào anh Đức Anh, phòng chụp của studio phù hợp nhóm tối đa 5 người. Anh cho studio biết thêm ngày mong muốn nhé.',
+      '2026-10-18T19:30:00+07:00',
+    ),
   ]),
 };
 
@@ -243,7 +413,13 @@ export function summaryOf({ messages, ...summary }) {
 // The expected conversation after one more message.
 export function afterMessage(before, status, kind, sender, text, request = null) {
   const added = message(`${before.id}-m${before.messages.length + 1}`, kind, sender, text, NEW_MOMENT, { request });
-  return { ...before, status, lastMessage: added.text, lastMessageAt: NEW_MOMENT, messages: [...before.messages, added] };
+  return {
+    ...before,
+    status,
+    lastMessage: added.text,
+    lastMessageAt: NEW_MOMENT,
+    messages: [...before.messages, added],
+  };
 }
 
 // --- Setup -------------------------------------------------------------------
@@ -345,13 +521,15 @@ function createApi(c2a, client) {
     catalog: (caller) => send(client.get('/api/catalog'), caller),
     list: (caller, query = {}) => send(client.get('/api/conversations').query(query), caller),
     read: (caller, id, query = {}) => send(client.get(`/api/conversations/${id}`).query(query), caller),
-    write: (caller, id, body, query = {}) => send(
-      client.post(`/api/conversations/${id}/messages`)
-        .query(query)
-        .set('Content-Type', 'application/json')
-        .send(typeof body === 'string' ? body : JSON.stringify(body)),
-      caller,
-    ),
+    write: (caller, id, body, query = {}) =>
+      send(
+        client
+          .post(`/api/conversations/${id}/messages`)
+          .query(query)
+          .set('Content-Type', 'application/json')
+          .send(typeof body === 'string' ? body : JSON.stringify(body)),
+        caller,
+      ),
   };
 }
 
@@ -360,13 +538,60 @@ function createApi(c2a, client) {
 // Every field name of the answers above. The value of any other field is not
 // shown, because it could be one that must stay private.
 const KNOWN_FIELDS = new Set([
-  'error', 'code', 'message', 'fields', 'body',
-  'services', 'extras', 'samples', 'reviews', 'packages', 'id', 'name', 'description', 'fromPrice', 'priceUnit',
-  'shootType', 'price', 'durationMinutes', 'editedPhotos', 'includesMakeup', 'title', 'imageUrl', 'alt',
-  'customerName', 'serviceId', 'rating', 'text', 'date',
-  'customerId', 'topic', 'status', 'bookingId', 'agreedProposalId', 'lastMessage', 'lastMessageAt', 'messages',
-  'kind', 'senderId', 'senderName', 'senderRole', 'sentAt', 'request', 'proposal', 'time', 'extraIds',
-  'packageId', 'packageName', 'milestones', 'from', 'to', 'staffId', 'staffName', 'roomId', 'place',
+  'error',
+  'code',
+  'message',
+  'fields',
+  'body',
+  'services',
+  'extras',
+  'samples',
+  'reviews',
+  'packages',
+  'id',
+  'name',
+  'description',
+  'fromPrice',
+  'priceUnit',
+  'shootType',
+  'price',
+  'durationMinutes',
+  'editedPhotos',
+  'includesMakeup',
+  'title',
+  'imageUrl',
+  'alt',
+  'customerName',
+  'serviceId',
+  'rating',
+  'text',
+  'date',
+  'customerId',
+  'topic',
+  'status',
+  'bookingId',
+  'agreedProposalId',
+  'lastMessage',
+  'lastMessageAt',
+  'messages',
+  'kind',
+  'senderId',
+  'senderName',
+  'senderRole',
+  'sentAt',
+  'request',
+  'proposal',
+  'time',
+  'extraIds',
+  'packageId',
+  'packageName',
+  'milestones',
+  'from',
+  'to',
+  'staffId',
+  'staffName',
+  'roomId',
+  'place',
 ]);
 const PRIVATE_TEXT = /eyJ[\w-]+\.|postgres(?:ql)?:\/\/|[^\s@]+@[^\s@]+/i;
 
@@ -384,8 +609,12 @@ function clean(c2a, value) {
     return value.map((item) => clean(c2a, item));
   }
   if (isObject(value)) {
-    return Object.fromEntries(Object.entries(value)
-      .map(([name, item]) => [name, KNOWN_FIELDS.has(name) ? clean(c2a, item) : '<unexpected field>']));
+    return Object.fromEntries(
+      Object.entries(value).map(([name, item]) => [
+        name,
+        KNOWN_FIELDS.has(name) ? clean(c2a, item) : '<unexpected field>',
+      ]),
+    );
   }
   return value;
 }
@@ -404,8 +633,9 @@ function isMoment(value) {
     return false;
   }
   const instant = Date.parse(value);
-  return !Number.isNaN(instant)
-    && new Date(instant + 7 * 60 * 60 * 1000).toISOString().slice(0, 19) === value.slice(0, 19);
+  return (
+    !Number.isNaN(instant) && new Date(instant + 7 * 60 * 60 * 1000).toISOString().slice(0, 19) === value.slice(0, 19)
+  );
 }
 
 // The contract does not say which clock a message uses. It only has to be a
@@ -425,9 +655,9 @@ export function observeConversation(c2a, response, seeded) {
     return observed;
   }
   const seededIds = new Set(seeded.messages.map(({ id }) => id));
-  const messages = body.messages.map((item, index) => (seededIds.has(item.id)
-    ? item
-    : { ...item, sentAt: describeMoment(item.sentAt, body.messages[index - 1]?.sentAt) }));
+  const messages = body.messages.map((item, index) =>
+    seededIds.has(item.id) ? item : { ...item, sentAt: describeMoment(item.sentAt, body.messages[index - 1]?.sentAt) },
+  );
   const isNewestMoment = body.lastMessageAt === body.messages.at(-1)?.sentAt;
   return {
     ...observed,
@@ -455,9 +685,11 @@ export function observeList(c2a, response, written) {
   }
   return {
     ...observed,
-    body: observed.body.map((item) => (isObject(item) && item.id === written.id
-      ? { ...item, lastMessageAt: describeMoment(item.lastMessageAt, written.lastMessageAt) }
-      : item)),
+    body: observed.body.map((item) =>
+      isObject(item) && item.id === written.id
+        ? { ...item, lastMessageAt: describeMoment(item.lastMessageAt, written.lastMessageAt) }
+        : item,
+    ),
   };
 }
 
@@ -480,14 +712,15 @@ export function readState(c2a) {
 }
 
 export function changedTables(before, after) {
-  return Object.keys({ ...before, ...after }).filter((name) => before[name] !== after[name]).sort();
+  return Object.keys({ ...before, ...after })
+    .filter((name) => before[name] !== after[name])
+    .sort();
 }
 
 export function setStatus(c2a, conversationId, status) {
-  return guarded('Changing the status', () => c2a.pool.query(
-    'UPDATE gradstudio.conversations SET status = $1 WHERE id = $2',
-    [status, conversationId],
-  ));
+  return guarded('Changing the status', () =>
+    c2a.pool.query('UPDATE gradstudio.conversations SET status = $1 WHERE id = $2', [status, conversationId]),
+  );
 }
 
 // The messages of a conversation after the first ones, as they are stored.

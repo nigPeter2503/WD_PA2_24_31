@@ -2,7 +2,22 @@ import { createApp } from '../../src/app.js';
 import { withHttpServer } from './http.js';
 import { bearerOf, buildMultipart, shownGallery, withStudio } from './c7b-fixtures.js';
 
-const KNOWN_FIELDS = new Set(['bookingId', 'limit', 'selectedCount', 'photos', 'id', 'fileName', 'url', 'selected', 'error', 'code', 'message', 'fields', 'photoIds', 'body']);
+const KNOWN_FIELDS = new Set([
+  'bookingId',
+  'limit',
+  'selectedCount',
+  'photos',
+  'id',
+  'fileName',
+  'url',
+  'selected',
+  'error',
+  'code',
+  'message',
+  'fields',
+  'photoIds',
+  'body',
+]);
 const PRIVATE = /eyJ[\w-]+\.|postgres(?:ql)?:\/\/|[^\s@]+@[^\s@]+/i;
 const VALIDATION_MESSAGE = 'Dữ liệu chưa hợp lệ, vui lòng kiểm tra lại các trường được đánh dấu.';
 
@@ -31,7 +46,7 @@ export function gallery(id, selected) {
   return result(200, {
     ...body,
     selectedCount: selected.length,
-    photos: body.photos.map(photo => ({ ...photo, selected: selected.includes(photo.id) })),
+    photos: body.photos.map((photo) => ({ ...photo, selected: selected.includes(photo.id) })),
   });
 }
 export function ids(id, count) {
@@ -39,13 +54,18 @@ export function ids(id, count) {
 }
 function clean(studio, value) {
   if (typeof value === 'string') {
-    return PRIVATE.test(value) || studio.privateTexts.some(text => value.includes(text)) ? '<private text>' : value;
+    return PRIVATE.test(value) || studio.privateTexts.some((text) => value.includes(text)) ? '<private text>' : value;
   }
   if (Array.isArray(value)) {
-    return value.map(item => clean(studio, item));
+    return value.map((item) => clean(studio, item));
   }
   if (value && typeof value === 'object') {
-    return Object.fromEntries(Object.entries(value).map(([key, item]) => [key, KNOWN_FIELDS.has(key) ? clean(studio, item) : '<unexpected field>']));
+    return Object.fromEntries(
+      Object.entries(value).map(([key, item]) => [
+        key,
+        KNOWN_FIELDS.has(key) ? clean(studio, item) : '<unexpected field>',
+      ]),
+    );
   }
   return value;
 }
@@ -60,14 +80,14 @@ export function observe(studio, response) {
   return {
     status: response.status,
     isJson: /^application\/json\b/.test(response.headers['content-type'] ?? ''),
-    showsPrivate: PRIVATE.test(text) || studio.privateTexts.some(value => text.includes(value)),
+    showsPrivate: PRIVATE.test(text) || studio.privateTexts.some((value) => text.includes(value)),
     body: clean(studio, body),
   };
 }
 function collect(response, done) {
   const chunks = [];
   let size = 0;
-  response.on('data', chunk => {
+  response.on('data', (chunk) => {
     size += chunk.length;
     if (size > 131072) {
       response.destroy(new Error('The JSON answer exceeds the probe limit.'));
@@ -91,15 +111,21 @@ function createApi(studio, client) {
       request.send(body);
     }
     try {
-      const response = await request.redirects(0).buffer(true).parse(collect).timeout({ response: 10000, deadline: 15000 });
+      const response = await request
+        .redirects(0)
+        .buffer(true)
+        .parse(collect)
+        .timeout({ response: 10000, deadline: 15000 });
       return { status: response.status, headers: response.headers, bytes: response.body };
     } catch (failure) {
       throw new Error('HTTP request failed: ' + (/^[A-Z0-9_]+$/.test(failure.code) ? failure.code : 'request error'));
     }
   }
   return {
-    select: (caller, id, body, search = '') => send(client.put('/api/bookings/' + id + '/selection' + search), caller, JSON.stringify(body), 'application/json'),
-    raw: (caller, id, body, search = '') => send(client.put('/api/bookings/' + id + '/selection' + search), caller, body, 'application/json'),
+    select: (caller, id, body, search = '') =>
+      send(client.put('/api/bookings/' + id + '/selection' + search), caller, JSON.stringify(body), 'application/json'),
+    raw: (caller, id, body, search = '') =>
+      send(client.put('/api/bookings/' + id + '/selection' + search), caller, body, 'application/json'),
     gallery: (caller, id) => send(client.get('/api/bookings/' + id + '/photos'), caller),
     upload: (caller, id, parts) => {
       const body = buildMultipart(parts);
@@ -109,8 +135,8 @@ function createApi(studio, client) {
 }
 export async function withApp(studio, callback) {
   const app = createApp({ config: studio.config, pool: studio.pool });
-  return withHttpServer(app, client => callback(createApi(studio, client)));
+  return withHttpServer(app, (client) => callback(createApi(studio, client)));
 }
 export function withFreshApp(setup, t, callback) {
-  return withStudio(setup, t, studio => withApp(studio, api => callback(api, studio)));
+  return withStudio(setup, t, (studio) => withApp(studio, (api) => callback(api, studio)));
 }
