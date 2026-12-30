@@ -4,20 +4,20 @@
 
 Use Node 22, Express 5, PostgreSQL 17 with `pg`, and `node:test` with Supertest. The client uses React 18, Vite, HashRouter, JavaScript and plain CSS. Keep interface text in Vietnamese and documentation in English.
 
-Run `npm ci --ignore-scripts` in each folder. The following commands match the quality gates branch at `20fe913`. Check that its scripts are present before running them.
+Run `npm ci --ignore-scripts` in each folder. Follow [HARNESS section 3](HARNESS.md#3-how-to-run-them) for the full gate setup and production output checks.
 
 | Folder | Commands |
 |---|---|
 | `client/` | `npm run format:check`, `npm run lint`, `npm run build` |
 | `server/` | `npm run format:check`, `npm run lint`, `npm test` |
 
-Follow [BACKEND.md](BACKEND.md) for setup. Use a new, disposable database for tests and a separate empty database for the demo. Set `DATABASE_URL` and `JWT_SECRET` outside Git. Run `npm run seed` then `npm start` in `server/` for the demo. Never reset a shared database.
+Use a new, disposable database for tests and a separate empty database for the demo. Set `DATABASE_URL` and `JWT_SECRET` outside Git. Follow [BACKEND.md](BACKEND.md) for the demo and run `npm run seed` then `npm start` in `server/`. Never reset a shared database.
 
 ## Code and product
 
 Use two spaces, single quotes, semicolons and one function component per file. Use design tokens, visible labels, keyboard focus and stable list keys. Check 360, 768 and 1280 px. Cancel stale reads. Show loading, empty and error states. Retry reads once per click and never repeat a write automatically.
 
-Call relative `/api` paths from [the contract](docs/api/README.md). Review contract changes first, then commit failing HTTP tests before implementation. Record the failure and rerun the original tests and full suite. Run the course contract checker after every contract edit before committing. The shoot type in the conversation examples needed correction in `1f8c477`.
+Call relative `/api` paths from [the contract](docs/api/README.md). Review contract changes first, then commit failing HTTP tests before implementation. Record the failure and rerun the original tests and full suite. For every contract edit, run the course checker on a fresh disposable seed as soon as the endpoint responds. Read its notes and failures before accepting the change. See `1f8c477` and `8cf312e` for the conversation examples.
 
 Check role and ownership on the server, parameterize SQL and validate file contents and size. Calculate prices on the server. Recheck availability under the scheduling lock before confirming a deposit or moving a booking. Verify gateway signatures and apply each result once.
 
