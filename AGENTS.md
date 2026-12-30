@@ -31,12 +31,12 @@ When a rule or query depends on booking status, name all four statuses and state
 
 - Never commit credentials, environment files or runtime uploads. Never log tokens or payment details.
 - Never use a live payment gateway. Use the VNPay sandbox. Never retry uncertain mail deliveries automatically.
-- Never weaken, skip or delete a test to pass. Preserve the original. If an expectation is wrong, obtain owner review and explain the change in its commit and `HARNESS.md`. The date-only move in `454b09d` shows why both race winners matter.
+- Never weaken, skip or delete a test to pass. Preserve the original. If an expectation is wrong, obtain this approval and explain the change in its commit and `HARNESS.md`. The date-only move in `454b09d` shows why both race winners matter.
 - Never hide failures by changing the seed, mock or contract. Never fabricate results or rewrite Git history.
 
 ## Review and log
 
-Get explicit approval from the project owner (Đạt) before each commit, push or merge and before changing dependencies, tests, the contract or lint rules. Keep your Git identity.
+Get explicit approval before each commit, push or merge and before changing dependencies, tests, the contract or lint rules. Đạt gives it within one scope: whether the change is feasible and fits the project. Keep your Git identity.
 
 Keep one concern per commit. Check the diff and share the comparison before opening a PR. Minh reviews Nghị, Nghị reviews Đạt and Đạt reviews Minh. Fix findings separately and use a merge commit after review approval.
 
