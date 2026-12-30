@@ -797,3 +797,17 @@ Changed: `1a87c3a` adds two facts that the text had left out. `454b09d` changed 
 Rejected: Merging the first version, because a reader could take the rule for a protection that had worked, and the rewording for a change after the hand-in.
 
 By hand: Đạt asked for the review and decided on the corrections and the merge. The assistant read the diff, wrote the comments and the corrections, and ran the Git commands. Nghị and Minh have not reviewed the corrections yet.
+
+### 2026-12-30 — M01 inventory of existing checks and repository settings
+
+Tool: OpenAI Codex (GPT-6)
+
+Asked for: Review Minh's manual setup against M01 and record the existing checks and who performed each step.
+
+Kept: At `9b75e9e`, `client/package.json` defines `npm run lint` (ESLint) and `npm run build` (Vite). In `server/`, `npm test` uses the Node.js test runner with Supertest. No workflow was tracked under `.github/workflows/`.
+
+Changed: The assistant checked the installed executables directly because its shell resolved Node.js 24.24.0 from Codex and could not find npm. The NVM installation returned Node.js 22.24.0 and npm 10.9.9. The active version in Minh's own terminal remains unverified.
+
+Rejected: None. The inventory covered the manifests and tracked workflow paths. No lint, build or test command ran during this review.
+
+By hand: Minh reported enabling the ruleset for `main`, requiring a pull request with one approval, blocking force pushes, installing Node.js 22 and checking that GitHub Actions was available with no workflows. The assistant reviewed the local setup and drafted this entry.
