@@ -419,7 +419,7 @@ The contract also uses these choices:
 - Make-up that a package includes cannot be bought again as the extra `ex-makeup` (`05-bookings.md`).
 - Preview photos are private: only the booking's customer, its staff and an Admin can open them, each time with a token (`08-photos.md`).
 - Each booking gets one reminder, 24 hours (the setting) before its earliest milestone, by e-mail and in the account. The e-mails go out with the command `npm run reminders`, not through an endpoint. A booking that is `Đã hủy` or `Hoàn thành` gets none any more. A reminder that was sent stays as it was sent, also when the booking is moved or cancelled later, and an e-mail that may have been sent is never sent again by itself (`09-reminders.md`).
-- The gateway is the VNPay sandbox, on condition that the team gets working access to it, which is not confirmed yet. A payment's `redirectUrl` is an absolute address on the gateway, never a route of the app. The gateway sends the browser back to a small page of the front end, `http://localhost:4173/payment-return.html`, which hands the signed text to `/#/payments/return`; `/#/payments/<payment id>` then reads the payment from the API. The page and the first of these routes are not built yet (`06-payments.md`).
+- The gateway is the VNPay sandbox. A payment's `redirectUrl` is an absolute address on the gateway, never a route of the app. The gateway sends the browser back to a small page of the front end, `http://localhost:4173/payment-return.html`, which hands the signed text to `/#/payments/return`; `/#/payments/<payment id>` then reads the payment from the API (`06-payments.md`).
 
 ### Booking transitions
 
@@ -473,3 +473,4 @@ Asking for a jump that is not in the table is refused by what was sent. A known 
 - 2026-12-29: added `POST /api/payments/:id/settle` for the Admin, the outcome `refunded` and their rules, because an attempt without a result or money under review closed a booking for good. A booking still moves only on money that the gateway has confirmed. Setup: unchanged, this file has no examples.
 - 2026-12-29: added `POST /api/conversations` and the ids of new conversations, so that a customer can book again after a booking was cancelled or finished. Setup: this file has no examples; section 6 says what `05-bookings.md` leaves behind now.
 - 2026-12-29: section 7 says that a finished booking gets no reminder any more, as `09-reminders.md` does. Setup: unchanged, this file has no examples.
+- 2026-12-30: removed the statements that access to the sandbox is not confirmed and that the return page is not built, because both are out of date. Setup: unchanged, this file has no examples.

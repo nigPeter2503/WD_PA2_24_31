@@ -1187,7 +1187,7 @@ Content-Type: application/json
 
 ## Checks that need the gateway
 
-An example cannot take a reference or a signature out of an earlier answer, so none of these is written as a request above. None of them has been run.
+An example cannot take a reference or a signature out of an earlier answer, so none of these is written as a request above. `BACKEND.md` says which of them have been run.
 
 **In the sandbox**, by a person, for the deposit and for the remainder separately:
 
@@ -1224,3 +1224,4 @@ Passing these offline tests does not replace the sandbox checks of both amounts.
 - 2026-12-23: clarified sandbox request defaults and result classification, retained a booking-wide hold for a verified possible debit to prevent a second charge, and clarified terminal bookings and additional receipts. Setup: unchanged, a fresh seed and the gateway settings. The existing examples still show refusal of unsigned or malformed results. Signed-result acceptance and the local return setup still need a sandbox check.
 - 2026-12-29: `POST /api/bookings/:id/payments` takes the optional `date` and `time` that the customer's screen shows and refuses a schedule that has changed, because a customer whose page was open during a move could pay for a time they had never seen. A request without the two fields works as before. Added two refusals to the examples and the two fields to the first start. Setup: unchanged, a fresh seed and the gateway settings; no example needs a move.
 - 2026-12-29: added `POST /api/payments/:id/settle` and the outcome `refunded`, because a customer who closed the gateway's page, or whose money arrived too late, could never pay again and nobody in the app could help. An Admin can close an expired attempt as not received, apply money that the gateway has confirmed after the slot was checked again, or record that it was given back. No Admin can turn a payment without a verified result into money received. Setup: unchanged, a fresh seed and the gateway settings. The new examples use `pay-1018-1`, which this file starts, and `pay-1019-1` of the seed; a payment that needs review takes 15 minutes or a signed result, so the file shows the refusals and the server's own tests make the settlements.
+- 2026-12-30: removed the statement that no check with the gateway has been run, because it is out of date. No endpoint, field or example changed. Setup: unchanged.

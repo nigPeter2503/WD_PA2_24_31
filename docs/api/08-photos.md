@@ -1359,7 +1359,7 @@ The third refusal, for a booking in `Hoàn thành`, has no example here: on a fr
 
 ## Checks outside the examples
 
-The checker compares the status and, for JSON, the names of the fields. These points need tests of their own, each on a fresh seed. None of them has been run: this file describes what the server must do before the server exists.
+The checker compares the status and, for JSON, the names of the fields. These points need tests of their own, each on a fresh seed. `server/test/c7b-photos.test.js` tests them, except a cancellation during an upload, which has no test yet.
 
 | Point | What the test compares |
 |---|---|
@@ -1376,3 +1376,4 @@ The checker compares the status and, for JSON, the names of the fields. These po
 
 - 2026-12-02: first version, written before any front-end code calls these endpoints.
 - 2026-12-22: made previews private and made the file work alone. Added `GET /api/photos/:id/file`, and `photos[].url` is now that path instead of a sample illustration, because a preview may be opened only by its customer, its staff and the Admin. The upload rules now say that the bytes must match the declared type, what happens to names, storage and refused files, and that exactly 5 242 880 bytes is allowed; the examples send real files from `fixtures/`. The examples use GS-1022 and GS-1019 from the seed instead of GS-1024, and show 30 photos accepted and 31 refused. The final link and Nhận ảnh are left to `05-bookings.md`, which shows them on GS-1020. Setup: a fresh seed; the file uploads its own previews to GS-1022 before it reads and chooses them, and cancels GS-1018 before the last refusal. Run real `curl` commands from the root of the repository, so that `docs/api/fixtures/` is found. It leaves three previews and no choice on GS-1022, 30 photos chosen on GS-1019, and GS-1018 cancelled.
+- 2026-12-30: the section on checks outside the examples names the tests that now exist and the one case without a test, because it still said that nothing had been run. No endpoint, field or example changed. Setup: unchanged.
