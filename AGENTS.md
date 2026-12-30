@@ -27,3 +27,25 @@ Check role and ownership on the server, parameterize SQL and validate file conte
 - Never use a live payment gateway. Use the VNPay sandbox. Never retry uncertain mail deliveries automatically.
 - Never weaken, skip or delete a test to pass. Preserve the original. If an expectation is wrong, obtain owner review and explain the change in its commit and `HARNESS.md`. The date-only move in `454b09d` shows why both race winners matter.
 - Never hide failures by changing the seed, mock or contract. Never fabricate results or rewrite Git history.
+
+## Review and log
+
+Ask the owner before changing dependencies, tests, the contract or lint rules. Keep one concern per commit under your own identity. Check the diff and send the comparison before opening a PR. Minh reviews Nghị, Nghị reviews Đạt and Đạt reviews Minh. Record findings, fix them separately, obtain approval and merge with a merge commit.
+
+Append a dated entry under `## PA#5` in `AI-LOG.md` after each task. Preserve earlier entries. Use separate paragraphs and distinguish assistant checks from human checks.
+
+```md
+### YYYY-MM-DD — Task
+
+Tool: Tool and model, or none
+
+Asked for: Request and purpose
+
+Kept: Accepted work
+
+Changed: Correction, reason, check and commit
+
+Rejected: Discarded work and reason
+
+By hand: Human work, or none
+```
