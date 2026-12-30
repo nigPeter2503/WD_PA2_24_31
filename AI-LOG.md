@@ -825,3 +825,17 @@ Changed: Minh removed `eslint.config.js` from both server scripts after the firs
 Rejected: Counting the missing file as evidence of a formatting violation. After the correction, Minh reported exit code `1` from both `npm --prefix client run format:check` and `npm --prefix server run format:check`.
 
 By hand: Minh installed Prettier, configured both packages, corrected the server scripts and ran the checks locally. The assistant reviewed the file changes and drafted this entry without rerunning the checks.
+
+### 2026-12-30 — M03 Verify React linting
+
+Tool: OpenAI Codex (GPT-6)
+
+Asked for: Review Minh's client lint result against M03 and record the manual check.
+
+Kept: At `dc94569`, the client lint script runs `eslint .`. The assistant verified that `client/eslint.config.js` applies the JavaScript, React Hooks and React Refresh rules to JS and JSX files and excludes `dist/`.
+
+Changed: None. The output Minh shared showed no errors or warnings, so no source or configuration changes were needed.
+
+Rejected: None. The assistant reviewed the configuration and the supplied output without rerunning ESLint.
+
+By hand: Minh ran `npm --prefix client run lint` from the repository root in PowerShell and checked `$LASTEXITCODE`. It returned `0`.
