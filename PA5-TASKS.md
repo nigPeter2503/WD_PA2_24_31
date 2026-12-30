@@ -194,7 +194,7 @@ The rubric asks for a red run or commit for every gate in section 2. The client 
 - [x] D01 Compare original RED tests with implementation commits and subsequent GREEN runs.
 - [x] D02 Review the C5a date-only move assertion. Distinguish the original replay from the corrected integration suite, and write the reason for the change for `HARNESS.md`.
 - [x] D03 Identify at least two incidents from PA4 or from the fixes of 29 December, with evidence of an assistant mistake. Include an automated detection if available. An expected RED test alone does not establish an AI mistake.
-- [ ] D04 Match each incident to the faulty output, detecting check, fix SHA and resulting rule or reason no rule was needed.
+- [x] D04 Match each incident to the faulty output, detecting check, fix SHA and resulting rule or reason no rule was needed.
 
 ### P1 — Verify remaining risks
 
@@ -202,7 +202,7 @@ The rubric asks for a red run or commit for every gate in section 2. The client 
 - [x] D06 Verify data persists across a server restart without reseeding.
 - [x] D07 Review secret exposure across Git history. Report findings without copying secret values.
 - [ ] D08 Document who controlled irreversible operations and where each decision is recorded. Include one deliberately non-delegated task with a matching AI log entry.
-- [ ] D09 Write and commit sections 5–6 of `HARNESS.md` and check the incident references against Git.
+- [x] D09 Write and commit sections 5–6 of `HARNESS.md` and check the incident references against Git.
 - [x] D10 List remaining verification gaps, including any untested browser flows or viewport widths.
 
 **Done when** section 5 has at least three incidents together with the one from N07, and section 6 names a person and a record for every step. Identify the exact revision and environment for each reported test result.
