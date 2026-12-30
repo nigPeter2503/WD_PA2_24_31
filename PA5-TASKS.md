@@ -13,12 +13,12 @@ PA5 documents how the team checks AI-assisted work, which mistakes those checks 
 | Owner | Branch | Responsibility | `HARNESS.md` sections | Estimated effort |
 |---|---|---|---|---:|
 | Ngô Gia Minh (24120095) | `pa5/quality-gates` | Design, implement and debug the automated checks | 2 The gates, 3 How to run them | 40% |
-| Nguyễn Đức Đạt (24120037), project owner | `pa5/backend-review` | Verify backend behavior and investigate incidents | 5 Self-review, 6 Human gates | 30% |
+| Nguyễn Đức Đạt (24120037) | `pa5/backend-review` | Verify backend behavior and investigate incidents | 5 Self-review, 6 Human gates | 30% |
 | Tô Lãng Nghị (24120101) | `pa5/ai-dossier` | Trace rules and AI use through Git and review the dossier | 1 Team, 4 Rules file timeline, 7 What we would change | 30% |
 
 Each member writes and commits their own sections of `HARNESS.md` and their own `AI-LOG.md` entries. Only Nghị edits `AGENTS.md` and `SELF_ASSESSMENT_REPORT.md`. Only Đạt edits `BACKEND.md`. Only Minh edits package files, lint and formatter settings and the workflow.
 
-**Approved by the project owner on 29 December 2026:** adding Prettier to `client/` and `server/`, and ESLint with `@eslint/js` and `globals` to `server/`. Any other package needs a new approval.
+**Approved by Đạt on 29 December 2026:** adding Prettier to `client/` and `server/`, and ESLint with `@eslint/js` and `globals` to `server/`. Any other package needs a new approval.
 
 ## What the rubric scores
 
@@ -50,7 +50,7 @@ Follow these steps for every task.
 
 When you use an assistant, give it the task id, the rubric row and the files it may edit. Ask for the SHA or the command behind each claim, and check that yourself before you accept it.
 
-**Stop and ask the project owner** before you install another package, change a test, change the contract, switch off a lint rule, delete a branch or touch a file that another member owns. Formatting and lint fixes may touch test files, but never an assertion.
+**Stop and ask Đạt**, who approves whether a change is feasible and fits the project, before you install another package, change a test, change the contract, switch off a lint rule, delete a branch or touch a file that another member owns. Formatting and lint fixes may touch test files, but never an assertion.
 
 ## Writing standard
 
