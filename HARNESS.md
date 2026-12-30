@@ -76,6 +76,7 @@ One command does not undo these steps, so a person must decide on each of them. 
 | 24 direct pushes to `main`, 2026-11-11 to 2026-12-23 | The accounts `dat532006` (17), `bob35306` (5) and `nigPeter2503` (2). Not confirmed whether by hand | GitHub activity of `main` |
 | Force push that replaced two commits on `main` | The account `bob35306`, 2026-11-11. Not confirmed whether by hand | GitHub activity of `main`: `fff6158` to `ea92e95`. The old commit opens on GitHub only |
 | Two payments on the VNPay sandbox | Minh, by hand, 2026-12-28 | `BACKEND.md`, section 8 (`9898e6c`) |
+| Three more payments on the VNPay sandbox, 2026-12-30 | Đạt, by hand: one left open and one that failed. An assistant at Đạt's request: one that succeeded | `BACKEND.md`, section 8; the two log entries "Sandbox run of the new payment flows" |
 | New seed, which empties the database | Assistants, on disposable databases. The members' own databases: not confirmed | Never list in `AGENTS.md`; `BACKEND.md`, "Mailpit acceptance" (fresh seeds, disposable database); log entry "Mailpit verification (28 December)" |
 | Reminder e-mails | Assistants, recorded only to Mailpit or the tests' own mail server. Members' own runs: not confirmed | Log entries "Mailpit verification (28 December)" and "D05, D06 and D07" |
 | Tag `final` and the submission | Planned: Đạt, by hand, after the last merge | Not done when this was written |
