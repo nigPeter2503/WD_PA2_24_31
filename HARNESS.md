@@ -35,7 +35,7 @@ For N05, [PA5-TASKS.md](PA5-TASKS.md) proposes an incident-linked contract-check
 
 ## 5. Self-review
 
-Four incidents from three milestones: PA#2, PA#4 and the final build. An automated check caught I1 and I2. Both checks were started by hand, because the repository had no CI yet. For each incident an entry in [AI-LOG.md](AI-LOG.md) names the assistant.
+Four incidents from three milestones: PA#2, PA#4 and the final build. An automated check caught I1 and I2. Both checks were started by hand, because the repository had no CI yet. The milestone follows the date of the wrong commit: PA#4 closed on 2026-12-23. The log keeps the entries behind I2 and I4 under `## PA#4`, because that work completed PA#4. For each incident an entry in [AI-LOG.md](AI-LOG.md) names the assistant.
 
 ### I1. Page title written during render (PA#2)
 
@@ -47,7 +47,7 @@ Four incidents from three milestones: PA#2, PA#4 and the final build. An automat
 ### I2. A shoot type that does not exist (final build)
 
 - **Produced:** Claude Code wrote three contract examples in `a7ceb64` with the shoot type `Chân dung cá nhân`. The catalogue has no such type.
-- **Caught by:** the lecturer's contract checker, as soon as the code answered: 245 of 246 at `e144c19`, with 400 instead of 409.
+- **Caught by:** the lecturer's contract checker, once the endpoint existed (`a8295ec`). We ran it again in PA#5: 245 of 246 at `e144c19`, the commit before the fix, with 400 instead of 409.
 - **Fix:** `1f8c477`, 246 of 246. The same edit also replaced a correct value at line 97 of `docs/api/03-conversations.md`. The checker prints that as a note and not as a failure, so it stayed until PA#5. `8cf312e` puts it back.
 - **Rule:** proposed, not in `AGENTS.md` yet: "After a change in `docs/api/`, run the contract checker on a fresh seed as soon as the code answers, and read its notes as well as its failures."
 
@@ -62,7 +62,7 @@ Four incidents from three milestones: PA#2, PA#4 and the final build. An automat
 
 - **Produced:** Claude Code wrote in `BACKEND.md` (`06c2547`) that the first C5a test "passes 15 of 16" and that the contract checker gives "no value notes".
 - **Caught by:** repeated runs in PA#5. The C5a test gave 15 of 16 nine times and 16 of 16 six times, because the winner of a race decides. The checker printed six notes. The assistant's script had looked for `NOTE`, and the tool prints `note`.
-- **Fix:** `f335d64` for the first sentence and `4a93cc7` for the second.
+- **Fix:** `f335d64` for the first sentence and `4a93cc7` for the second. `36c83f8` corrects a commit id in it.
 - **Rule:** proposed, not in `AGENTS.md` yet: "Run a test that depends on timing at least five times and report every result."
 
 ## 6. Human gates
