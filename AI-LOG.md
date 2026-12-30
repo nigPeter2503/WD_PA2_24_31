@@ -951,3 +951,17 @@ Changed: `b8d7bff` adds section 6 to HARNESS.md and `6e2faf5` adds the gaps to s
 Rejected: The setup of the React project as work kept by the team. Its entry has `Tool: None`, but nothing says that this was a choice. The sandbox payments of 28 December are not used either until Minh says whether it was one. The report's proposal to count the mistake corrected in `a379340` as a mistake of an assistant, was not taken over either, because the code followed a work order that an assistant had drafted and Đạt had approved.
 
 By hand: Đạt read and approved the prompt before the session started.
+
+### 2026-12-30 — Independent review of pull request 6 and the record of the merges
+
+Tool: Claude Code (Opus 5.6), the separate agent that also reviewed pull requests 4 and 5
+
+Asked for: Review section 6 of HARNESS.md and the open gaps against the report, the rubric, the history and the activity list of GitHub before the merge.
+
+Kept: The merges and the force push with their dates and accounts, the quoted rule of `e9c3157`, and the statements about the payment hosts and the reminder command.
+
+Changed: `dee9ea5` corrects section 6. It adds the 24 direct pushes to `main`, marks the tag and the submission as planned, names the log entries as records, and says that nobody recorded who made each PA#2 capture. `4f50c7d` corrects the gap about the seed, because the seed refuses an old or changed database. `542f4cb` opens D08 again, because two rows name only an account. `deee438` adds a second secret scan. The first one looked for keys of 32 characters with at least one digit, and the sandbox key has none. The second scan found nothing.
+
+Rejected: Nothing from the review. One superfluous comma in the entry on D08 and D10 stays, because entries are not edited.
+
+By hand: Đạt gave the order for each merge of pull requests 2 to 5. For 4 and 5 the order was to merge if the independent review passes. An assistant ran the merge commands with Đạt's account. No teammate approved pull requests 4 and 5.
