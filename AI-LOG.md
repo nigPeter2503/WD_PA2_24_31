@@ -1021,3 +1021,17 @@ Changed: Minh added the fix's direct parent `1f1bde6` to the replay because it s
 Rejected: None. Codex reviewed the transcript and Git diff. The first summary omitted the lint exit code for `ff07823`, so Minh reran that revision and confirmed exit code `1`.
 
 By hand: Minh manually replayed all three PA2 revisions in a separate local checkout during PA5 using Node.js 22.24.0 and npm 10.9.9. He ran `npm ci --ignore-scripts` and `npm run lint` from each revision's repository root. All three installs exited with `0`. Lint exit codes were `1 → 1 → 0` for `ff07823 → 1f1bde6 → 6434757`, respectively.
+
+### 2026-12-30 — M11.2 Replay the PA4 backend reminder failures
+
+Tool: OpenAI Codex (GPT-6)
+
+Asked for: Guide Minh through a local replay of two PA4 revisions during PA5 and check the R9 failures against the fix.
+
+Kept: At `b455b53` (RED, exit `1`), two assertions failed in `server/test/c9e-finished-reminder.test.js`. The first (`deepStrictEqual`) found a pending reminder for the already finished GS-1020 alongside GS-1022 when only GS-1022 was expected. The second (`strictEqual`) counted two reminders instead of one when GS-1020 finished during delivery. At `d9fe8e3` (GREEN, exit `0`), both cases passed. The full suite passed 267/267 with zero failures, cancellations, skips or todos in 317.635 seconds.
+
+Changed: Codex independently checked Git history and the complete diff. The direct child `d9fe8e3` changed only `server/src/reminders.js`. It excluded finished bookings when listing pending reminders, finding due reminders and rechecking eligibility before delivery. Tests, fixtures (including C5a), seed and dependencies stayed unchanged.
+
+Rejected: None. Codex reviewed Minh's terminal output and verified that the main checkout remained clean at `7583c13`. Codex did not run the tests or access either database.
+
+By hand: Minh manually replayed both commits in a separate checkout, using a fresh disposable PostgreSQL 17.12 container for each. He ran `npm --prefix server ci --ignore-scripts` (both installs exited with `0`) and `npm --prefix server test` at each revision. He checked Node.js 22.24.0 and npm 10.9.9 after the replay and confirmed that `docker ps -a` filtered by `gradstudio-m11-` listed no remaining containers.
