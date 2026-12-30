@@ -1347,3 +1347,45 @@ Changed: Section 4 now has two PA5 rows. Sections 2, 3, 5 and 6 still require in
 Rejected: Final sign-off before the peer sections and CI evidence are available.
 
 By hand: None reported for this assistant task. Team review pending.
+
+### 2026-12-30 — N11 · Integrate the quality gates into the dossier
+
+Tool: Codex (GPT-6)
+
+Asked for: Resolve the integration finding from Minh's PR #8 review.
+
+Kept: Both parent histories, all quality gate files and both sets of PA#5 log entries.
+
+Changed: `c47b53a` merges `81b4529` and appends the seven dossier entries after the complete main log. Verified both parent log versions against their blob IDs before writing the combined log.
+
+Rejected: Taking either side alone when resolving the log conflict.
+
+By hand: None for this assistant run.
+
+### 2026-12-30 — N05 · Reconcile the rules with the integrated dossier
+
+Tool: Codex (GPT-6)
+
+Asked for: Align the gate commands, incident I2 and the human approval references.
+
+Kept: The verified rules history and the existing review rotation.
+
+Changed: `176f75d` links the actual gate setup and names how to run the checker for I2. `fde587d` records that change and links the historical permission rule and the current review rules.
+
+Rejected: Keeping a reference to section 12 of the shortened rules file.
+
+By hand: None for this assistant run.
+
+### 2026-12-30 — N09 and N10 · Refresh the provisional assessment evidence
+
+Tool: Codex (GPT-6)
+
+Asked for: Update the score rationale to reflect the evidence from the integrated quality gate, self-review and human gate sections.
+
+Kept: The team's six rubric categories and the provisional 60/100 estimate.
+
+Changed: `a922b59` cites the five passing CI jobs on `81b4529`, the rehearsal at `0650f45` and the recorded failure and recovery evidence. It names the incident decisions and final verification still pending.
+
+Rejected: Treating green CI on main as the final-tag rehearsal or marking the score as agreed.
+
+By hand: None for this assistant run. Team sign-off is pending.
