@@ -1035,3 +1035,19 @@ Changed: Codex independently checked Git history and the complete diff. The dire
 Rejected: None. Codex reviewed Minh's terminal output and verified that the main checkout remained clean at `7583c13`. Codex did not run the tests or access either database.
 
 By hand: Minh manually replayed both commits in a separate checkout, using a fresh disposable PostgreSQL 17.12 container for each. He ran `npm --prefix server ci --ignore-scripts` (both installs exited with `0`) and `npm --prefix server test` at each revision. He checked Node.js 22.24.0 and npm 10.9.9 after the replay and confirmed that `docker ps -a` filtered by `gradstudio-m11-` listed no remaining containers.
+
+### 2026-12-30 — M12 Document the five quality gates and their failure history
+
+Tool: OpenAI Codex (GPT-6)
+
+Asked for: Help Minh draft section 2 of HARNESS.md and review its commands, commit references and RED-to-GREEN evidence against the PA#5 rubric.
+
+Kept: Minh used the structure, gate table and English wording proposed by Codex for the five gates, their failures and fixes, and the limits of the evidence. Codex checked all 16 distinct commit SHAs against Git history and matched the commands to the npm scripts and workflow working directories.
+
+Changed: The draft distinguished three failures recorded in [the first CI run](https://github.com/nigPeter2503/WD_PA2_24_31/actions/runs/52665753503) at `9d5e549` (65 client files, 68 server files and 28 server lint errors) from Minh's local PA#5 replays of PA#2 client lint and PA#4 server tests. Codex checked GitHub Actions jobs and logs for the [client formatting fix](https://github.com/nigPeter2503/WD_PA2_24_31/actions/runs/52670540187) at `4920b30`, the [server formatting fix](https://github.com/nigPeter2503/WD_PA2_24_31/actions/runs/52675429189) at `9f3c384` and [all five passing jobs](https://github.com/nigPeter2503/WD_PA2_24_31/actions/runs/52694474845) at `e929689`.
+
+Rejected: The client build remained an additional step because no independent build failure was recorded. Section 2 discloses the missing historical CI runs and the 317.635-second local backend replay.
+
+By hand: Minh manually integrated the draft into HARNESS.md, reviewed the Markdown, committed section 2 as `4e2497a`, pushed it and checked GitHub Actions. Codex reviewed the evidence without rerunning the historical tests.
+
+Verification: Codex independently confirmed that all five jobs passed in the [M12 push run](https://github.com/nigPeter2503/WD_PA2_24_31/actions/runs/52708250516) for `4e2497a`.
