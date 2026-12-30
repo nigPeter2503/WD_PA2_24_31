@@ -201,9 +201,9 @@ The rubric asks for a red run or commit for every gate in section 2. The client 
 - [x] D05 Check Mailpit for one due reminder, no duplicate on rerun and none after cancellation.
 - [x] D06 Verify data persists across a server restart without reseeding.
 - [x] D07 Review secret exposure across Git history. Report findings without copying secret values.
-- [ ] D08 Document who controlled irreversible operations and where each decision is recorded. Include one deliberately non-delegated task with a matching AI log entry.
+- [x] D08 Document who controlled irreversible operations and where each decision is recorded. Include one deliberately non-delegated task with a matching AI log entry.
 - [ ] D09 Write and commit sections 5–6 of `HARNESS.md` and check the incident references against Git.
-- [ ] D10 List remaining verification gaps, including any untested browser flows or viewport widths.
+- [x] D10 List remaining verification gaps, including any untested browser flows or viewport widths.
 
 **Done when** section 5 has at least three incidents together with the one from N07, and section 6 names a person and a record for every step. Identify the exact revision and environment for each reported test result.
 
