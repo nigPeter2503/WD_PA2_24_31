@@ -228,13 +228,18 @@ export function storedProposal(conversationId, messageNumber, { date, packageId 
 // --- Setup -------------------------------------------------------------------
 
 // Only the messages of the project's own errors are known to be free of values.
+// Keep raw exceptions out of test output.
+function safeError(step, error) {
+  const isOwn = ['ConfigError', 'SeedError', 'PreviewError', 'FixtureError'].includes(error?.name);
+  const code = /^[A-Z0-9_]{3,40}$/.test(error?.code) ? error.code : 'unknown';
+  return new Error(`${step} failed: ${isOwn ? error.message : `code ${code}`}`);
+}
+
 async function guarded(step, work) {
   try {
     return await work();
   } catch (error) {
-    const isOwn = ['ConfigError', 'SeedError', 'PreviewError', 'FixtureError'].includes(error?.name);
-    const code = /^[A-Z0-9_]{3,40}$/.test(error?.code) ? error.code : 'unknown';
-    throw new Error(`${step} failed: ${isOwn ? error.message : `code ${code}`}`);
+    throw safeError(step, error);
   }
 }
 

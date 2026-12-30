@@ -98,6 +98,11 @@ function collect(response, done) {
   response.on('error', done);
   response.on('end', () => done(null, Buffer.concat(chunks)));
 }
+// Keep request details out of test output.
+function safeRequestError(failure) {
+  const code = /^[A-Z0-9_]+$/.test(failure.code) ? failure.code : 'request error';
+  return new Error('HTTP request failed: ' + code);
+}
 function createApi(studio, client) {
   async function send(request, caller, body, type) {
     const authorization = caller && typeof caller === 'object' ? bearerOf(studio, caller) : caller;
@@ -118,7 +123,7 @@ function createApi(studio, client) {
         .timeout({ response: 10000, deadline: 15000 });
       return { status: response.status, headers: response.headers, bytes: response.body };
     } catch (failure) {
-      throw new Error('HTTP request failed: ' + (/^[A-Z0-9_]+$/.test(failure.code) ? failure.code : 'request error'));
+      throw safeRequestError(failure);
     }
   }
   return {

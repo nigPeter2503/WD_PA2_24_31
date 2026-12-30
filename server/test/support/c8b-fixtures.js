@@ -215,6 +215,12 @@ export async function withSmtp(work) {
 
 export const mailFrom = 'reminder@gradstudio.test';
 
+// Report the exit code without forwarding child-process output.
+function safeReminderError(error) {
+  const code = Number.isInteger(error.code) ? error.code : 'unavailable';
+  return new Error('Reminder command failed (exit ' + code + ')');
+}
+
 export async function command(studio, smtp, appNow = studio.config.appNow) {
   const npm = process.env.npm_execpath;
   assert.ok(npm, 'Invoke these tests through npm to resolve its CLI');
@@ -240,9 +246,7 @@ export async function command(studio, smtp, appNow = studio.config.appNow) {
     });
     return stdout + stderr;
   } catch (error) {
-    throw new Error(
-      'Reminder command failed (exit ' + (Number.isInteger(error.code) ? error.code : 'unavailable') + ')',
-    );
+    throw safeReminderError(error);
   }
 }
 

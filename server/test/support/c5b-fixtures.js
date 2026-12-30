@@ -136,12 +136,17 @@ export function searchOf(values) {
 
 // --- Setup -------------------------------------------------------------------
 
-// The text of any other error could hold a value, so only its code is shown.
+// Report only a validated error code.
+function safeError(step, error) {
+  const code = /^[A-Z0-9_]{3,40}$/.test(error?.code) ? error.code : 'unknown';
+  return new Error(`${step} failed: code ${code}`);
+}
+
 async function guarded(step, work) {
   try {
     return await work();
   } catch (error) {
-    throw new Error(`${step} failed: code ${/^[A-Z0-9_]{3,40}$/.test(error?.code) ? error.code : 'unknown'}`);
+    throw safeError(step, error);
   }
 }
 

@@ -281,13 +281,17 @@ export function buildMultipart(parts) {
 // --- Setup -------------------------------------------------------------------
 
 // The text of any other error could hold a value, so only its code is shown.
+function safeError(step, error) {
+  const isOwn = ['ConfigError', 'SeedError', 'PreviewError'].includes(error?.name);
+  const code = /^[A-Z0-9_]{3,40}$/.test(error?.code) ? error.code : 'unknown';
+  return new Error(`${step} failed: ${isOwn ? error.message : `code ${code}`}`);
+}
+
 async function guarded(step, work) {
   try {
     return await work();
   } catch (error) {
-    const isOwn = ['ConfigError', 'SeedError', 'PreviewError'].includes(error?.name);
-    const code = /^[A-Z0-9_]{3,40}$/.test(error?.code) ? error.code : 'unknown';
-    throw new Error(`${step} failed: ${isOwn ? error.message : `code ${code}`}`);
+    throw safeError(step, error);
   }
 }
 
