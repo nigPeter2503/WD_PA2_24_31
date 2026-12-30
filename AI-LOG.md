@@ -923,3 +923,17 @@ Changed: In `9d5e549`, the test step builds the database URL for the runner's lo
 Rejected: None. The excerpts Minh supplied showed no credentials. A review of the complete run logs remains unconfirmed.
 
 By hand: Minh created the GitHub Actions secret and configured the test environment in the workflow. The assistant reviewed the committed configuration and supplied excerpts.
+
+### 2026-12-30 — M02 Resolve the client formatting failures
+
+Tool: OpenAI Codex (GPT-6)
+
+Asked for: Review the client formatting commit and verify that Prettier alone could reproduce every change.
+
+Kept: The existing Prettier configuration and all client lint and build checks.
+
+Changed: After [run #1](https://github.com/nigPeter2503/WD_PA2_24_31/actions/runs/52665753503) flagged 65 client files at `9d5e549`, Minh formatted them in `4920b30`. Minh reported that both `Client format` and `Client lint and build` passed in the [CI run for the fix](https://github.com/nigPeter2503/WD_PA2_24_31/actions/runs/52670540187).
+
+Rejected: None. Codex replayed Prettier 3.10.3 in memory on the 65 changed files from parent commit `274cc09`. All 65 outputs matched `4920b30` exactly.
+
+By hand: Minh ran `npm --prefix client run format:write` to format the 65 files. He then ran `npm --prefix client run format:check`, `npm --prefix client run lint` and `npm --prefix client run build` locally. All three checks returned exit code `0`. Minh pushed the commit and checked both client jobs in GitHub Actions.
