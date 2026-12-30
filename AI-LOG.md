@@ -825,3 +825,17 @@ Changed: `bcbf909` adds section 5. The report found two mistakes that the assist
 Rejected: Two more candidates, `9dafd39` and `454b09d`, because nothing proves that an assistant did that work. Minh has to answer. The text does not say that a rule was added, because AGENTS.md has none of the four yet.
 
 By hand: Đạt approved the four incidents and the prompt, sent it to the separate session, brought back the report and approved the six commits.
+
+### 2026-12-30 — Correction of the previous entry: the commit of the contract fix
+
+Tool: Claude Code (Opus 5.6)
+
+Asked for: Create and push the six approved commits of D03 and D04.
+
+Kept: The text of the five commits `4a93cc7` to `cbcb461`, except for one commit id.
+
+Changed: The previous entry says that `aef00e1` puts the topic back. That is wrong. The edit of the contract failed because the script expected other line ends, and the script then went on and committed the rest with the id of an older commit. Reading the output before the review showed it. `8cf312e` now holds the contract fix, and `36c83f8` and `1ad8db1` correct the id in BACKEND.md and HARNESS.md.
+
+Rejected: Rewriting the pushed commits, because the team does not amend or force-push.
+
+By hand: None for this correction. Đạt had approved the six commits before.
