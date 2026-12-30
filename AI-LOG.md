@@ -979,3 +979,17 @@ Changed: `aea6837` corrects two cells of the table in section 6: the record for 
 Rejected: A third round. The reviewer gave the wording for the two cells and agreed to the merge with it.
 
 By hand: Đạt had decided to merge after a review that passes. An assistant did the review, the corrections and the merge.
+
+### 2026-12-30 — Sandbox run of the new payment flows, the part by hand
+
+Tool: none for the steps in the browser. Claude Code (Opus 5.6) prepared the local setup and the list of steps, and wrote this entry.
+
+Asked for: Nothing from an assistant in these steps. The purpose was to see on the real sandbox that a customer with an old page is refused, and what a payment that is left open or fails does to the booking.
+
+Kept: All results. The old page of GS-1018 was refused after the move to 11:00. The payment `pay-1018-1` was started and left open. The payment `pay-1019-2` failed, and GS-1019 stayed as it was.
+
+Changed: Nothing in the code. `12982cd` adds the results to BACKEND.md. The times and states come from the local database.
+
+Rejected: Nothing.
+
+By hand: Đạt filled in the gateway settings, did the steps in the browser and took four pictures. The pictures stay outside the repository, because two of them show a session address of the gateway. Đạt did not remember whether the failed payment had been cancelled or refused, so BACKEND.md leaves that open.
