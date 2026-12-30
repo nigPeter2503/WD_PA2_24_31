@@ -143,6 +143,7 @@ test('R9 two overlapping workers send once without blocking booking reads', () =
         () => null,
         (error) => error,
       );
+      let failure;
       try {
         const deadline = Date.now() + 5000;
         while (smtp.attempts.length === 0 && Date.now() < deadline) await delay(20);
@@ -155,8 +156,10 @@ test('R9 two overlapping workers send once without blocking booking reads', () =
         assert.equal(smtp.deliveries.length, 0);
       } finally {
         smtp.release();
-        const failure = await settled;
-        if (failure) throw failure;
+        failure = await settled;
+      }
+      if (failure) {
+        throw failure;
       }
       assert.equal(smtp.deliveries.length, 1);
       await studio.positive([history, sent]);

@@ -61,6 +61,7 @@ test('R9 a booking that finishes during a run gets no reminder from that run', (
         () => null,
         (error) => error,
       );
+      let failure;
       try {
         const deadline = Date.now() + 5000;
         while (smtp.attempts.length === 0 && Date.now() < deadline) await delay(20);
@@ -69,8 +70,11 @@ test('R9 a booking that finishes during a run gets no reminder from that run', (
       } finally {
         smtp.setMode('accept');
         smtp.release();
-        const failure = await settled;
-        if (failure) throw failure;
+        failure = await settled;
+      }
+
+      if (failure) {
+        throw failure;
       }
       assert.equal(smtp.deliveries.length, 1, 'Only GS-1022 is reminded');
       await assertDelivery(studio, smtp.deliveries[0]);
