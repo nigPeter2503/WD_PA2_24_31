@@ -128,7 +128,152 @@ The client production build has no recorded independent RED run.
 The historical backend GREEN replay exceeded the PA#4
 300-second target on the local machine. It does not establish
 performance in the grading environment.
+
 ## 3. How to run them
+
+### 3.1. Requirements
+
+Start in the root of a fresh checkout with Node.js 22, npm and Docker
+running Linux containers. Use a new PowerShell session without application
+credentials. Do not copy an environment file, installed dependencies or
+build output into the checkout. Setup needs access to npm and the
+`postgres:17` image. For the hand-in check, use the `final` revision.
+
+### 3.2. Install dependencies
+
+Run each block in order. Stop on an error and keep the failing command's
+output after removing any sensitive data.
+
+```powershell
+npm --prefix client ci --ignore-scripts
+if ($LASTEXITCODE -ne 0) { throw 'Client installation failed.' }
+npm --prefix server ci --ignore-scripts
+if ($LASTEXITCODE -ne 0) { throw 'Server installation failed.' }
+```
+
+### 3.3. Prepare for the HTTP tests
+
+**The tests replace database contents.** Use the complete test block in
+section 3.4 for each run. It starts a new PostgreSQL 17 container on a
+loopback port and checks the database before running the suite. No manual
+seed, running application server, SMTP account or payment credentials are needed.
+
+| Variable | Value supplied by the test block |
+|---|---|
+| `DATABASE_URL` | Connection to the new disposable database |
+| `JWT_SECRET` | Random signing key for this run |
+| `PORT` | `3001` |
+| `UPLOAD_DIR` | New temporary directory outside the checkout |
+
+### 3.4. Run the gates
+
+Run these four commands individually. Check `$LASTEXITCODE` immediately
+after each command. Each gate must return `0`.
+
+| Gate | Command from the repository root |
+|---|---|
+| Client format | `npm --prefix client run format:check` |
+| Server format | `npm --prefix server run format:check` |
+| Client lint | `npm --prefix client run lint` |
+| Server lint | `npm --prefix server run lint` |
+
+The client job also builds the production site and checks its output.
+
+```powershell
+npm --prefix client run build
+if ($LASTEXITCODE -ne 0) { throw 'Client build failed.' }
+foreach ($file in 'client/dist/index.html', 'client/dist/payment-return.html') {
+    if ((Get-Item -LiteralPath $file -ErrorAction Stop).Length -eq 0) {
+        throw "Empty production file $file"
+    }
+}
+$bundle = Get-ChildItem client/dist/assets -Recurse -File -Filter '*.js' -ErrorAction Stop |
+    Where-Object { $_.Length -gt 0 } | Select-Object -First 1
+if (-not $bundle) { throw 'Missing JavaScript bundle.' }
+```
+
+The fifth gate is `npm --prefix server test`. Paste the entire block
+below at once. It includes setup, the test command and cleanup. Never
+print the connection string, database password or signing key.
+
+```powershell
+& {
+    $ErrorActionPreference = 'Stop'
+    $keys = 'DATABASE_URL','JWT_SECRET','PORT','UPLOAD_DIR','POSTGRES_PASSWORD'
+    foreach ($key in $keys) {
+        if (Test-Path "Env:$key") { throw "Start a clean session without $key." }
+    }
+    $id = [Guid]::NewGuid().ToString('N')
+    $name = "gradstudio-check-$id"
+    $uploads = Join-Path ([IO.Path]::GetTempPath()) "gradstudio-uploads-$id"
+    $containerId = $null
+    try {
+        New-Item -ItemType Directory -Path $uploads | Out-Null
+        $env:POSTGRES_PASSWORD = node -e "process.stdout.write(require('node:crypto').randomBytes(32).toString('hex'))"
+        if ($LASTEXITCODE -ne 0 -or $env:POSTGRES_PASSWORD.Length -ne 64) { throw 'Password generation failed.' }
+        $containerId = docker run --detach --rm --name $name --publish 127.0.0.1::5432 --env POSTGRES_DB=gradstudio_test --env POSTGRES_USER=gradstudio_ci --env POSTGRES_PASSWORD postgres:17
+        if ($LASTEXITCODE -ne 0 -or $containerId -notmatch '^[a-f0-9]{64}$') { throw 'Container start failed.' }
+        $ready = $false
+        foreach ($attempt in 1..30) {
+            docker exec $containerId pg_isready -h 127.0.0.1 -U gradstudio_ci -d gradstudio_test | Out-Null
+            if ($LASTEXITCODE -eq 0) {
+                $ready = $true
+                break
+            }
+            Start-Sleep -Seconds 2
+        }
+        if (-not $ready) { throw 'PostgreSQL did not become ready.' }
+        $check = docker exec $containerId psql -U gradstudio_ci -d gradstudio_test -Atc "SELECT current_database(), current_setting('server_version_num'), count(*) FROM pg_tables WHERE schemaname = 'public';"
+        if ($LASTEXITCODE -ne 0 -or $check -notmatch '^gradstudio_test[|]17[0-9]{4}[|]0$') { throw 'Expected PostgreSQL 17 with zero public tables.' }
+        $binding = docker port $containerId 5432/tcp
+        if ($LASTEXITCODE -ne 0 -or $binding -notmatch '^127\.0\.0\.1:([0-9]+)$') { throw 'Unexpected database binding.' }
+        $env:DATABASE_URL = "postgresql://gradstudio_ci:$($env:POSTGRES_PASSWORD)@127.0.0.1:$($Matches[1])/gradstudio_test"
+        Remove-Item Env:POSTGRES_PASSWORD
+        $env:JWT_SECRET = node -e "process.stdout.write(require('node:crypto').randomBytes(48).toString('hex'))"
+        if ($LASTEXITCODE -ne 0 -or $env:JWT_SECRET.Length -ne 96) { throw 'Key generation failed.' }
+        $env:PORT = '3001'
+        $env:UPLOAD_DIR = $uploads
+        npm --prefix server test
+        $testExit = $LASTEXITCODE
+        Write-Output "HTTP test exit code $testExit"
+        if ($testExit -ne 0) { throw 'HTTP tests failed.' }
+    } finally {
+        foreach ($key in $keys) { Remove-Item "Env:$key" -ErrorAction SilentlyContinue }
+        if ($containerId -match '^[a-f0-9]{64}$') {
+            docker stop $containerId | Out-Null
+            if ($LASTEXITCODE -ne 0) { Write-Warning "Check container $name." }
+        }
+        Write-Output "Temporary upload directory $uploads"
+    }
+}
+```
+
+### 3.5. Clean up
+
+Use the printed HTTP test exit code. The later Docker command updates
+`$LASTEXITCODE`. The block clears its variables and stops its own
+auto-removed container. Check `docker ps -a --filter "name=gradstudio-check-"`
+if interrupted. After checking the printed path, remove only this run's
+temporary upload directory. Check `git status --short --untracked-files=all`
+for unexpected changes.
+
+### 3.6. Continuous integration
+
+[GitHub Actions](https://github.com/nigPeter2503/WD_PA2_24_31/actions)
+runs the [workflow](.github/workflows/quality-gates.yml) on every push.
+CI runs the same scripts inside each package directory. It uses a
+PostgreSQL 17 service with a password from `CI_POSTGRES_PASSWORD` in
+GitHub Secrets. Local runs generate their own credentials.
+
+### 3.7. Fresh-copy rehearsal
+
+Minh rehearsed the gates at `0650f45` with Node.js 22.24.0, npm 10.9.9
+and PostgreSQL 17.12. Both installs, all five gates and the build exited
+with `0`. The production output checks passed. The database started with
+zero public tables. All 267 tests passed in 135.954 seconds with no skips,
+cancellations or todos. No tracked or staged changes remained. Minh
+confirmed that the container and temporary environment variables were gone.
+This rehearsal preceded the `final` check.
 
 ## 4. Rules file timeline
 
