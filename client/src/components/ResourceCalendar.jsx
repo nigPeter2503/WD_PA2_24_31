@@ -29,11 +29,14 @@ function ResourceCalendar({ date, onDateChange, resources, checkResult }) {
     onDateChange(dateValue);
   };
 
-  const checkFor = (predicate) => (checkResult && checkResult.date === date ? checkResult.milestones.filter(predicate) : []);
+  const checkFor = (predicate) =>
+    checkResult && checkResult.date === date ? checkResult.milestones.filter(predicate) : [];
 
   let content;
   if (!date) {
-    content = <EmptyState message='Cuộc trò chuyện chưa có yêu cầu đặt lịch. Chọn một ngày để xem lịch nhân viên và phòng.' />;
+    content = (
+      <EmptyState message='Cuộc trò chuyện chưa có yêu cầu đặt lịch. Chọn một ngày để xem lịch nhân viên và phòng.' />
+    );
   } else if (resources.isLoading) {
     content = <LoadingState message={`Đang tải lịch ngày ${formatDate(date)}…`} />;
   } else if (resources.error) {
@@ -43,12 +46,18 @@ function ResourceCalendar({ date, onDateChange, resources, checkResult }) {
     content = (
       <>
         <p className='calendar-summary'>
-          Giờ mở cửa <span className='time-value'>{data.openTime}–{data.closeTime}</span>.{' '}
+          Giờ mở cửa{' '}
+          <span className='time-value'>
+            {data.openTime}–{data.closeTime}
+          </span>
+          .{' '}
           {data.breaks.length === 0
             ? 'Không có giờ nghỉ cố định.'
             : data.breaks.map((item) => `${item.label} ${item.from}–${item.to}.`).join(' ')}
         </p>
-        <p className='form-note'>Thanh màu là hình minh họa: ô đậm là giờ bận, ô xám là giờ nghỉ. Giờ bận được ghi bằng chữ bên dưới.</p>
+        <p className='form-note'>
+          Thanh màu là hình minh họa: ô đậm là giờ bận, ô xám là giờ nghỉ. Giờ bận được ghi bằng chữ bên dưới.
+        </p>
 
         <h4>Nhân viên</h4>
         {data.staff.length === 0 ? (
@@ -96,7 +105,13 @@ function ResourceCalendar({ date, onDateChange, resources, checkResult }) {
   return (
     <section aria-labelledby='calendar-title' className='admin-card resource-calendar'>
       <h3 id='calendar-title'>
-        Lịch nhân viên và phòng{date && <> · ngày <time dateTime={date}>{formatDate(date)}</time></>}
+        Lịch nhân viên và phòng
+        {date && (
+          <>
+            {' '}
+            · ngày <time dateTime={date}>{formatDate(date)}</time>
+          </>
+        )}
       </h3>
       <form className='calendar-date-form' noValidate onSubmit={handleSubmit}>
         <div className='form-field'>
@@ -110,9 +125,15 @@ function ResourceCalendar({ date, onDateChange, resources, checkResult }) {
             type='date'
             value={dateValue}
           />
-          {dateError && <p className='field-error' id='calendar-date-error'>{dateError}</p>}
+          {dateError && (
+            <p className='field-error' id='calendar-date-error'>
+              {dateError}
+            </p>
+          )}
         </div>
-        <button className='button button-secondary' type='submit'>Xem lịch</button>
+        <button className='button button-secondary' type='submit'>
+          Xem lịch
+        </button>
       </form>
       {content}
     </section>

@@ -56,10 +56,13 @@ function BookingCreatePanel({ conversation, catalog, onCreated, onOutdated }) {
   const savedBooking = useApiData(shouldLoadBooking ? `/api/bookings/${encodeURIComponent(bookingId)}` : null);
 
   const agreedProposal = conversation.agreedProposalId
-    ? conversation.messages.find((message) => message.proposal?.id === conversation.agreedProposalId)?.proposal ?? null
+    ? (conversation.messages.find((message) => message.proposal?.id === conversation.agreedProposalId)?.proposal ??
+      null)
     : null;
   const isAgreed = Boolean(conversation.agreedProposalId);
-  const agreedPackage = agreedProposal ? listPackages(catalog).find((item) => item.id === agreedProposal.packageId) : null;
+  const agreedPackage = agreedProposal
+    ? listPackages(catalog).find((item) => item.id === agreedProposal.packageId)
+    : null;
   const isPerPerson = agreedPackage?.priceUnit === 'người';
   const extraIds = catalog.extras.map((extra) => extra.id);
   // The server accepts both cases, so these are reminders and never stop the booking.
@@ -82,13 +85,17 @@ function BookingCreatePanel({ conversation, catalog, onCreated, onOutdated }) {
   });
 
   const fieldProps = (field, hintId) => ({
-    'aria-describedby': [hintId, errors[field] ? `booking-${field}-error` : null].filter(Boolean).join(' ') || undefined,
+    'aria-describedby':
+      [hintId, errors[field] ? `booking-${field}-error` : null].filter(Boolean).join(' ') || undefined,
     'aria-invalid': errors[field] ? 'true' : undefined,
     className: errors[field] ? 'input-error' : undefined,
   });
-  const fieldError = (field) => (
-    errors[field] ? <p className='field-error' id={`booking-${field}-error`}>{errors[field]}</p> : null
-  );
+  const fieldError = (field) =>
+    errors[field] ? (
+      <p className='field-error' id={`booking-${field}-error`}>
+        {errors[field]}
+      </p>
+    ) : null;
 
   const handleChange = (event) => {
     const { name, value } = event.target;
@@ -163,7 +170,8 @@ function BookingCreatePanel({ conversation, catalog, onCreated, onOutdated }) {
       content = (
         <>
           <p className='booking-created' role='status'>
-            {booking === createdBooking ? 'Đã tạo booking' : 'Cuộc trò chuyện này đã có booking'} {booking.id} ({booking.status}).
+            {booking === createdBooking ? 'Đã tạo booking' : 'Cuộc trò chuyện này đã có booking'} {booking.id} (
+            {booking.status}).
             {booking.status === 'Chờ cọc 30%' && ' Lịch chỉ được giữ sau khi khách đặt cọc 30% thành công.'}
             {booking.status === 'Đã hủy' && ' Khách có thể mở cuộc trò chuyện mới để đặt lại.'}
           </p>
@@ -183,7 +191,9 @@ function BookingCreatePanel({ conversation, catalog, onCreated, onOutdated }) {
   } else {
     content = (
       <form aria-labelledby='booking-title' className='booking-create-form' noValidate onSubmit={handleSubmit}>
-        <div className='form-alert' role='alert'>{formError}</div>
+        <div className='form-alert' role='alert'>
+          {formError}
+        </div>
 
         <div className='booking-agreed'>
           <p className='check-label'>Giờ đã thống nhất</p>
@@ -222,7 +232,13 @@ function BookingCreatePanel({ conversation, catalog, onCreated, onOutdated }) {
                     id={`booking-extra-${extra.id}`}
                     name='extraIds'
                     onChange={handleExtraChange}
-                    ref={index === 0 ? (element) => { fieldRefs.current.extraIds = element; } : undefined}
+                    ref={
+                      index === 0
+                        ? (element) => {
+                            fieldRefs.current.extraIds = element;
+                          }
+                        : undefined
+                    }
                     type='checkbox'
                     value={extra.id}
                     {...fieldProps('extraIds', 'booking-extras-hint')}
@@ -238,7 +254,11 @@ function BookingCreatePanel({ conversation, catalog, onCreated, onOutdated }) {
             Chọn tối đa 3 dịch vụ thêm; giá được cộng vào booking. Gói đã gồm makeup thì không cần chọn makeup.
           </p>
           {fieldError('extraIds')}
-          {makeupWarning && <p className='form-alert' role='status'>{makeupWarning}</p>}
+          {makeupWarning && (
+            <p className='form-alert' role='status'>
+              {makeupWarning}
+            </p>
+          )}
         </fieldset>
 
         {isPerPerson && (
@@ -249,12 +269,16 @@ function BookingCreatePanel({ conversation, catalog, onCreated, onOutdated }) {
               inputMode='numeric'
               name='groupSize'
               onChange={handleChange}
-              ref={(element) => { fieldRefs.current.groupSize = element; }}
+              ref={(element) => {
+                fieldRefs.current.groupSize = element;
+              }}
               type='text'
               value={values.groupSize}
               {...fieldProps('groupSize', 'booking-groupSize-hint')}
             />
-            <p className='form-note' id='booking-groupSize-hint'>Gói tính giá theo người: từ 10 đến 60 người.</p>
+            <p className='form-note' id='booking-groupSize-hint'>
+              Gói tính giá theo người: từ 10 đến 60 người.
+            </p>
             {fieldError('groupSize')}
           </div>
         )}
@@ -265,12 +289,16 @@ function BookingCreatePanel({ conversation, catalog, onCreated, onOutdated }) {
             id='booking-note'
             name='note'
             onChange={handleChange}
-            ref={(element) => { fieldRefs.current.note = element; }}
+            ref={(element) => {
+              fieldRefs.current.note = element;
+            }}
             rows='3'
             value={values.note}
             {...fieldProps('note', 'booking-note-hint')}
           />
-          <p className='form-note' id='booking-note-hint'>Tối đa 1000 ký tự.</p>
+          <p className='form-note' id='booking-note-hint'>
+            Tối đa 1000 ký tự.
+          </p>
           {fieldError('note')}
         </div>
 

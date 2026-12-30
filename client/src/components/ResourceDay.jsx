@@ -30,22 +30,31 @@ function ResourceDay({ name, detail, busy, breaks, openTime, closeTime, checkMil
           />
         ))}
       </div>
-      <p aria-hidden='true' className='resource-bar-scale'><span>{openTime}</span><span>{closeTime}</span></p>
+      <p aria-hidden='true' className='resource-bar-scale'>
+        <span>{openTime}</span>
+        <span>{closeTime}</span>
+      </p>
       {busy.length === 0 ? (
-        <p className='resource-free'>Trống cả ngày trong giờ mở cửa {openTime}–{closeTime}.</p>
+        <p className='resource-free'>
+          Trống cả ngày trong giờ mở cửa {openTime}–{closeTime}.
+        </p>
       ) : (
         <ul className='resource-busy-list'>
           {busy.map((item) => {
             const clashes = checkMilestones.filter((milestone) => overlaps(item, milestone));
             return (
               <li className={clashes.length > 0 ? 'resource-busy-clash' : undefined} key={`${item.from}-${item.to}`}>
-                <span className='time-value'>Bận {item.from}–{item.to}</span>
+                <span className='time-value'>
+                  Bận {item.from}–{item.to}
+                </span>
                 {' · '}
                 {item.label}
                 {item.bookingId && ` (${item.bookingId})`}
                 {clashes.map((milestone) => (
                   <strong className='clash-text' key={milestone.kind}>
-                    {' '}Trùng giờ {milestoneWords[milestone.kind] ?? milestone.kind} {milestone.from}–{milestone.to} đang kiểm tra.
+                    {' '}
+                    Trùng giờ {milestoneWords[milestone.kind] ?? milestone.kind} {milestone.from}–{milestone.to} đang
+                    kiểm tra.
                   </strong>
                 ))}
               </li>

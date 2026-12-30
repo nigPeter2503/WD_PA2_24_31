@@ -8,8 +8,10 @@ const MILESTONE_WORDS = { makeup: 'makeup', shoot: 'chụp' };
 
 // The text of a reminder, also of the e-mail. The milestones come earliest first.
 export function writeReminderText({ id, date, milestones }) {
-  const steps = milestones.map(({ kind, from, to, staffName, roomId, place }) => (
-    `${MILESTONE_WORDS[kind]} ${from}–${to} với ${staffName}${roomId === null ? '' : ` tại ${place}`}`));
+  const steps = milestones.map(
+    ({ kind, from, to, staffName, roomId, place }) =>
+      `${MILESTONE_WORDS[kind]} ${from}–${to} với ${staffName}${roomId === null ? '' : ` tại ${place}`}`,
+  );
   return `Nhắc lịch ${id}: ${steps.join(', ')}, ngày ${date.split('-').reverse().join('/')}.`;
 }
 

@@ -1,28 +1,43 @@
 import assert from 'node:assert/strict';
 import { createHmac, randomBytes } from 'node:crypto';
-import { actors, assertBody, assertError, assertStart, depositBooking, scenario } from './c6a-fixtures.js';
+import { actors, assertBody, assertError, assertStart, depositBooking } from './c6a-fixtures.js';
 
-export { actors, ageAttempt, assertBody, assertError, assertStart, changedTables,
-  createStoryBooking, errors, readState, scenario } from './c6a-fixtures.js';
+export {
+  actors,
+  ageAttempt,
+  assertBody,
+  assertError,
+  assertStart,
+  changedTables,
+  createStoryBooking,
+  errors,
+  readState,
+  scenario,
+} from './c6a-fixtures.js';
 
 export const successMessage = 'Thanh toán cọc thành công. Studio đã giữ lịch cho bạn.';
-export const reviewMessage = 'Đã nhận tiền nhưng cần kiểm tra lại các giao dịch của booking. Studio sẽ đối soát và liên hệ với bạn.';
-export const extraReceiptMessage = 'Đã nhận thêm một khoản tiền cho phần đã thanh toán. Studio sẽ đối soát và liên hệ với bạn.';
+export const reviewMessage =
+  'Đã nhận tiền nhưng cần kiểm tra lại các giao dịch của booking. Studio sẽ đối soát và liên hệ với bạn.';
+export const extraReceiptMessage =
+  'Đã nhận thêm một khoản tiền cho phần đã thanh toán. Studio sẽ đối soát và liên hệ với bạn.';
 export const warningMessage = 'Kết quả thanh toán đang chờ studio đối soát. Vui lòng không thanh toán lại.';
 export const slotTakenMessage = 'Giờ đã chốt không còn trống, vui lòng liên hệ studio để chọn giờ khác.';
 
 export const notVerified = {
-  code: 'PAYMENT_NOT_VERIFIED', message: 'Không xác minh được kết quả thanh toán.',
+  code: 'PAYMENT_NOT_VERIFIED',
+  message: 'Không xác minh được kết quả thanh toán.',
   fields: { gatewayResult: 'Kết quả không có chữ ký hợp lệ hoặc không khớp với giao dịch.' },
 };
 
 export const hiddenPayment = {
-  code: 'NOT_FOUND', message: 'Không tìm thấy giao dịch này trong tài khoản của bạn.',
+  code: 'NOT_FOUND',
+  message: 'Không tìm thấy giao dịch này trong tài khoản của bạn.',
 };
 
 export const pending = {
   code: 'PAYMENT_PENDING',
-  message: 'Cổng thanh toán chưa trả kết quả cuối cùng cho giao dịch này. Vui lòng không thanh toán lại, studio sẽ đối soát.',
+  message:
+    'Cổng thanh toán chưa trả kết quả cuối cùng cho giao dịch này. Vui lòng không thanh toán lại, studio sẽ đối soát.',
 };
 
 export const contradiction = { code: 'INVALID_STATE', message: 'Giao dịch này đã kết thúc.' };
@@ -36,7 +51,8 @@ export const resultField = {
 
 export function validation(message) {
   return {
-    code: 'VALIDATION_ERROR', message: 'Dữ liệu chưa hợp lệ, vui lòng kiểm tra lại các trường được đánh dấu.',
+    code: 'VALIDATION_ERROR',
+    message: 'Dữ liệu chưa hợp lệ, vui lòng kiểm tra lại các trường được đánh dấu.',
     fields: { gatewayResult: message },
   };
 }
@@ -88,18 +104,29 @@ export function expectedSettlement(started, outcome, options = {}) {
   const body = {
     payment: {
       ...started.payment,
-      status: applied || outcome === 'review' ? 'Thành công'
-        : failed || (warning && previousOutcome === 'failed') ? 'Thất bại' : 'Chờ thanh toán',
+      status:
+        applied || outcome === 'review'
+          ? 'Thành công'
+          : failed || (warning && previousOutcome === 'failed')
+            ? 'Thất bại'
+            : 'Chờ thanh toán',
       outcome: warning ? previousOutcome : outcome,
       expiresAt,
       needsReview: warning || needsReview,
       canRetry: failed && !needsReview,
-      message: message ?? (applied ? successMessage
-        : failed ? 'Thanh toán chưa thành công, bạn có thể thử lại.'
-          : warning ? warningMessage : reviewMessage),
+      message:
+        message ??
+        (applied
+          ? successMessage
+          : failed
+            ? 'Thanh toán chưa thành công, bạn có thể thử lại.'
+            : warning
+              ? warningMessage
+              : reviewMessage),
     },
     booking: {
-      ...depositBooking, id: started.payment.bookingId,
+      ...depositBooking,
+      id: started.payment.bookingId,
       ...(applied || options.isAlreadyPaid ? { status: 'Đã đặt lịch', paymentStatus: 'Đã cọc 30%' } : {}),
     },
   };
@@ -121,7 +148,9 @@ export async function settleSeeded(studio) {
 }
 
 export async function effects(studio, bookingId) {
-  const { rows: [state] } = await studio.pool.query(
+  const {
+    rows: [state],
+  } = await studio.pool.query(
     `SELECT
        (SELECT count(*)::integer FROM gradstudio.payments p WHERE p.booking_id = $1) AS attempts,
        (SELECT count(*)::integer FROM gradstudio.payment_results r
@@ -147,13 +176,21 @@ export async function effects(studio, bookingId) {
 export async function assertReviewHold(studio, started, expected, actor = actors.linh) {
   await studio.withApp(async (api) => {
     const bookingId = started.payment.bookingId;
-    assertBody(await api.read(started.payment.id, actor), 200, expected, 'E17 reads persisted review after app recreation');
+    assertBody(
+      await api.read(started.payment.id, actor),
+      200,
+      expected,
+      'E17 reads persisted review after app recreation',
+    );
     const read = await api.request('get', '/api/bookings/' + bookingId, actor);
     assert.equal(read.status, 200, 'Booking read during review');
-    assert.ok(read.body.payments.length > 0 && read.body.payments.every(({ canRetry }) => canRetry === false),
-      'No installment can retry while review is pending');
+    assert.ok(
+      read.body.payments.length > 0 && read.body.payments.every(({ canRetry }) => canRetry === false),
+      'No installment can retry while review is pending',
+    );
     assertError(await api.start(bookingId, actor), 409, {
-      code: 'PAYMENT_IN_REVIEW', message: 'Booking ' + bookingId + ' có khoản thanh toán đang chờ studio đối soát.',
+      code: 'PAYMENT_IN_REVIEW',
+      message: 'Booking ' + bookingId + ' có khoản thanh toán đang chờ studio đối soát.',
     });
   });
 }
@@ -165,14 +202,19 @@ export async function occupySeededStaff(studio, { roomOnly = false } = {}) {
     `INSERT INTO gradstudio.jobs
        (id, staff_id, kind, title, work_date, starts_at, ends_at, room_id, place, status)
      VALUES ($1, $2, 'shoot', 'Test-only occupied slot', '2026-10-30', '10:00', '11:00', $3, $4, 'Chưa bắt đầu')`,
-    ['c6b-test-external-job', roomOnly ? 'u-ha' : 'u-tuan', roomOnly ? 'room-b' : 'room-a', roomOnly ? 'Phòng B' : 'Phòng A'],
+    [
+      'c6b-test-external-job',
+      roomOnly ? 'u-ha' : 'u-tuan',
+      roomOnly ? 'room-b' : 'room-a',
+      roomOnly ? 'Phòng B' : 'Phòng A',
+    ],
   );
 }
 
 export async function releaseSeededStaff(studio) {
-  const { rowCount } = await studio.pool.query(
-    'DELETE FROM gradstudio.jobs WHERE id = $1 AND booking_id IS NULL', ['c6b-test-external-job'],
-  );
+  const { rowCount } = await studio.pool.query('DELETE FROM gradstudio.jobs WHERE id = $1 AND booking_id IS NULL', [
+    'c6b-test-external-job',
+  ]);
   assert.equal(rowCount, 1, 'Remove only the test-owned external job');
 }
 

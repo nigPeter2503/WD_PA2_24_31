@@ -13,7 +13,9 @@ function ScheduleCheckResult({ result, canPropose, onUseTime }) {
         {result.clash ? 'Trùng lịch' : 'Không trùng lịch'}
       </h4>
       <p className='check-verdict'>
-        <span aria-hidden='true' className='check-icon'>{result.clash ? '!' : '✓'}</span>
+        <span aria-hidden='true' className='check-icon'>
+          {result.clash ? '!' : '✓'}
+        </span>
         {result.clash
           ? `Không thể đề xuất ${result.time}: giờ này trùng lịch.`
           : `Giờ ${result.time} còn trống: có thể đề xuất giờ này cho khách.`}
@@ -37,7 +39,9 @@ function ScheduleCheckResult({ result, canPropose, onUseTime }) {
             <EmptyState message='Kết quả không ghi lý do trùng lịch.' />
           ) : (
             <ul className='check-list check-reasons'>
-              {result.reasons.map((reason) => <li key={reason}>{reason}</li>)}
+              {result.reasons.map((reason) => (
+                <li key={reason}>{reason}</li>
+              ))}
             </ul>
           )}
 
@@ -48,9 +52,15 @@ function ScheduleCheckResult({ result, canPropose, onUseTime }) {
             <ul className='check-suggestions'>
               {result.suggestions.map((suggestion) => (
                 <li key={suggestion.time}>
-                  <p><strong className='time-value'>{suggestion.time}</strong>: {suggestion.text}</p>
+                  <p>
+                    <strong className='time-value'>{suggestion.time}</strong>: {suggestion.text}
+                  </p>
                   {canPropose && (
-                    <button className='button button-secondary' onClick={() => onUseTime(suggestion.time, suggestion.text)} type='button'>
+                    <button
+                      className='button button-secondary'
+                      onClick={() => onUseTime(suggestion.time, suggestion.text)}
+                      type='button'
+                    >
                       Dùng {suggestion.time} cho đề xuất
                     </button>
                   )}

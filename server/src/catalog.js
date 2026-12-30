@@ -3,7 +3,9 @@
 // Packages of the same price and reviews of the same day are ordered by id.
 export function createReadCatalog({ pool }) {
   return async (req, res) => {
-    const { rows: [catalog] } = await pool.query(
+    const {
+      rows: [catalog],
+    } = await pool.query(
       `SELECT
          (SELECT coalesce(json_agg(json_build_object(
                    'id', s.id,

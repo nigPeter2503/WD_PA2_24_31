@@ -102,7 +102,11 @@ function reminder(bookingId, sendAt, text) {
 }
 
 export const REMINDERS = [
-  reminder('GS-1019', '2026-10-22T13:00:00+07:00', 'makeup 13:00–14:00 với Mai, chụp 14:00–16:00 với Tuấn tại Phòng B, ngày 23/10/2026.'),
+  reminder(
+    'GS-1019',
+    '2026-10-22T13:00:00+07:00',
+    'makeup 13:00–14:00 với Mai, chụp 14:00–16:00 với Tuấn tại Phòng B, ngày 23/10/2026.',
+  ),
   reminder('GS-1020', '2026-10-16T10:00:00+07:00', 'chụp 10:00–11:00 với Hà tại Phòng A, ngày 17/10/2026.'),
   reminder('GS-1021', '2026-10-09T09:00:00+07:00', 'chụp 09:00–10:30 với Tuấn tại Phòng B, ngày 10/10/2026.'),
   reminder('GS-1022', '2026-10-23T16:30:00+07:00', 'chụp 16:30–17:30 với Tuấn tại Phòng A, ngày 24/10/2026.'),
@@ -111,13 +115,18 @@ export const REMINDERS = [
 // --- Setup -------------------------------------------------------------------
 
 // Only the messages of the project's own errors are known to be free of values.
+// Keep raw exceptions out of test output.
+function safeError(step, error) {
+  const isOwn = ['ConfigError', 'SeedError', 'PreviewError'].includes(error?.name);
+  const code = /^[A-Z0-9_]{3,40}$/.test(error?.code) ? error.code : 'unknown';
+  return new Error(`${step} failed: ${isOwn ? error.message : `code ${code}`}`);
+}
+
 async function guarded(step, work) {
   try {
     return await work();
   } catch (error) {
-    const isOwn = ['ConfigError', 'SeedError', 'PreviewError'].includes(error?.name);
-    const code = /^[A-Z0-9_]{3,40}$/.test(error?.code) ? error.code : 'unknown';
-    throw new Error(`${step} failed: ${isOwn ? error.message : `code ${code}`}`);
+    throw safeError(step, error);
   }
 }
 
@@ -181,7 +190,9 @@ export function emailOfLength(length) {
 // The address of a seeded person, only to send it. It is never shown.
 export function readSeededEmail(c8a, userId) {
   return guarded('Reading an address', async () => {
-    const { rows: [user] } = await c8a.pool.query('SELECT email FROM gradstudio.users WHERE id = $1', [userId]);
+    const {
+      rows: [user],
+    } = await c8a.pool.query('SELECT email FROM gradstudio.users WHERE id = $1', [userId]);
     return user.email;
   });
 }
@@ -213,17 +224,26 @@ function createApi(c8a, client) {
     createAdmin: (caller, body, query = {}) => send(client.post('/api/admins').query(query), caller, body),
     readSettings: (caller, query = {}) => send(client.get('/api/settings').query(query), caller),
     writeSettings: (caller, body, query = {}) => send(client.put('/api/settings').query(query), caller, body),
-    sendRequest: (caller, conversationId, body) => send(
-      client.post(`/api/conversations/${conversationId}/messages`), caller, body,
-    ),
+    sendRequest: (caller, conversationId, body) =>
+      send(client.post(`/api/conversations/${conversationId}/messages`), caller, body),
   };
 }
 
 // --- Observations ------------------------------------------------------------
 
 const KNOWN_FIELDS = new Set([
-  'error', 'code', 'message', 'fields', 'body', 'id', 'name', 'email', 'password',
-  'openTime', 'closeTime', 'reminderHoursBefore',
+  'error',
+  'code',
+  'message',
+  'fields',
+  'body',
+  'id',
+  'name',
+  'email',
+  'password',
+  'openTime',
+  'closeTime',
+  'reminderHoursBefore',
 ]);
 const PRIVATE_TEXT = /eyJ[\w-]+\.|postgres(?:ql)?:\/\//i;
 
@@ -266,9 +286,11 @@ function hideUnknownFields(value) {
     return value.map(hideUnknownFields);
   }
   return isObject(value)
-    ? Object.fromEntries(Object.entries(value).map(([name, item]) => (KNOWN_FIELDS.has(name)
-      ? [name, hideUnknownFields(item)]
-      : ['<unexpected field>', '<not shown>'])))
+    ? Object.fromEntries(
+        Object.entries(value).map(([name, item]) =>
+          KNOWN_FIELDS.has(name) ? [name, hideUnknownFields(item)] : ['<unexpected field>', '<not shown>'],
+        ),
+      )
     : value;
 }
 
@@ -292,7 +314,9 @@ export function observe(c8a, response) {
 // comes back, only that upper and lower case are the same.
 export function withLowerCaseEmail(observed) {
   const { body } = observed;
-  return typeof body?.email === 'string' ? { ...observed, body: { ...body, email: body.email.toLowerCase() } } : observed;
+  return typeof body?.email === 'string'
+    ? { ...observed, body: { ...body, email: body.email.toLowerCase() } }
+    : observed;
 }
 
 function observeToken(c8a, token) {
@@ -393,7 +417,9 @@ export function readStoredAccounts(c8a, ids) {
 // the comparing, so that no salt or hash leaves it.
 export function describeCredentials(c8a, ids, password) {
   return guarded('Checking the credentials', async () => {
-    const { rows: [facts] } = await c8a.pool.query(
+    const {
+      rows: [facts],
+    } = await c8a.pool.query(
       `SELECT count(*)::int AS "rows",
               count(DISTINCT c.salt)::int AS "distinctSalts",
               count(DISTINCT c.password_hash)::int AS "distinctHashes",

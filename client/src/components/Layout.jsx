@@ -17,14 +17,22 @@ function Layout({ children }) {
   return (
     <div className={`site-shell${isHomePage ? ' home-shell' : ''}`}>
       <header className='site-header'>
-        <Link className='brand' to='/'>GradStudio</Link>
+        <Link className='brand' to='/'>
+          GradStudio
+        </Link>
         <nav aria-label='Điều hướng chính' className='site-nav'>
           {user ? (
-            <Link className='nav-link' to={roleHomes[user.role].path}>{roleHomes[user.role].title}</Link>
+            <Link className='nav-link' to={roleHomes[user.role].path}>
+              {roleHomes[user.role].title}
+            </Link>
           ) : (
             <>
-              <Link className='nav-link' to='/'>Trang chủ</Link>
-              <Link className='nav-link' to='/sign-in'>Đăng nhập</Link>
+              <Link className='nav-link' to='/'>
+                Trang chủ
+              </Link>
+              <Link className='nav-link' to='/sign-in'>
+                Đăng nhập
+              </Link>
             </>
           )}
         </nav>
@@ -37,13 +45,14 @@ function Layout({ children }) {
           </div>
         )}
       </header>
-      <main className={`site-main${isHomePage ? ' site-main-home' : ''}`}>
-        {children}
-      </main>
+      <main className={`site-main${isHomePage ? ' site-main-home' : ''}`}>{children}</main>
       <footer className='site-footer'>
         <p>GradStudio · Tư vấn và đặt lịch chụp tại Thành phố Hồ Chí Minh</p>
         <p>
-          Ảnh nền: <a href={imageSource} rel='noreferrer' target='_blank'>Designed by Magnific</a>
+          Ảnh nền:{' '}
+          <a href={imageSource} rel='noreferrer' target='_blank'>
+            Designed by Magnific
+          </a>
         </p>
       </footer>
     </div>

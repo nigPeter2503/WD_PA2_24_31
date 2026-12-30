@@ -68,7 +68,9 @@ export function createRequireBooking({ pool }) {
 // holder of the lock before this one left it. Whether the caller may see the
 // booking is checked again under the lock.
 async function lockBooking(client, id, user) {
-  const { rows: [booking] } = await client.query(
+  const {
+    rows: [booking],
+  } = await client.query(
     `SELECT status, payment_status AS "paymentStatus", final_link AS "finalLink", conversation_id AS "conversationId"
        FROM gradstudio.bookings
       WHERE id = $1 AND ($2::boolean OR customer_id = $3) FOR UPDATE`,
@@ -103,7 +105,11 @@ function checkFinalLink(value) {
 // booking takes a new link too, and nothing but the link changes.
 export function createSetFinalLink({ pool }) {
   return async (req, res) => {
-    const { body: { finalLink }, bookingId, user } = req;
+    const {
+      body: { finalLink },
+      bookingId,
+      user,
+    } = req;
     refuseInvalid({ finalLink: checkFinalLink(finalLink) });
 
     const booking = await withTransaction(pool, async (client) => {
@@ -124,7 +130,9 @@ export function createSetFinalLink({ pool }) {
 // Locks the conversation of the booking, when it has one, and then the booking.
 // Returns the state of the booking.
 async function lockBookingAndChat(client, id, user) {
-  const { rows: [found] } = await client.query(
+  const {
+    rows: [found],
+  } = await client.query(
     'SELECT conversation_id AS "conversationId" FROM gradstudio.bookings WHERE id = $1 AND customer_id = $2',
     [id, user.id],
   );

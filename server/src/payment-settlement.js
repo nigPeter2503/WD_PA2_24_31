@@ -4,7 +4,12 @@ import { withTransaction } from './db.js';
 import { invalidFields } from './errors.js';
 import { applyReceipt } from './payment-confirmation.js';
 import {
-  conflict, depositSlotClashes, missingRemainderPrerequisite, pathId, paymentMissing, REMAINDER_PREREQUISITE_MESSAGES,
+  conflict,
+  depositSlotClashes,
+  missingRemainderPrerequisite,
+  pathId,
+  paymentMissing,
+  REMAINDER_PREREQUISITE_MESSAGES,
 } from './payments.js';
 
 // POST /api/payments/:id/settle: an Admin records what the studio found out about a
@@ -19,8 +24,8 @@ const ACTIONS = ['not_received', 'apply', 'refunded'];
 export function createRequirePayment({ pool }) {
   return async (req, res, next) => {
     const id = pathId(req);
-    const exists = isText(id)
-      && (await pool.query('SELECT 1 FROM gradstudio.payments WHERE id = $1', [id])).rowCount === 1;
+    const exists =
+      isText(id) && (await pool.query('SELECT 1 FROM gradstudio.payments WHERE id = $1', [id])).rowCount === 1;
     if (!exists) throw paymentMissing(id);
     req.paymentId = id;
     next();
@@ -33,7 +38,9 @@ function refuse(message) {
 
 // The oldest receipt that waits for a decision, or undefined.
 async function findWaitingReceipt(client, paymentId) {
-  const { rows: [receipt] } = await client.query(
+  const {
+    rows: [receipt],
+  } = await client.query(
     `SELECT r.result_id AS id FROM gradstudio.payment_receipts r
        JOIN gradstudio.payment_results result ON result.id = r.result_id
       WHERE r.payment_id = $1 AND r.review_reason IS NOT NULL AND result.settlement_id IS NULL
@@ -74,7 +81,9 @@ async function checkApplicable(client, { id, status, paymentStatus }, kind) {
 async function settlePayment(client, paymentId, action, admin) {
   // The same order of locks as a confirmation: the calendar, then the booking.
   await client.query('SELECT id FROM gradstudio.settings WHERE id = 1 FOR UPDATE');
-  const { rows: [locked] } = await client.query(
+  const {
+    rows: [locked],
+  } = await client.query(
     `SELECT b.id FROM gradstudio.bookings b JOIN gradstudio.payments p ON p.booking_id = b.id
       WHERE p.id = $1 FOR UPDATE OF b`,
     [paymentId],
@@ -86,12 +95,17 @@ async function settlePayment(client, paymentId, action, admin) {
   checkSettlement(payment, action, receipt);
   if (action === 'apply') await checkApplicable(client, booking, payment.kind);
 
-  const { rows: [settlement] } = await client.query(
+  const {
+    rows: [settlement],
+  } = await client.query(
     'INSERT INTO gradstudio.payment_settlements (payment_id, action, admin_id, settled_at) VALUES ($1, $2, $3, now()) RETURNING id',
     [paymentId, action, admin.id],
   );
   if (action === 'apply') {
-    await client.query('UPDATE gradstudio.payment_results SET settlement_id = $2 WHERE id = $1', [receipt.id, settlement.id]);
+    await client.query('UPDATE gradstudio.payment_results SET settlement_id = $2 WHERE id = $1', [
+      receipt.id,
+      settlement.id,
+    ]);
     await applyReceipt(client, booking, payment, receipt.id);
   } else {
     await client.query(
@@ -101,7 +115,8 @@ async function settlePayment(client, paymentId, action, admin) {
       [paymentId, settlement.id],
     );
     await client.query(
-      "UPDATE gradstudio.payments SET status = 'Thất bại' WHERE id = $1 AND status = 'Chờ thanh toán'", [paymentId],
+      "UPDATE gradstudio.payments SET status = 'Thất bại' WHERE id = $1 AND status = 'Chờ thanh toán'",
+      [paymentId],
     );
   }
   return findPaymentBooking(client, paymentId, admin);
@@ -109,7 +124,11 @@ async function settlePayment(client, paymentId, action, admin) {
 
 export function createSettlePayment({ pool }) {
   return async (req, res) => {
-    const { body: { action }, paymentId, user } = req;
+    const {
+      body: { action },
+      paymentId,
+      user,
+    } = req;
     if (!ACTIONS.includes(action)) {
       throw invalidFields({ action: 'Vui lòng chọn cách xử lý: not_received, apply hoặc refunded.' });
     }

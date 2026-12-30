@@ -63,19 +63,34 @@ const VALID = { finalLink: LINK_1020 };
 const BROKEN_JSON = `{"finalLink": "${LINK_1020}"`;
 // Ids that name no booking.
 const MISSING = [
-  'GS-9999', 'GS-1024', '1020', 'GS-01020', 'pay-1020-1', 'c-gia-han', 'GS-1020\u0000', '\u0000', '\' OR \'1\'=\'1', 'x'.repeat(200),
+  'GS-9999',
+  'GS-1024',
+  '1020',
+  'GS-01020',
+  'pay-1020-1',
+  'c-gia-han',
+  'GS-1020\u0000',
+  '\u0000',
+  "' OR '1'='1",
+  'x'.repeat(200),
 ];
 
 let c5b;
 
-before(async () => {
-  // The settings, a signing key of this run and a pool.
-  c5b = await setUpC2a();
-}, { timeout: 30_000 });
+before(
+  async () => {
+    // The settings, a signing key of this run and a pool.
+    c5b = await setUpC2a();
+  },
+  { timeout: 30_000 },
+);
 
-after(async () => {
-  await c5b?.tearDown();
-}, { timeout: 30_000 });
+after(
+  async () => {
+    await c5b?.tearDown();
+  },
+  { timeout: 30_000 },
+);
 
 function show(response) {
   return observe(c5b, response);
@@ -115,10 +130,14 @@ async function assertReadBack(api, expected, name) {
   assert.deepEqual(show(await api.booking(khanh, expected.id)), detail, `${name}: Khánh opens the booking`);
   assert.deepEqual(show(await api.booking(thao, expected.id)), detail, `${name}: Thảo opens the booking`);
   assert.deepEqual(
-    show(await api.bookings(khanh)), success(200, replaceIn(SEEDED_OF_KHANH, expected)), `${name}: the list of Khánh`,
+    show(await api.bookings(khanh)),
+    success(200, replaceIn(SEEDED_OF_KHANH, expected)),
+    `${name}: the list of Khánh`,
   );
   assert.deepEqual(
-    show(await api.bookings(thao)), success(200, replaceIn(ALL_SEEDED, expected)), `${name}: the list of Thảo`,
+    show(await api.bookings(thao)),
+    success(200, replaceIn(ALL_SEEDED, expected)),
+    `${name}: the list of Thảo`,
   );
 }
 
@@ -171,7 +190,11 @@ test('R6 Khánh receives GS-1020 exactly once, and only after Thảo added its f
     assertRefusals([...early, ...repeated]);
     await assertReadBack(api, received(LINKED_1020), 'after Nhận ảnh');
     // Khánh's open chat has nothing to do with this booking.
-    assert.deepEqual(show(await api.chat(khanh, 'c-khanh')), success(200, CONVERSATIONS.khanh), 'the chat of Khánh stays');
+    assert.deepEqual(
+      show(await api.chat(khanh, 'c-khanh')),
+      success(200, CONVERSATIONS.khanh),
+      'the chat of Khánh stays',
+    );
   });
 });
 
@@ -184,11 +207,16 @@ test('R6 of two Nhận ảnh sent at once, one finishes GS-1020 and the other ge
     t.diagnostic(`R6 E15 before the link ${statusesOf(early)}, E14 ${linking.response.status}`);
     assertLinked(linking, LINKED_1020, 'Thảo adds the link of GS-1020');
 
-    const { result: { responses, waiting }, changed } = await watchTables(c5b, () => sendTogether(
-      c5b, 'GS-1020', () => [api.receive(khanh, 'GS-1020'), api.receive(khanh, 'GS-1020')],
-    ));
+    const {
+      result: { responses, waiting },
+      changed,
+    } = await watchTables(c5b, () =>
+      sendTogether(c5b, 'GS-1020', () => [api.receive(khanh, 'GS-1020'), api.receive(khanh, 'GS-1020')]),
+    );
     const rows = await readStoredBookings(c5b);
-    t.diagnostic(`R6 launched together 2, answers ${countStatuses(responses)}, seen waiting for a lock ${waiting} of 2`);
+    t.diagnostic(
+      `R6 launched together 2, answers ${countStatuses(responses)}, seen waiting for a lock ${waiting} of 2`,
+    );
 
     // Which one wins is open.
     const winners = responses.filter(({ status }) => status === 200);
@@ -200,60 +228,85 @@ test('R6 of two Nhận ảnh sent at once, one finishes GS-1020 and the other ge
 
     assertRefusals(early);
     await assertReadBack(api, received(LINKED_1020), 'after both requests');
-    assertRefusals(await collectRefusals(c5b, [
-      ['a third request', alreadyFinished('GS-1020'), () => api.receive(khanh, 'GS-1020')],
-    ]));
+    assertRefusals(
+      await collectRefusals(c5b, [
+        ['a third request', alreadyFinished('GS-1020'), () => api.receive(khanh, 'GS-1020')],
+      ]),
+    );
   });
 });
 
 // --- E14 PUT /api/bookings/:id/final-link --------------------------------------------
 
-test('E14 an Admin adds the link of GS-1020 and replaces it before the receipt, and the status stays', LIMIT, async (t) => {
-  await withFreshApp(c5b, async (api) => {
-    const adding = await addLink(api);
-    t.diagnostic(`E14 first link ${adding.response.status}`);
-    assertLinked(adding, LINKED_1020, 'Thảo adds the link');
+test(
+  'E14 an Admin adds the link of GS-1020 and replaces it before the receipt, and the status stays',
+  LIMIT,
+  async (t) => {
+    await withFreshApp(c5b, async (api) => {
+      const adding = await addLink(api);
+      t.diagnostic(`E14 first link ${adding.response.status}`);
+      assertLinked(adding, LINKED_1020, 'Thảo adds the link');
 
-    const replaced = { ...LINKED_1020, finalLink: 'https://files.gradstudio.test/GS-1020-ban-moi' };
-    const replacing = await run(() => api.setLink(QUYNH, 'GS-1020', { finalLink: replaced.finalLink }));
-    t.diagnostic(`E14 replaced link ${replacing.response.status}`);
-    assertLinked(replacing, replaced, 'another Admin replaces it');
-    await assertReadBack(api, replaced, 'after the new link');
-  });
-});
+      const replaced = { ...LINKED_1020, finalLink: 'https://files.gradstudio.test/GS-1020-ban-moi' };
+      const replacing = await run(() => api.setLink(QUYNH, 'GS-1020', { finalLink: replaced.finalLink }));
+      t.diagnostic(`E14 replaced link ${replacing.response.status}`);
+      assertLinked(replacing, replaced, 'another Admin replaces it');
+      await assertReadBack(api, replaced, 'after the new link');
+    });
+  },
+);
 
-test('E14 the link of the finished GS-1021 can be replaced, and the booking and its chat stay Hoàn thành', LIMIT, async (t) => {
-  await withFreshApp(c5b, async (api) => {
-    const step = await run(() => api.setLink(thao, 'GS-1021', { finalLink: NEW_LINK_1021 }));
-    t.diagnostic(`E14 finished booking ${step.response.status}`);
+test(
+  'E14 the link of the finished GS-1021 can be replaced, and the booking and its chat stay Hoàn thành',
+  LIMIT,
+  async (t) => {
+    await withFreshApp(c5b, async (api) => {
+      const step = await run(() => api.setLink(thao, 'GS-1021', { finalLink: NEW_LINK_1021 }));
+      t.diagnostic(`E14 finished booking ${step.response.status}`);
 
-    assertLinked(step, RELINKED_1021, 'Thảo replaces the link of GS-1021');
-    for (const reader of [giaHan, thao]) {
-      assert.deepEqual(
-        show(await api.booking(reader, 'GS-1021')), success(200, asRead(RELINKED_1021)), `${reader.id} opens GS-1021`,
-      );
-      assert.deepEqual(
-        show(await api.chat(reader, 'c-gia-han')), success(200, CONVERSATIONS.giaHan), `${reader.id} opens c-gia-han`,
-      );
-    }
-    assert.equal(CONVERSATIONS.giaHan.status, 'Hoàn thành');
-  });
-});
+      assertLinked(step, RELINKED_1021, 'Thảo replaces the link of GS-1021');
+      for (const reader of [giaHan, thao]) {
+        assert.deepEqual(
+          show(await api.booking(reader, 'GS-1021')),
+          success(200, asRead(RELINKED_1021)),
+          `${reader.id} opens GS-1021`,
+        );
+        assert.deepEqual(
+          show(await api.chat(reader, 'c-gia-han')),
+          success(200, CONVERSATIONS.giaHan),
+          `${reader.id} opens c-gia-han`,
+        );
+      }
+      assert.equal(CONVERSATIONS.giaHan.status, 'Hoàn thành');
+    });
+  },
+);
 
 test('E14 stores a link of up to 500 characters without the spaces at its ends', LIMIT, async (t) => {
   const longest = linkOfLength(LINK_MAX);
   // One character each, but two UTF-16 units.
   const longestPictures = linkOfLength(LINK_MAX, '📷');
-  assert.deepEqual([longest, longestPictures].map((link) => [...link].length), [500, 500]);
+  assert.deepEqual(
+    [longest, longestPictures].map((link) => [...link].length),
+    [500, 500],
+  );
   // [name, what is sent, what is stored]
   const accepted = [
     ['http://', 'http://files.gradstudio.test/GS-1021', 'http://files.gradstudio.test/GS-1021'],
-    ['https:// with a query and a fragment', 'https://files.gradstudio.test/a?ma=GS-1021&ban=2#anh', 'https://files.gradstudio.test/a?ma=GS-1021&ban=2#anh'],
+    [
+      'https:// with a query and a fragment',
+      'https://files.gradstudio.test/a?ma=GS-1021&ban=2#anh',
+      'https://files.gradstudio.test/a?ma=GS-1021&ban=2#anh',
+    ],
     ['spaces at both ends', '   https://files.gradstudio.test/GS-1021-b  ', 'https://files.gradstudio.test/GS-1021-b'],
-    ['a quote is only text', 'https://files.gradstudio.test/GS-1021\';--', 'https://files.gradstudio.test/GS-1021\';--'],
+    ['a quote is only text', "https://files.gradstudio.test/GS-1021';--", "https://files.gradstudio.test/GS-1021';--"],
     ['500 characters', longest, longest],
     ['500 characters that are 970 UTF-16 units', longestPictures, longestPictures],
-    ['500 characters after the outer spaces are removed', `  ${linkOfLength(LINK_MAX, 'b')} `, linkOfLength(LINK_MAX, 'b')],
+    [
+      '500 characters after the outer spaces are removed',
+      `  ${linkOfLength(LINK_MAX, 'b')} `,
+      linkOfLength(LINK_MAX, 'b'),
+    ],
   ];
   await withFreshApp(c5b, async (api) => {
     for (const [name, sent, stored] of accepted) {
@@ -268,26 +321,47 @@ test('E14 names a missing or invalid link, and refuses a body that is not a JSON
   await withFreshApp(c5b, async (api) => {
     const { body, link, linkTooLong } = FIELD_MESSAGES;
     const refuse = (sent, fields) => [
-      `body ${typeof sent === 'string' ? sent.slice(0, 40) : describe(sent)}`, invalid(fields), () => api.setLink(thao, 'GS-1021', sent),
+      `body ${typeof sent === 'string' ? sent.slice(0, 40) : describe(sent)}`,
+      invalid(fields),
+      () => api.setLink(thao, 'GS-1021', sent),
     ];
     const tooLong = linkOfLength(LINK_MAX + 1);
     const refusals = await collectRefusals(c5b, [
-      ...[BROKEN_JSON, `[${JSON.stringify(VALID)}]`, LINK_1020, '[]', `"${LINK_1020}"`, '42', 'true', 'null']
-        .map((sent) => refuse(sent, { body })),
+      ...[BROKEN_JSON, `[${JSON.stringify(VALID)}]`, LINK_1020, '[]', `"${LINK_1020}"`, '42', 'true', 'null'].map(
+        (sent) => refuse(sent, { body }),
+      ),
       // An empty body counts as {}.
       ...['', '{}'].map((sent) => refuse(sent, { finalLink: link })),
       ...[
-        undefined, null, '', '   ', ' '.repeat(LINK_MAX + 1),
-        42, 0, true, false, [LINK_1020], { url: LINK_1020 },
-        'files.gradstudio.test/GS-1021', '//files.gradstudio.test/GS-1021', '/GS-1021', 'GS-1021',
-        'ftp://files.gradstudio.test/GS-1021', 'javascript:alert(1)', 'link https://files.gradstudio.test/GS-1021',
-        'https://files.gradstudio.test/GS 1021', 'https://files.gradstudio.test /GS-1021', ' http://files.gradstudio.test/a b ',
-        'https://files.gradstudio.test/GS-1021\u0000', 'https://files.gradstudio.test/\u0000GS-1021',
+        undefined,
+        null,
+        '',
+        '   ',
+        ' '.repeat(LINK_MAX + 1),
+        42,
+        0,
+        true,
+        false,
+        [LINK_1020],
+        { url: LINK_1020 },
+        'files.gradstudio.test/GS-1021',
+        '//files.gradstudio.test/GS-1021',
+        '/GS-1021',
+        'GS-1021',
+        'ftp://files.gradstudio.test/GS-1021',
+        'javascript:alert(1)',
+        'link https://files.gradstudio.test/GS-1021',
+        'https://files.gradstudio.test/GS 1021',
+        'https://files.gradstudio.test /GS-1021',
+        ' http://files.gradstudio.test/a b ',
+        'https://files.gradstudio.test/GS-1021\u0000',
+        'https://files.gradstudio.test/\u0000GS-1021',
         // Not a link at all, which comes before its length.
         `ftp://${'a'.repeat(LINK_MAX)}`,
       ].map((finalLink) => refuse({ finalLink }, { finalLink: link })),
-      ...[tooLong, `  ${tooLong} `, linkOfLength(LINK_MAX + 1, '📷')]
-        .map((finalLink) => refuse({ finalLink }, { finalLink: linkTooLong })),
+      ...[tooLong, `  ${tooLong} `, linkOfLength(LINK_MAX + 1, '📷')].map((finalLink) =>
+        refuse({ finalLink }, { finalLink: linkTooLong }),
+      ),
       // A field with another name is ignored and does not stand in for the link.
       refuse({ link: LINK_1020, final_link: LINK_1020 }, { finalLink: link }),
     ]);
@@ -321,9 +395,14 @@ test('E14 changes nothing but the link, whatever other fields the request holds'
       payments: [],
       scheduleVersion: 9,
     };
-    const step = await run(() => api.setLink(
-      thao, 'GS-1020', { ...spoofed, ...VALID }, searchOf({ id: 'GS-1018', status: 'Đã hủy', finalLink: NEW_LINK_1021 }),
-    ));
+    const step = await run(() =>
+      api.setLink(
+        thao,
+        'GS-1020',
+        { ...spoofed, ...VALID },
+        searchOf({ id: 'GS-1018', status: 'Đã hủy', finalLink: NEW_LINK_1021 }),
+      ),
+    );
     t.diagnostic(`E14 request with other fields ${step.response.status}`);
 
     assertLinked(step, LINKED_1020, 'only the link of GS-1020 changes');
@@ -336,14 +415,20 @@ test('E14 refuses a booking that is not fully paid, after it has checked the lin
     const { body, link, linkTooLong } = FIELD_MESSAGES;
     const claimsPaid = { ...VALID, status: 'Đã đặt lịch', paymentStatus: 'Đã thanh toán đủ' };
     // Two unpaid bookings, then two with only the deposit.
-    const refusals = await collectRefusals(c5b, ['GS-1018', 'GS-1023', 'GS-1019', 'GS-1022'].flatMap((id) => [
-      [`${id} with a valid link`, LINK_NEEDS_FULL_PAYMENT, () => api.setLink(thao, id, VALID)],
-      [`${id} said to be paid`, LINK_NEEDS_FULL_PAYMENT, () => api.setLink(thao, id, claimsPaid)],
-      [`${id} without a link`, invalid({ finalLink: link }), () => api.setLink(thao, id, {})],
-      [`${id} with a long link`, invalid({ finalLink: linkTooLong }),
-        () => api.setLink(thao, id, { finalLink: linkOfLength(LINK_MAX + 1) })],
-      [`${id} with broken JSON`, invalid({ body }), () => api.setLink(thao, id, BROKEN_JSON)],
-    ]));
+    const refusals = await collectRefusals(
+      c5b,
+      ['GS-1018', 'GS-1023', 'GS-1019', 'GS-1022'].flatMap((id) => [
+        [`${id} with a valid link`, LINK_NEEDS_FULL_PAYMENT, () => api.setLink(thao, id, VALID)],
+        [`${id} said to be paid`, LINK_NEEDS_FULL_PAYMENT, () => api.setLink(thao, id, claimsPaid)],
+        [`${id} without a link`, invalid({ finalLink: link }), () => api.setLink(thao, id, {})],
+        [
+          `${id} with a long link`,
+          invalid({ finalLink: linkTooLong }),
+          () => api.setLink(thao, id, { finalLink: linkOfLength(LINK_MAX + 1) }),
+        ],
+        [`${id} with broken JSON`, invalid({ body }), () => api.setLink(thao, id, BROKEN_JSON)],
+      ]),
+    );
     const step = await addLink(api);
     t.diagnostic(`E14 paid booking ${step.response.status}, bookings not fully paid ${statusesOf(refusals)}`);
 
@@ -366,10 +451,19 @@ test('E14 checks the token, the role and the booking, in this order, before the 
         [`${name}, unpaid booking`, expected, () => api.setLink(caller, 'GS-1018', VALID)],
       ]),
       ...MISSING.map((id) => [
-        `the Admin and ${describe(id)}`, bookingNotFound(id), () => api.setLink(thao, encodeURIComponent(id), VALID),
+        `the Admin and ${describe(id)}`,
+        bookingNotFound(id),
+        () => api.setLink(thao, encodeURIComponent(id), VALID),
       ]),
-      ...[['broken JSON', BROKEN_JSON], ['a list', '[]'], ['no link', {}], ['a wrong type', { finalLink: 42 }]].map(([name, sent]) => [
-        `the Admin, GS-9999 and ${name}`, bookingNotFound('GS-9999'), () => api.setLink(thao, 'GS-9999', sent),
+      ...[
+        ['broken JSON', BROKEN_JSON],
+        ['a list', '[]'],
+        ['no link', {}],
+        ['a wrong type', { finalLink: 42 }],
+      ].map(([name, sent]) => [
+        `the Admin, GS-9999 and ${name}`,
+        bookingNotFound('GS-9999'),
+        () => api.setLink(thao, 'GS-9999', sent),
       ]),
     ]);
     const step = await addLink(api);
@@ -394,8 +488,11 @@ test('E15 only a fully paid booking with its link can be received, each by its o
       ...neverReady,
       ['GS-1020, paid but without a link', NOT_READY, () => api.receive(khanh, 'GS-1020')],
       // Nothing the address says stands in for the stored state.
-      ['GS-1020, said to be ready', NOT_READY,
-        () => api.receive(khanh, 'GS-1020', searchOf({ ...VALID, paymentStatus: 'Đã thanh toán đủ' }))],
+      [
+        'GS-1020, said to be ready',
+        NOT_READY,
+        () => api.receive(khanh, 'GS-1020', searchOf({ ...VALID, paymentStatus: 'Đã thanh toán đủ' })),
+      ],
     ]);
     const linking = await addLink(api);
     t.diagnostic(`E15 before the link ${statusesOf(early)}, E14 ${linking.response.status}`);
@@ -416,27 +513,36 @@ test('E15 only a fully paid booking with its link can be received, each by its o
 
 test('E15 the finished booking keeps its newest link, and only an Admin can still replace it', LIMIT, async (t) => {
   await withFreshApp(c5b, async (api) => {
-    const early = await collectRefusals(c5b, [
-      ['before the link', NOT_READY, () => api.receive(khanh, 'GS-1020')],
-    ]);
+    const early = await collectRefusals(c5b, [['before the link', NOT_READY, () => api.receive(khanh, 'GS-1020')]]);
     const first = await addLink(api);
     t.diagnostic(`E15 before the link ${statusesOf(early)}, E14 ${first.response.status}`);
     assertLinked(first, LINKED_1020, 'the first link');
     const second = { ...LINKED_1020, finalLink: 'http://files.gradstudio.test/GS-1020-lan-2' };
-    assertLinked(await run(() => api.setLink(thao, 'GS-1020', { finalLink: second.finalLink })), second, 'the second link');
+    assertLinked(
+      await run(() => api.setLink(thao, 'GS-1020', { finalLink: second.finalLink })),
+      second,
+      'the second link',
+    );
 
     const step = await run(() => api.receive(khanh, 'GS-1020'));
     t.diagnostic(`E15 after two links ${step.response.status}`);
     assertReceived(step, received(second), 'Khánh receives the second link');
 
     const third = received({ ...LINKED_1020, finalLink: 'https://files.gradstudio.test/GS-1020-lan-3' });
-    assertLinked(await run(() => api.setLink(thao, 'GS-1020', { finalLink: third.finalLink })), third, 'a link after the receipt');
+    assertLinked(
+      await run(() => api.setLink(thao, 'GS-1020', { finalLink: third.finalLink })),
+      third,
+      'a link after the receipt',
+    );
     await assertReadBack(api, third, 'after the third link');
-    assertRefusals([...early, ...await collectRefusals(c5b, [
-      // A new link does not open the booking for a second receipt.
-      ['after the third link', alreadyFinished('GS-1020'), () => api.receive(khanh, 'GS-1020')],
-      ['Khánh replaces the link', FORBIDDEN, () => api.setLink(khanh, 'GS-1020', VALID)],
-    ])]);
+    assertRefusals([
+      ...early,
+      ...(await collectRefusals(c5b, [
+        // A new link does not open the booking for a second receipt.
+        ['after the third link', alreadyFinished('GS-1020'), () => api.receive(khanh, 'GS-1020')],
+        ['Khánh replaces the link', FORBIDDEN, () => api.setLink(khanh, 'GS-1020', VALID)],
+      ])),
+    ]);
   });
 });
 
@@ -448,11 +554,17 @@ test('E15 checks the token, the role and the booking, in this order, before its 
     ];
     // Paid without a link, unpaid, finished and unknown.
     const requests = [
-      ...callers.flatMap(([name, expected, caller]) => ['GS-1020', 'GS-1018', 'GS-1021', 'GS-9999'].map((id) => [
-        `${name} and ${id}`, expected, () => api.receive(caller, id),
-      ])),
+      ...callers.flatMap(([name, expected, caller]) =>
+        ['GS-1020', 'GS-1018', 'GS-1021', 'GS-9999'].map((id) => [
+          `${name} and ${id}`,
+          expected,
+          () => api.receive(caller, id),
+        ]),
+      ),
       ...[...MISSING, 'GS-1018', 'GS-1019', 'GS-1021', 'GS-1023'].map((id) => [
-        `Khánh and ${describe(id)}`, bookingNotFound(id), () => api.receive(khanh, encodeURIComponent(id)),
+        `Khánh and ${describe(id)}`,
+        bookingNotFound(id),
+        () => api.receive(khanh, encodeURIComponent(id)),
       ]),
     ];
     const early = await collectRefusals(c5b, requests);
@@ -461,9 +573,14 @@ test('E15 checks the token, the role and the booking, in this order, before its 
     assertLinked(linking, LINKED_1020, 'setup: the link of GS-1020');
 
     // Now GS-1020 could be received, so only the caller stands in the way.
-    const ready = await collectRefusals(c5b, callers.map(([name, expected, caller]) => [
-      `${name} and GS-1020 with its link`, expected, () => api.receive(caller, 'GS-1020'),
-    ]));
+    const ready = await collectRefusals(
+      c5b,
+      callers.map(([name, expected, caller]) => [
+        `${name} and GS-1020 with its link`,
+        expected,
+        () => api.receive(caller, 'GS-1020'),
+      ]),
+    );
     const step = await run(() => api.receive(khanh, 'GS-1020'));
     t.diagnostic(`E15 owner ${step.response.status}, refused callers ${statusesOf(ready)}`);
 
@@ -474,24 +591,39 @@ test('E15 checks the token, the role and the booking, in this order, before its 
 
 // --- S4 ownership ----------------------------------------------------------------------
 
-test('S4 no customer, staff member or Superadmin sets the final link, whatever identity the request claims', LIMIT, async (t) => {
-  await withFreshApp(c5b, async (api) => {
-    const others = [khanh, linh, giaHan, ...STAFF, superadmin];
-    // The first link of GS-1020 and a new one for the finished GS-1021.
-    const attempts = [['GS-1020', VALID], ['GS-1021', { finalLink: NEW_LINK_1021 }]];
-    const refusals = await collectRefusals(c5b, others.flatMap((user) => attempts.flatMap(([id, body]) => [
-      [`${user.id} and ${id}`, FORBIDDEN, () => api.setLink(user, id, body)],
-      [`${user.id} and ${id}, claiming to be Thảo`, FORBIDDEN,
-        () => api.setLink(user, id, { ...claim(thao), ...body }, searchOf(claim(thao)))],
-    ])));
-    // An Admin stays one, also with the claims of a customer.
-    const step = await run(() => api.setLink(thao, 'GS-1020', { ...claim(khanh), ...VALID }, searchOf(claim(khanh))));
-    t.diagnostic(`S4 E14 Admin ${step.response.status}, others ${statusesOf(refusals)}`);
+test(
+  'S4 no customer, staff member or Superadmin sets the final link, whatever identity the request claims',
+  LIMIT,
+  async (t) => {
+    await withFreshApp(c5b, async (api) => {
+      const others = [khanh, linh, giaHan, ...STAFF, superadmin];
+      // The first link of GS-1020 and a new one for the finished GS-1021.
+      const attempts = [
+        ['GS-1020', VALID],
+        ['GS-1021', { finalLink: NEW_LINK_1021 }],
+      ];
+      const refusals = await collectRefusals(
+        c5b,
+        others.flatMap((user) =>
+          attempts.flatMap(([id, body]) => [
+            [`${user.id} and ${id}`, FORBIDDEN, () => api.setLink(user, id, body)],
+            [
+              `${user.id} and ${id}, claiming to be Thảo`,
+              FORBIDDEN,
+              () => api.setLink(user, id, { ...claim(thao), ...body }, searchOf(claim(thao))),
+            ],
+          ]),
+        ),
+      );
+      // An Admin stays one, also with the claims of a customer.
+      const step = await run(() => api.setLink(thao, 'GS-1020', { ...claim(khanh), ...VALID }, searchOf(claim(khanh))));
+      t.diagnostic(`S4 E14 Admin ${step.response.status}, others ${statusesOf(refusals)}`);
 
-    assertLinked(step, LINKED_1020, 'Thảo sends what the others were refused');
-    assertRefusals(refusals);
-  });
-});
+      assertLinked(step, LINKED_1020, 'Thảo sends what the others were refused');
+      assertRefusals(refusals);
+    });
+  },
+);
 
 test('S4 only Khánh receives GS-1020, and for Linh it looks like a missing booking', LIMIT, async (t) => {
   await withFreshApp(c5b, async (api) => {
@@ -509,7 +641,11 @@ test('S4 only Khánh receives GS-1020, and for Linh it looks like a missing book
       ...strangers,
       ...roles,
       ['Linh and an unknown booking', bookingNotFound('GS-9999'), () => api.receive(linh, 'GS-9999')],
-      ['Khánh and the finished booking of Trần Gia Hân', bookingNotFound('GS-1021'), () => api.receive(khanh, 'GS-1021')],
+      [
+        'Khánh and the finished booking of Trần Gia Hân',
+        bookingNotFound('GS-1021'),
+        () => api.receive(khanh, 'GS-1021'),
+      ],
       ['Khánh before the link', NOT_READY, () => api.receive(khanh, 'GS-1020')],
     ]);
     const linking = await addLink(api);
@@ -525,6 +661,10 @@ test('S4 only Khánh receives GS-1020, and for Linh it looks like a missing book
 
     assertReceived(step, received(LINKED_1020), 'Khánh receives what the others were refused');
     assertRefusals([...early, ...ready, ...late]);
-    assert.deepEqual(show(await api.booking(giaHan, 'GS-1021')), success(200, BOOKINGS.gs1021), 'GS-1021 stays as it was');
+    assert.deepEqual(
+      show(await api.booking(giaHan, 'GS-1021')),
+      success(200, BOOKINGS.gs1021),
+      'GS-1021 stays as it was',
+    );
   });
 });

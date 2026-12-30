@@ -73,9 +73,11 @@ function CustomerBookingPage() {
     const isInReview = booking.payments?.some((payment) => payment.needsReview);
     let galleryContent;
     if (!gallery.data) {
-      galleryContent = gallery.isLoading
-        ? <LoadingState message='Đang tải ảnh xem trước…' />
-        : <p className='data-state-error'>Chưa tải được danh sách ảnh xem trước.</p>;
+      galleryContent = gallery.isLoading ? (
+        <LoadingState message='Đang tải ảnh xem trước…' />
+      ) : (
+        <p className='data-state-error'>Chưa tải được danh sách ảnh xem trước.</p>
+      );
     } else {
       galleryContent = (
         <BookingPhotoSelection
@@ -102,7 +104,11 @@ function CustomerBookingPage() {
                 ? 'Studio không còn giữ lịch này. Nếu bạn đã thanh toán, hãy nhắn studio để thống nhất về khoản tiền đó. Bạn cũng có thể gửi yêu cầu đặt lịch mới trong trang chat.'
                 : 'Studio đang kiểm tra khoản thanh toán của booking này. Hãy nhắn studio nếu bạn cần đổi giờ hoặc hỏi về giao dịch.'}
             </p>
-            <div><Link className='button button-primary' to='/customer/chat'>Chat với studio</Link></div>
+            <div>
+              <Link className='button button-primary' to='/customer/chat'>
+                Chat với studio
+              </Link>
+            </div>
           </section>
         )}
         <div className='customer-booking-columns'>
@@ -115,10 +121,24 @@ function CustomerBookingPage() {
               </p>
             </header>
             <dl className='customer-booking-facts'>
-              <div><dt>Loại buổi chụp</dt><dd>{booking.shootType}</dd></div>
-              <div><dt>Thời lượng</dt><dd>{booking.durationMinutes} phút</dd></div>
-              <div><dt>Ảnh chỉnh sửa theo gói</dt><dd>{booking.editedPhotos} ảnh</dd></div>
-              {booking.groupSize !== null && <div><dt>Số người</dt><dd>{booking.groupSize}</dd></div>}
+              <div>
+                <dt>Loại buổi chụp</dt>
+                <dd>{booking.shootType}</dd>
+              </div>
+              <div>
+                <dt>Thời lượng</dt>
+                <dd>{booking.durationMinutes} phút</dd>
+              </div>
+              <div>
+                <dt>Ảnh chỉnh sửa theo gói</dt>
+                <dd>{booking.editedPhotos} ảnh</dd>
+              </div>
+              {booking.groupSize !== null && (
+                <div>
+                  <dt>Số người</dt>
+                  <dd>{booking.groupSize}</dd>
+                </div>
+              )}
               <div>
                 <dt>Dịch vụ thêm</dt>
                 <dd>
@@ -126,33 +146,54 @@ function CustomerBookingPage() {
                     <EmptyState message='Không có dịch vụ thêm.' />
                   ) : (
                     <ul className='customer-booking-list'>
-                      {booking.extras.map((extra) => <li key={extra.id}>{extra.name} · {formatMoney(extra.price)}</li>)}
+                      {booking.extras.map((extra) => (
+                        <li key={extra.id}>
+                          {extra.name} · {formatMoney(extra.price)}
+                        </li>
+                      ))}
                     </ul>
                   )}
                 </dd>
               </div>
-              {booking.note && <div><dt>Ghi chú của studio</dt><dd>{booking.note}</dd></div>}
+              {booking.note && (
+                <div>
+                  <dt>Ghi chú của studio</dt>
+                  <dd>{booking.note}</dd>
+                </div>
+              )}
             </dl>
             <dl className='customer-booking-facts customer-booking-amounts'>
-              <div><dt>Tổng giá</dt><dd className='price'>{formatMoney(booking.price)}</dd></div>
-              <div><dt>Cọc 30%</dt><dd className='price'>{formatMoney(booking.deposit)}</dd></div>
-              <div><dt>Còn lại 70%</dt><dd className='price'>{formatMoney(booking.remainder)}</dd></div>
+              <div>
+                <dt>Tổng giá</dt>
+                <dd className='price'>{formatMoney(booking.price)}</dd>
+              </div>
+              <div>
+                <dt>Cọc 30%</dt>
+                <dd className='price'>{formatMoney(booking.deposit)}</dd>
+              </div>
+              <div>
+                <dt>Còn lại 70%</dt>
+                <dd className='price'>{formatMoney(booking.remainder)}</dd>
+              </div>
             </dl>
-            {needsDeposit && (
-              paymentCheck ? <p role='status'>{paymentCheck}</p>
-                : deposit.message ? <p>{deposit.message}</p>
-                  : (
-                    <>
-                      <p id='customer-booking-deposit-note'>Studio chỉ giữ lịch sau khi bạn thanh toán cọc 30% thành công.</p>
-                      <StartPaymentForm
-                        booking={booking}
-                        describedBy='customer-booking-deposit-note'
-                        kind='deposit'
-                        onOutdated={handleOutdated}
-                      />
-                    </>
-                  )
-            )}
+            {needsDeposit &&
+              (paymentCheck ? (
+                <p role='status'>{paymentCheck}</p>
+              ) : deposit.message ? (
+                <p>{deposit.message}</p>
+              ) : (
+                <>
+                  <p id='customer-booking-deposit-note'>
+                    Studio chỉ giữ lịch sau khi bạn thanh toán cọc 30% thành công.
+                  </p>
+                  <StartPaymentForm
+                    booking={booking}
+                    describedBy='customer-booking-deposit-note'
+                    kind='deposit'
+                    onOutdated={handleOutdated}
+                  />
+                </>
+              ))}
           </section>
           <CustomerBookingSchedule date={booking.date} milestones={booking.milestones} />
         </div>
@@ -161,7 +202,12 @@ function CustomerBookingPage() {
           {galleryContent}
         </section>
         {Array.isArray(booking.payments) && <BookingPayments booking={booking} canOpenPayment />}
-        <FinalPhotosPanel booking={booking} onOutdated={handleOutdated} onReceived={handleReceived} onRefresh={handleRetry} />
+        <FinalPhotosPanel
+          booking={booking}
+          onOutdated={handleOutdated}
+          onReceived={handleReceived}
+          onRefresh={handleRetry}
+        />
       </>
     );
   }
@@ -170,12 +216,18 @@ function CustomerBookingPage() {
     <div className='customer-booking-page'>
       <header className='customer-booking-stack'>
         <h1>Booking {id}</h1>
-        <div><Link className='nav-link' to='/customer/bookings'>Về Lịch chụp của tôi</Link></div>
+        <div>
+          <Link className='nav-link' to='/customer/bookings'>
+            Về Lịch chụp của tôi
+          </Link>
+        </div>
       </header>
       {error && (
         <div className='data-state data-state-error' role='alert'>
           <p>{error}</p>
-          <button className='button button-secondary' disabled={isLoading} onClick={handleRetry} type='button'>Thử lại</button>
+          <button className='button button-secondary' disabled={isLoading} onClick={handleRetry} type='button'>
+            Thử lại
+          </button>
         </div>
       )}
       <OutdatedNotice refusal={refusal} />

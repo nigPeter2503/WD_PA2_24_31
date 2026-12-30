@@ -61,7 +61,9 @@ function AdminConversationPage() {
       <div className='admin-conversation-layout'>
         <section aria-labelledby='messages-title' className='admin-section admin-chat'>
           <header className='chat-panel-header'>
-            <span aria-hidden='true' className='avatar'>{data.customerName.slice(0, 1)}</span>
+            <span aria-hidden='true' className='avatar'>
+              {data.customerName.slice(0, 1)}
+            </span>
             <div className='chat-panel-heading'>
               <h2 id='messages-title'>Tin nhắn</h2>
               <p className='chat-panel-topic'>Chủ đề: {data.topic}</p>
@@ -112,7 +114,11 @@ function AdminConversationPage() {
       <header className='admin-page-header'>
         <p className='eyebrow'>Admin · Cuộc trò chuyện {id}</p>
         <h1>{customerName ? `Trò chuyện với ${customerName}` : 'Cuộc trò chuyện'}</h1>
-        <p><Link className='nav-link' to='/admin/conversations'>Về danh sách cuộc trò chuyện</Link></p>
+        <p>
+          <Link className='nav-link' to='/admin/conversations'>
+            Về danh sách cuộc trò chuyện
+          </Link>
+        </p>
       </header>
       <OutdatedNotice refusal={refusal} />
       {content}

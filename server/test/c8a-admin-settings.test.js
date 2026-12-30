@@ -48,13 +48,19 @@ const NEW_SETTINGS = { openTime: '09:00', closeTime: '21:00', reminderHoursBefor
 
 let c8a;
 
-before(async () => {
-  c8a = await setUpC8a();
-}, { timeout: 30_000 });
+before(
+  async () => {
+    c8a = await setUpC8a();
+  },
+  { timeout: 30_000 },
+);
 
-after(async () => {
-  await c8a?.tearDown();
-}, { timeout: 30_000 });
+after(
+  async () => {
+    await c8a?.tearDown();
+  },
+  { timeout: 30_000 },
+);
 
 function show(response) {
   return observe(c8a, response);
@@ -116,14 +122,16 @@ function writeAccessCases(write, valid) {
 test('E26 the Superadmin creates an Admin who signs in at once and is last in the list', LIMIT, async (t) => {
   await withFreshApp(c8a, async (api) => {
     const password = makePassword(c8a);
-    const { result: created, changed } = await watchTables(c8a, () => api.createAdmin(superadmin, {
-      ...phuong(password, { name: '  Phương ', email: ' phuong@c8a.test  ' }),
-      id: 'u-c8a-chosen',
-      role: 'superadmin',
-      skill: 'makeup',
-      createdOrder: 1,
-      created_order: 1,
-    }));
+    const { result: created, changed } = await watchTables(c8a, () =>
+      api.createAdmin(superadmin, {
+        ...phuong(password, { name: '  Phương ', email: ' phuong@c8a.test  ' }),
+        id: 'u-c8a-chosen',
+        role: 'superadmin',
+        skill: 'makeup',
+        createdOrder: 1,
+        created_order: 1,
+      }),
+    );
     const signedIn = await api.signIn({ email: PHUONG.email, password });
     const list = await api.listAdmins(superadmin);
     const stored = await readStoredAccounts(c8a, ['u-phuong', 'u-c8a-chosen']);
@@ -156,16 +164,23 @@ test('E26 the new Admin manages neither accounts nor settings', LIMIT, async (t)
       read: show(await api.readSettings(superadmin)),
       write: show(await api.writeSettings(superadmin, NEW_SETTINGS)),
     };
-    t.diagnostic(`E26 create ${created.status}, new Admin ${countStatuses(refusals.map(({ actual }) => actual))}, Superadmin ${
-      countStatuses(Object.values(controls))}`);
+    t.diagnostic(
+      `E26 create ${created.status}, new Admin ${countStatuses(refusals.map(({ actual }) => actual))}, Superadmin ${countStatuses(
+        Object.values(controls),
+      )}`,
+    );
 
     assert.deepEqual(show(created), success(201, PHUONG), 'the new account');
-    assert.deepEqual(controls, {
-      list: adminList(PHUONG),
-      create: success(201, { id: 'u-lan', name: 'Lan', email: 'lan@c8a.test' }),
-      read: success(200, SEEDED_SETTINGS),
-      write: success(200, NEW_SETTINGS),
-    }, 'the Superadmin sends the same requests');
+    assert.deepEqual(
+      controls,
+      {
+        list: adminList(PHUONG),
+        create: success(201, { id: 'u-lan', name: 'Lan', email: 'lan@c8a.test' }),
+        read: success(200, SEEDED_SETTINGS),
+        write: success(200, NEW_SETTINGS),
+      },
+      'the Superadmin sends the same requests',
+    );
     assert.deepEqual(observeSignIn(c8a, signedIn), expectedSignIn(PHUONG), 'the new Admin signs in');
     assertRefusals(refusals);
   });
@@ -226,15 +241,23 @@ test('E26 answers 409 to an address of any account, whatever its case and outer 
         'of the Superadmin, in capitals': superadminEmail.toUpperCase(),
       }).map(([name, email]) => [name, ALREADY_EXISTS, () => api.createAdmin(superadmin, phuong(other, { email }))]),
       // 400 comes before 409, and does not tell that the address is taken.
-      ['taken address and no name', invalid({ name: nameMissing }),
-        () => api.createAdmin(superadmin, phuong(other, { name: ' ' }))],
-      ['taken address and a short password', invalid({ password: passwordLength }),
-        () => api.createAdmin(superadmin, phuong(tooShort))],
+      [
+        'taken address and no name',
+        invalid({ name: nameMissing }),
+        () => api.createAdmin(superadmin, phuong(other, { name: ' ' })),
+      ],
+      [
+        'taken address and a short password',
+        invalid({ password: passwordLength }),
+        () => api.createAdmin(superadmin, phuong(tooShort)),
+      ],
     ]);
     const signedIn = await api.signIn({ email: PHUONG.email, password });
     const withRefusedPassword = await api.signIn({ email: PHUONG.email, password: other });
     const next = await api.createAdmin(superadmin, phuong(other, { email: 'phuong@two.c8a.test' }));
-    t.diagnostic(`E26 create ${created.status}, taken ${countStatuses(refusals.map(({ actual }) => actual))}, next ${next.status}`);
+    t.diagnostic(
+      `E26 create ${created.status}, taken ${countStatuses(refusals.map(({ actual }) => actual))}, next ${next.status}`,
+    );
 
     assert.deepEqual(show(created), success(201, PHUONG), 'the first account with the address');
     assertRefusals(refusals);
@@ -257,20 +280,43 @@ test('E26 salts the same password differently for two accounts and keeps its out
     for (const { name, email } of accounts) {
       created.push(show(await api.createAdmin(superadmin, { name, email, password })));
     }
-    const facts = await describeCredentials(c8a, accounts.map(({ id }) => id), password);
-    const trimmedFacts = await describeCredentials(c8a, accounts.map(({ id }) => id), password.trim());
+    const facts = await describeCredentials(
+      c8a,
+      accounts.map(({ id }) => id),
+      password,
+    );
+    const trimmedFacts = await describeCredentials(
+      c8a,
+      accounts.map(({ id }) => id),
+      password.trim(),
+    );
     const exact = [];
     const trimmed = [];
     for (const { email } of accounts) {
       exact.push(observeSignIn(c8a, await api.signIn({ email, password })));
       trimmed.push(show(await api.signIn({ email, password: password.trim() })));
     }
-    t.diagnostic(`E26 create ${countStatuses(created)}, exact password ${countStatuses(exact)}, trimmed ${countStatuses(trimmed)}`);
+    t.diagnostic(
+      `E26 create ${countStatuses(created)}, exact password ${countStatuses(exact)}, trimmed ${countStatuses(trimmed)}`,
+    );
 
-    assert.deepEqual(created, accounts.map((account) => success(201, account)), 'both accounts');
-    assert.deepEqual(facts, {
-      rows: 2, distinctSalts: 2, distinctHashes: 2, hasLongSalts: true, hasLongHashes: true, holdsPassword: false,
-    }, 'the stored credentials');
+    assert.deepEqual(
+      created,
+      accounts.map((account) => success(201, account)),
+      'both accounts',
+    );
+    assert.deepEqual(
+      facts,
+      {
+        rows: 2,
+        distinctSalts: 2,
+        distinctHashes: 2,
+        hasLongSalts: true,
+        hasLongHashes: true,
+        holdsPassword: false,
+      },
+      'the stored credentials',
+    );
     assert.equal(trimmedFacts.holdsPassword, false, 'the password is not stored without its spaces either');
     assert.deepEqual(exact, accounts.map(expectedSignIn), 'the password as it was sent');
     assert.deepEqual(trimmed, [INVALID_CREDENTIALS, INVALID_CREDENTIALS], 'the password without its outer spaces');
@@ -282,10 +328,16 @@ test('E26 answers 400 to a body that is not a JSON object', LIMIT, async (t) => 
     const valid = phuong(makePassword(c8a));
     const { body, nameMissing, emailMissing, passwordLength } = FIELD_MESSAGES;
     const refusals = await collectRefusals(c8a, [
-      ...Object.entries(brokenBodies(valid))
-        .map(([name, text]) => [name, invalid({ body }), () => api.createAdmin(superadmin, text)]),
-      ['an empty body counts as {}', invalid({ name: nameMissing, email: emailMissing, password: passwordLength }),
-        () => api.createAdmin(superadmin, '')],
+      ...Object.entries(brokenBodies(valid)).map(([name, text]) => [
+        name,
+        invalid({ body }),
+        () => api.createAdmin(superadmin, text),
+      ]),
+      [
+        'an empty body counts as {}',
+        invalid({ name: nameMissing, email: emailMissing, password: passwordLength }),
+        () => api.createAdmin(superadmin, ''),
+      ],
     ]);
     const control = await api.createAdmin(superadmin, JSON.stringify(valid));
     t.diagnostic(`E26 control ${control.status}, broken bodies ${countStatuses(refusals.map(({ actual }) => actual))}`);
@@ -300,12 +352,18 @@ test('E26 names every missing or invalid field at once', LIMIT, async (t) => {
     const password = makePassword(c8a);
     const withNul = makePassword(c8a, (random) => `${random(8)}\u0000${random(8)}`);
     const { nameMissing, nameTooLong, emailMissing, emailInvalid, passwordLength, wrongType } = FIELD_MESSAGES;
-    const one = (field, message, values) => Object.entries(values)
-      .map(([name, value]) => [`${field}: ${name}`, { [field]: value }, { [field]: message }]);
+    const one = (field, message, values) =>
+      Object.entries(values).map(([name, value]) => [`${field}: ${name}`, { [field]: value }, { [field]: message }]);
     const missing = { 'left out': undefined, null: null, empty: '', blank: '   ' };
     const cases = [
       ...one('name', nameMissing, missing),
-      ...one('name', wrongType, { number: 42, boolean: true, list: ['Phương'], object: { text: 'Phương' }, 'U+0000': 'Ph\u0000ương' }),
+      ...one('name', wrongType, {
+        number: 42,
+        boolean: true,
+        list: ['Phương'],
+        object: { text: 'Phương' },
+        'U+0000': 'Ph\u0000ương',
+      }),
       ...one('email', emailMissing, missing),
       ...one('email', emailInvalid, {
         number: 42,
@@ -318,22 +376,51 @@ test('E26 names every missing or invalid field at once', LIMIT, async (t) => {
         'without a domain': 'phuong@',
       }),
       // Only spaces count as nothing entered, however many there are (DEC-26).
-      ...one('password', passwordLength, { ...missing, '12 spaces': ' '.repeat(12), 'tabs and line breaks': '\t\n \r\t\n \r\t\n' }),
-      ...one('password', wrongType, { number: 1_234_567_890, boolean: true, list: [password], object: { text: password }, 'U+0000': withNul }),
-      ['all left out', { name: undefined, email: undefined, password: undefined },
-        { name: nameMissing, email: emailMissing, password: passwordLength }],
-      ['all of a wrong type', { name: 42, email: false, password: [password] },
-        { name: wrongType, email: emailInvalid, password: wrongType }],
-      ['the example of the contract', { name: '', email: 'phuong.c8a.test', password: password.slice(0, 5) },
-        { name: nameMissing, email: emailInvalid, password: passwordLength }],
-      ['three different reasons', { name: 'x'.repeat(101), email: null, password: ' '.repeat(12) },
-        { name: nameTooLong, email: emailMissing, password: passwordLength }],
+      ...one('password', passwordLength, {
+        ...missing,
+        '12 spaces': ' '.repeat(12),
+        'tabs and line breaks': '\t\n \r\t\n \r\t\n',
+      }),
+      ...one('password', wrongType, {
+        number: 1_234_567_890,
+        boolean: true,
+        list: [password],
+        object: { text: password },
+        'U+0000': withNul,
+      }),
+      [
+        'all left out',
+        { name: undefined, email: undefined, password: undefined },
+        { name: nameMissing, email: emailMissing, password: passwordLength },
+      ],
+      [
+        'all of a wrong type',
+        { name: 42, email: false, password: [password] },
+        { name: wrongType, email: emailInvalid, password: wrongType },
+      ],
+      [
+        'the example of the contract',
+        { name: '', email: 'phuong.c8a.test', password: password.slice(0, 5) },
+        { name: nameMissing, email: emailInvalid, password: passwordLength },
+      ],
+      [
+        'three different reasons',
+        { name: 'x'.repeat(101), email: null, password: ' '.repeat(12) },
+        { name: nameTooLong, email: emailMissing, password: passwordLength },
+      ],
     ];
-    const refusals = await collectRefusals(c8a, cases.map(([name, changes, fields]) => [
-      name, invalid(fields), () => api.createAdmin(superadmin, phuong(password, changes)),
-    ]));
+    const refusals = await collectRefusals(
+      c8a,
+      cases.map(([name, changes, fields]) => [
+        name,
+        invalid(fields),
+        () => api.createAdmin(superadmin, phuong(password, changes)),
+      ]),
+    );
     const control = await api.createAdmin(superadmin, phuong(password));
-    t.diagnostic(`E26 control ${control.status}, invalid fields ${countStatuses(refusals.map(({ actual }) => actual))}`);
+    t.diagnostic(
+      `E26 control ${control.status}, invalid fields ${countStatuses(refusals.map(({ actual }) => actual))}`,
+    );
 
     assert.deepEqual(show(control), success(201, PHUONG), 'valid fields');
     assertRefusals(refusals);
@@ -348,34 +435,65 @@ test('E26 counts name and e-mail after trimming and the password as sent, in Uni
     const longestName = `${'ă'.repeat(99)}📷`;
     const longestEmail = emailOfLength(254);
     const accepted = [
-      ['name of 1 character', { name: ' P ', email: 'name-1@c8a.test', password },
-        { id: 'u-name-1', name: 'P', email: 'name-1@c8a.test' }],
-      ['name of 100 characters between spaces', { name: `  ${longestName} `, email: 'name-100@c8a.test', password },
-        { id: 'u-name-100', name: longestName, email: 'name-100@c8a.test' }],
-      ['e-mail of 254 characters between spaces', { name: 'Phương', email: `  ${longestEmail} `, password },
-        { id: `u-${'a'.repeat(64)}`, name: 'Phương', email: longestEmail }],
-      ['password of 8 characters with outer spaces',
+      [
+        'name of 1 character',
+        { name: ' P ', email: 'name-1@c8a.test', password },
+        { id: 'u-name-1', name: 'P', email: 'name-1@c8a.test' },
+      ],
+      [
+        'name of 100 characters between spaces',
+        { name: `  ${longestName} `, email: 'name-100@c8a.test', password },
+        { id: 'u-name-100', name: longestName, email: 'name-100@c8a.test' },
+      ],
+      [
+        'e-mail of 254 characters between spaces',
+        { name: 'Phương', email: `  ${longestEmail} `, password },
+        { id: `u-${'a'.repeat(64)}`, name: 'Phương', email: longestEmail },
+      ],
+      [
+        'password of 8 characters with outer spaces',
         { name: 'Phương', email: 'password-8@c8a.test', password: makePassword(c8a, (random) => ` ${random(6)} `) },
-        { id: 'u-password-8', name: 'Phương', email: 'password-8@c8a.test' }],
+        { id: 'u-password-8', name: 'Phương', email: 'password-8@c8a.test' },
+      ],
       // 64 characters, but 65 UTF-16 units and more bytes.
-      ['password of 64 characters with outer spaces',
-        { name: 'Phương', email: 'password-64@c8a.test', password: makePassword(c8a, (random) => ` ${random(60)}ă📷 `) },
-        { id: 'u-password-64', name: 'Phương', email: 'password-64@c8a.test' }],
+      [
+        'password of 64 characters with outer spaces',
+        {
+          name: 'Phương',
+          email: 'password-64@c8a.test',
+          password: makePassword(c8a, (random) => ` ${random(60)}ă📷 `),
+        },
+        { id: 'u-password-64', name: 'Phương', email: 'password-64@c8a.test' },
+      ],
     ];
-    const refusals = await collectRefusals(c8a, [
-      ['name of 101 characters', { name: 'ă'.repeat(101) }, { name: nameTooLong }],
-      ['e-mail of 255 characters', { email: emailOfLength(255) }, { email: emailInvalid }],
-      ['password of 7 characters with outer spaces', { password: makePassword(c8a, (random) => ` ${random(5)} `) },
-        { password: passwordLength }],
-      // 8 UTF-16 units and more bytes.
-      ['password of 7 characters with an emoji', { password: makePassword(c8a, (random) => `${random(6)}📷`) },
-        { password: passwordLength }],
-      // Within the limit only without its last space.
-      ['password of 65 characters with an outer space', { password: makePassword(c8a, (random) => `${random(64)} `) },
-        { password: passwordLength }],
-    ].map(([name, changes, fields]) => [
-      name, invalid(fields), () => api.createAdmin(superadmin, phuong(password, changes)),
-    ]));
+    const refusals = await collectRefusals(
+      c8a,
+      [
+        ['name of 101 characters', { name: 'ă'.repeat(101) }, { name: nameTooLong }],
+        ['e-mail of 255 characters', { email: emailOfLength(255) }, { email: emailInvalid }],
+        [
+          'password of 7 characters with outer spaces',
+          { password: makePassword(c8a, (random) => ` ${random(5)} `) },
+          { password: passwordLength },
+        ],
+        // 8 UTF-16 units and more bytes.
+        [
+          'password of 7 characters with an emoji',
+          { password: makePassword(c8a, (random) => `${random(6)}📷`) },
+          { password: passwordLength },
+        ],
+        // Within the limit only without its last space.
+        [
+          'password of 65 characters with an outer space',
+          { password: makePassword(c8a, (random) => `${random(64)} `) },
+          { password: passwordLength },
+        ],
+      ].map(([name, changes, fields]) => [
+        name,
+        invalid(fields),
+        () => api.createAdmin(superadmin, phuong(password, changes)),
+      ]),
+    );
     const answers = [];
     for (const [name, body, account] of accepted) {
       answers.push({
@@ -385,8 +503,11 @@ test('E26 counts name and e-mail after trimming and the password as sent, in Uni
         signedIn: observeSignIn(c8a, await api.signIn({ email: body.email, password: body.password })),
       });
     }
-    t.diagnostic(`E26 within the limits ${countStatuses(answers.map(({ created }) => created))}, beyond them ${
-      countStatuses(refusals.map(({ actual }) => actual))}`);
+    t.diagnostic(
+      `E26 within the limits ${countStatuses(answers.map(({ created }) => created))}, beyond them ${countStatuses(
+        refusals.map(({ actual }) => actual),
+      )}`,
+    );
 
     for (const { name, account, created, signedIn } of answers) {
       assert.deepEqual(created, success(201, account), name);
@@ -401,7 +522,9 @@ test('E26 checks the token and the role before the body', LIMIT, async (t) => {
     const valid = phuong(makePassword(c8a));
     const refusals = await collectRefusals(c8a, writeAccessCases(api.createAdmin, valid));
     const control = await api.createAdmin(superadmin, valid);
-    t.diagnostic(`E26 control ${control.status}, refused callers ${countStatuses(refusals.map(({ actual }) => actual))}`);
+    t.diagnostic(
+      `E26 control ${control.status}, refused callers ${countStatuses(refusals.map(({ actual }) => actual))}`,
+    );
 
     assert.deepEqual(show(control), success(201, PHUONG), 'the Superadmin sends the same body');
     assertRefusals(refusals);
@@ -423,15 +546,24 @@ test('E27 the Superadmin reads exactly the three settings of the seed', LIMIT, a
 test('E27 shows no setting to a refused token or to another role', LIMIT, async (t) => {
   await withFreshApp(c8a, async (api) => {
     const refusals = await collectRefusals(c8a, [
-      ...Object.entries(refusedHeaders(c8a, superadmin))
-        .map(([name, header]) => [name, UNAUTHORIZED, () => api.readSettings(header)]),
+      ...Object.entries(refusedHeaders(c8a, superadmin)).map(([name, header]) => [
+        name,
+        UNAUTHORIZED,
+        () => api.readSettings(header),
+      ]),
       ...OTHER_ROLES.flatMap((user) => [
         [user.role, FORBIDDEN, () => api.readSettings(user)],
-        [`${user.role}, claiming to be the Superadmin`, FORBIDDEN, () => api.readSettings(user, { role: 'superadmin' })],
+        [
+          `${user.role}, claiming to be the Superadmin`,
+          FORBIDDEN,
+          () => api.readSettings(user, { role: 'superadmin' }),
+        ],
       ]),
     ]);
     const control = await api.readSettings(superadmin);
-    t.diagnostic(`E27 control ${control.status}, refused callers ${countStatuses(refusals.map(({ actual }) => actual))}`);
+    t.diagnostic(
+      `E27 control ${control.status}, refused callers ${countStatuses(refusals.map(({ actual }) => actual))}`,
+    );
 
     assert.deepEqual(show(control), success(200, SEEDED_SETTINGS), 'the Superadmin');
     assertRefusals(refusals);
@@ -448,22 +580,27 @@ test('E28 replaces the three settings together, also for a server that starts ag
     { openTime: '00:00', closeTime: '00:30', reminderHoursBefore: 24 },
     NEW_SETTINGS,
   ];
-  const { result: answers, changed } = await withFreshApp(c8a, (api) => watchTables(c8a, async () => {
-    const written = [];
-    for (const settings of cases) {
-      written.push({
-        settings,
-        // Fields the contract does not list are ignored.
-        answer: show(await api.writeSettings(superadmin, { ...settings, id: 2, breaks: [], role: 'admin' })),
-        readBack: show(await api.readSettings(superadmin)),
-        stored: await readStoredSettings(c8a),
-      });
-    }
-    return written;
-  }));
+  const { result: answers, changed } = await withFreshApp(c8a, (api) =>
+    watchTables(c8a, async () => {
+      const written = [];
+      for (const settings of cases) {
+        written.push({
+          settings,
+          // Fields the contract does not list are ignored.
+          answer: show(await api.writeSettings(superadmin, { ...settings, id: 2, breaks: [], role: 'admin' })),
+          readBack: show(await api.readSettings(superadmin)),
+          stored: await readStoredSettings(c8a),
+        });
+      }
+      return written;
+    }),
+  );
   const afterRestart = await withApp(c8a, (api) => api.readSettings(superadmin));
-  t.diagnostic(`E28 write ${countStatuses(answers.map(({ answer }) => answer))}, read ${
-    countStatuses(answers.map(({ readBack }) => readBack))}, after a restart ${afterRestart.status}`);
+  t.diagnostic(
+    `E28 write ${countStatuses(answers.map(({ answer }) => answer))}, read ${countStatuses(
+      answers.map(({ readBack }) => readBack),
+    )}, after a restart ${afterRestart.status}`,
+  );
 
   for (const { settings, answer, readBack, stored } of answers) {
     const name = describeChanges(settings);
@@ -486,7 +623,9 @@ test('E28 leaves the times of bookings and the reminders already made as they ar
       show(await api.writeSettings(superadmin, shorterDay)),
     ]);
     const afterwards = { milestones: await readBookedMilestones(c8a), reminders: await readReminders(c8a) };
-    t.diagnostic(`E28 write ${countStatuses(answers)}, ${afterwards.milestones.length} milestones, ${afterwards.reminders.length} reminders`);
+    t.diagnostic(
+      `E28 write ${countStatuses(answers)}, ${afterwards.milestones.length} milestones, ${afterwards.reminders.length} reminders`,
+    );
 
     const expected = { milestones: BOOKED_MILESTONES, reminders: REMINDERS };
     assert.deepEqual(before, expected, 'the seven milestones and four reminders of the seed');
@@ -508,7 +647,11 @@ test('E28 a later closing time counts for the next booking request', LIMIT, asyn
     });
     const ask = async (time) => observeRequest(c8a, await api.sendRequest(khanh, 'c-khanh', requestAt(time)));
     const accepted = (time) => ({ status: 201, time, fields: null });
-    const closed = (hours) => ({ status: 400, time: null, fields: { time: `Giờ mong muốn phải trong giờ mở cửa ${hours}.` } });
+    const closed = (hours) => ({
+      status: 400,
+      time: null,
+      fields: { time: `Giờ mong muốn phải trong giờ mở cửa ${hours}.` },
+    });
     const settings = { ...SEEDED_SETTINGS, closeTime: '21:00' };
 
     // The accepted requests are written outside the watched part.
@@ -517,8 +660,11 @@ test('E28 a later closing time counts for the next booking request', LIMIT, asyn
     const { result: change, changed } = await watchTables(c8a, () => api.writeSettings(superadmin, settings));
     const { result: acceptedAfter, changed: changedByRequest } = await watchTables(c8a, () => ask('20:00'));
     const refusedAfter = await ask('21:00');
-    t.diagnostic(`E28 write ${change.status}; E05 at 19:30 ${control.status}, at 20:00 ${refusedBefore.status} then ${
-      acceptedAfter.status}, at 21:00 ${refusedAfter.status}`);
+    t.diagnostic(
+      `E28 write ${change.status}; E05 at 19:30 ${control.status}, at 20:00 ${refusedBefore.status} then ${
+        acceptedAfter.status
+      }, at 21:00 ${refusedAfter.status}`,
+    );
 
     assert.deepEqual(control, accepted('19:30'), 'E05 at 19:30 with the hours of the seed');
     assert.deepEqual(refusedBefore, closed('08:00–20:00'), 'E05 at 20:00 with the hours of the seed');
@@ -534,10 +680,16 @@ test('E28 answers 400 to a body that is not a JSON object', LIMIT, async (t) => 
   await withFreshApp(c8a, async (api) => {
     const { body, time, reminderHours } = FIELD_MESSAGES;
     const refusals = await collectRefusals(c8a, [
-      ...Object.entries(brokenBodies(NEW_SETTINGS))
-        .map(([name, text]) => [name, invalid({ body }), () => api.writeSettings(superadmin, text)]),
-      ['an empty body counts as {}', invalid({ openTime: time, closeTime: time, reminderHoursBefore: reminderHours }),
-        () => api.writeSettings(superadmin, '')],
+      ...Object.entries(brokenBodies(NEW_SETTINGS)).map(([name, text]) => [
+        name,
+        invalid({ body }),
+        () => api.writeSettings(superadmin, text),
+      ]),
+      [
+        'an empty body counts as {}',
+        invalid({ openTime: time, closeTime: time, reminderHoursBefore: reminderHours }),
+        () => api.writeSettings(superadmin, ''),
+      ],
     ]);
     const control = await api.writeSettings(superadmin, JSON.stringify(NEW_SETTINGS));
     t.diagnostic(`E28 control ${control.status}, broken bodies ${countStatuses(refusals.map(({ actual }) => actual))}`);
@@ -552,15 +704,41 @@ test('E28 names every missing or invalid setting at once and stores none of the 
     const { time, closeNotAfterOpen, reminderHours } = FIELD_MESSAGES;
     const one = (field, message, values) => values.map((value) => [{ [field]: value }, { [field]: message }]);
     const notTimes = [
-      undefined, null, '', '   ', 900, true, ['09:00'], { at: '09:00' }, '9:00', '09:15', '09:60', '09:00:00', ' 09:00',
-      '09:00\u0000', '24:00', '25:00', '9 giờ',
+      undefined,
+      null,
+      '',
+      '   ',
+      900,
+      true,
+      ['09:00'],
+      { at: '09:00' },
+      '9:00',
+      '09:15',
+      '09:60',
+      '09:00:00',
+      ' 09:00',
+      '09:00\u0000',
+      '24:00',
+      '25:00',
+      '9 giờ',
     ];
     // Every other field holds a valid value that differs from the stored one.
     const cases = [
       ...one('openTime', time, notTimes),
       ...one('closeTime', time, notTimes),
       ...one('reminderHoursBefore', reminderHours, [
-        undefined, null, '', '48', 24.5, 0, -1, 73, 2_147_483_648, true, [48], { hours: 48 },
+        undefined,
+        null,
+        '',
+        '48',
+        24.5,
+        0,
+        -1,
+        73,
+        2_147_483_648,
+        true,
+        [48],
+        { hours: 48 },
       ]),
       [{ openTime: '21:00', closeTime: '21:00' }, { closeTime: closeNotAfterOpen }],
       [{ openTime: '21:00', closeTime: '09:00' }, { closeTime: closeNotAfterOpen }],
@@ -569,19 +747,32 @@ test('E28 names every missing or invalid setting at once and stores none of the 
       [{ openTime: '24:00', closeTime: '08:00' }, { openTime: time }],
       [{ openTime: '21:00', closeTime: '08:15' }, { closeTime: time }],
       // The example of the contract.
-      [{ openTime: '21:00', closeTime: '08:00', reminderHoursBefore: 0 },
-        { closeTime: closeNotAfterOpen, reminderHoursBefore: reminderHours }],
-      [{ openTime: undefined, closeTime: undefined, reminderHoursBefore: undefined },
-        { openTime: time, closeTime: time, reminderHoursBefore: reminderHours }],
-      [{ openTime: 900, closeTime: '24:00', reminderHoursBefore: '48' },
-        { openTime: time, closeTime: time, reminderHoursBefore: reminderHours }],
+      [
+        { openTime: '21:00', closeTime: '08:00', reminderHoursBefore: 0 },
+        { closeTime: closeNotAfterOpen, reminderHoursBefore: reminderHours },
+      ],
+      [
+        { openTime: undefined, closeTime: undefined, reminderHoursBefore: undefined },
+        { openTime: time, closeTime: time, reminderHoursBefore: reminderHours },
+      ],
+      [
+        { openTime: 900, closeTime: '24:00', reminderHoursBefore: '48' },
+        { openTime: time, closeTime: time, reminderHoursBefore: reminderHours },
+      ],
     ];
-    const refusals = await collectRefusals(c8a, cases.map(([changes, fields]) => [
-      describeChanges(changes), invalid(fields), () => api.writeSettings(superadmin, { ...NEW_SETTINGS, ...changes }),
-    ]));
+    const refusals = await collectRefusals(
+      c8a,
+      cases.map(([changes, fields]) => [
+        describeChanges(changes),
+        invalid(fields),
+        () => api.writeSettings(superadmin, { ...NEW_SETTINGS, ...changes }),
+      ]),
+    );
     const stored = await readStoredSettings(c8a);
     const control = await api.writeSettings(superadmin, NEW_SETTINGS);
-    t.diagnostic(`E28 control ${control.status}, invalid settings ${countStatuses(refusals.map(({ actual }) => actual))}`);
+    t.diagnostic(
+      `E28 control ${control.status}, invalid settings ${countStatuses(refusals.map(({ actual }) => actual))}`,
+    );
 
     assert.deepEqual(show(control), success(200, NEW_SETTINGS), 'valid settings');
     assertRefusals(refusals);
@@ -593,7 +784,9 @@ test('E28 checks the token and the role before the body', LIMIT, async (t) => {
   await withFreshApp(c8a, async (api) => {
     const refusals = await collectRefusals(c8a, writeAccessCases(api.writeSettings, NEW_SETTINGS));
     const control = await api.writeSettings(superadmin, NEW_SETTINGS);
-    t.diagnostic(`E28 control ${control.status}, refused callers ${countStatuses(refusals.map(({ actual }) => actual))}`);
+    t.diagnostic(
+      `E28 control ${control.status}, refused callers ${countStatuses(refusals.map(({ actual }) => actual))}`,
+    );
 
     assert.deepEqual(show(control), success(200, NEW_SETTINGS), 'the Superadmin sends the same body');
     assertRefusals(refusals);

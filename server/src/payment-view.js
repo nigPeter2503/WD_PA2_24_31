@@ -7,16 +7,19 @@ const APPLIED_MESSAGES = {
 };
 
 const SECOND_RECEIPT = 'Đã nhận thêm một khoản tiền cho phần đã thanh toán. Studio sẽ đối soát và liên hệ với bạn.';
-const NEEDS_CHECK = 'Đã nhận tiền nhưng cần kiểm tra lại các giao dịch của booking. Studio sẽ đối soát và liên hệ với bạn.';
+const NEEDS_CHECK =
+  'Đã nhận tiền nhưng cần kiểm tra lại các giao dịch của booking. Studio sẽ đối soát và liên hệ với bạn.';
 
 // By the review_reason of a receipt that no Admin has settled.
 const REVIEW_MESSAGES = {
   booking_cancelled: 'Đã nhận tiền nhưng booking đã hủy. Studio sẽ đối soát và liên hệ với bạn.',
   already_paid: SECOND_RECEIPT,
   needs_check: NEEDS_CHECK,
-  schedule_changed: 'Đã nhận tiền nhưng lịch chụp đã thay đổi sau khi bắt đầu thanh toán. Studio sẽ đối soát và liên hệ với bạn.',
+  schedule_changed:
+    'Đã nhận tiền nhưng lịch chụp đã thay đổi sau khi bắt đầu thanh toán. Studio sẽ đối soát và liên hệ với bạn.',
   slot_taken: 'Giờ đã chốt không còn trống, vui lòng liên hệ studio để chọn giờ khác.',
-  not_ready: 'Đã nhận tiền nhưng buổi chụp chưa hoàn thành hoặc chưa có ảnh được chọn. Studio sẽ đối soát và liên hệ với bạn.',
+  not_ready:
+    'Đã nhận tiền nhưng buổi chụp chưa hoàn thành hoặc chưa có ảnh được chọn. Studio sẽ đối soát và liên hệ với bạn.',
 };
 
 // An open attempt without an expiry never had a gateway page to go back to, so
@@ -37,18 +40,28 @@ function readOutcome({ status, isApplied, reviewReasons, expiresAt }, now) {
 const WARNING_MESSAGE = 'Kết quả thanh toán đang chờ studio đối soát. Vui lòng không thanh toán lại.';
 
 function needsReview({ outcome, reviewReasons, hasWarning }) {
-  return hasWarning || outcome === 'unknown' || outcome === 'review'
-    || (outcome === 'applied' && reviewReasons.length > 0);
+  return (
+    hasWarning || outcome === 'unknown' || outcome === 'review' || (outcome === 'applied' && reviewReasons.length > 0)
+  );
 }
 
 // Whether the pay button of this kind may be pressed again. It is about the
 // installment as it is now, so an old payment follows the newer ones.
 function canRetry(kind, booking, payments) {
   const isPaid = payments.some((payment) => payment.kind === kind && payment.outcome === 'applied');
-  const hasOldAttempt = payments.some((payment) => payment.kind === kind && payment.status === 'Chờ thanh toán'
-    && payment.scheduleVersion !== booking.scheduleVersion);
-  return booking.status !== 'Đã hủy' && booking.status !== 'Hoàn thành'
-    && !isPaid && !hasOldAttempt && !payments.some(needsReview);
+  const hasOldAttempt = payments.some(
+    (payment) =>
+      payment.kind === kind &&
+      payment.status === 'Chờ thanh toán' &&
+      payment.scheduleVersion !== booking.scheduleVersion,
+  );
+  return (
+    booking.status !== 'Đã hủy' &&
+    booking.status !== 'Hoàn thành' &&
+    !isPaid &&
+    !hasOldAttempt &&
+    !payments.some(needsReview)
+  );
 }
 
 // The order of the reasons is the contract's: cancelled, under review, moved.

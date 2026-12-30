@@ -11,9 +11,13 @@ function NoAccessPage() {
   return (
     <div className='page'>
       <h1>Không có quyền truy cập</h1>
-      <p>Tài khoản {user.name} ({home.label}) không có quyền xem trang này.</p>
+      <p>
+        Tài khoản {user.name} ({home.label}) không có quyền xem trang này.
+      </p>
       <p className='page-actions'>
-        <Link className='button button-primary' to={home.path}>Về trang {home.title}</Link>
+        <Link className='button button-primary' to={home.path}>
+          Về trang {home.title}
+        </Link>
       </p>
     </div>
   );

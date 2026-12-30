@@ -9,7 +9,7 @@ function invalid(message) {
   return invalidFields({ photoIds: message });
 }
 function checkList(photoIds) {
-  if (!Array.isArray(photoIds) || !photoIds.every(id => typeof id === 'string')) {
+  if (!Array.isArray(photoIds) || !photoIds.every((id) => typeof id === 'string')) {
     throw invalid('Vui lòng gửi danh sách ảnh đã chọn.');
   }
   if (!photoIds.every(isText)) {
@@ -17,11 +17,12 @@ function checkList(photoIds) {
   }
 }
 function checkStatus(id, status) {
-  const message = status === 'Chờ cọc 30%'
-    ? 'Booking ' + id + ' chưa đặt cọc, chưa thể chọn ảnh.'
-    : status === 'Hoàn thành'
-      ? 'Booking ' + id + ' đã hoàn thành, không thể đổi ảnh đã chọn.'
-      : 'Booking ' + id + ' đã hủy.';
+  const message =
+    status === 'Chờ cọc 30%'
+      ? 'Booking ' + id + ' chưa đặt cọc, chưa thể chọn ảnh.'
+      : status === 'Hoàn thành'
+        ? 'Booking ' + id + ' đã hoàn thành, không thể đổi ảnh đã chọn.'
+        : 'Booking ' + id + ' đã hủy.';
   if (status !== 'Đã đặt lịch') {
     throw new ApiError(409, 'INVALID_STATE', message);
   }
@@ -34,8 +35,10 @@ export function createChoosePhotos({ pool }) {
     const { photoIds } = req.body;
     checkList(photoIds);
     const id = req.photoBookingId;
-    const answer = await withTransaction(pool, async client => {
-      const { rows: [booking] } = await client.query(
+    const answer = await withTransaction(pool, async (client) => {
+      const {
+        rows: [booking],
+      } = await client.query(
         `SELECT b.status, p.edited_photos AS "limit"
            FROM gradstudio.bookings b JOIN gradstudio.packages p ON p.id = b.package_id
           WHERE b.id = $1 AND b.customer_id = $2 FOR UPDATE OF b`,
@@ -48,7 +51,7 @@ export function createChoosePhotos({ pool }) {
         throw invalid('Gói của bạn cho chọn tối đa ' + booking.limit + ' ảnh.');
       }
       const { rows } = await client.query('SELECT id FROM gradstudio.photos WHERE booking_id = $1', [id]);
-      const available = new Set(rows.map(photo => photo.id));
+      const available = new Set(rows.map((photo) => photo.id));
       for (const photoId of photoIds) {
         if (!available.has(photoId)) {
           throw invalid('Ảnh ' + photoId + ' không thuộc booking này.');

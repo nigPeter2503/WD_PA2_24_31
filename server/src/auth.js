@@ -137,7 +137,9 @@ async function matchesPassword(password, stored) {
 export function createSignIn({ jwtSecret, pool }) {
   return async (req, res) => {
     const { email, password } = readCredentials(req.body);
-    const { rows: [account] } = await pool.query(
+    const {
+      rows: [account],
+    } = await pool.query(
       `SELECT u.id, u.name, u.role, c.scrypt_n, c.scrypt_r, c.scrypt_p, c.salt, c.password_hash
          FROM gradstudio.users u JOIN gradstudio.user_credentials c ON c.user_id = u.id
         WHERE lower(u.email) = lower($1)`,
@@ -173,8 +175,12 @@ function readClaims(authorization, jwtSecret) {
   } catch {
     return undefined;
   }
-  const isComplete = typeof claims.sub === 'string' && claims.sub !== '' && ROLES.includes(claims.role)
-    && Number.isInteger(claims.iat) && Number.isInteger(claims.exp);
+  const isComplete =
+    typeof claims.sub === 'string' &&
+    claims.sub !== '' &&
+    ROLES.includes(claims.role) &&
+    Number.isInteger(claims.iat) &&
+    Number.isInteger(claims.exp);
   return isComplete ? claims : undefined;
 }
 

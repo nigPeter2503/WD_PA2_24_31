@@ -52,7 +52,9 @@ function BookingRequestForm({ catalog, conversationId, onSent, onShowOpen }) {
   const [sentMessage, setSentMessage] = useState('');
   const [isSending, setIsSending] = useState(false);
 
-  const shootTypes = [...new Set(catalog.services.flatMap((service) => service.packages.map((item) => item.shootType)))];
+  const shootTypes = [
+    ...new Set(catalog.services.flatMap((service) => service.packages.map((item) => item.shootType))),
+  ];
   const extraIds = catalog.extras.map((extra) => extra.id);
   const clientErrors = hasTriedSubmit ? validate(values, shootTypes, extraIds) : {};
   const errors = {};
@@ -64,14 +66,18 @@ function BookingRequestForm({ catalog, conversationId, onSent, onShowOpen }) {
   });
 
   const fieldProps = (field, hintId) => ({
-    'aria-describedby': [hintId, errors[field] ? `request-${field}-error` : null].filter(Boolean).join(' ') || undefined,
+    'aria-describedby':
+      [hintId, errors[field] ? `request-${field}-error` : null].filter(Boolean).join(' ') || undefined,
     'aria-invalid': errors[field] ? 'true' : undefined,
     className: errors[field] ? 'input-error' : undefined,
   });
 
-  const fieldError = (field) => (
-    errors[field] ? <p className='field-error' id={`request-${field}-error`}>{errors[field]}</p> : null
-  );
+  const fieldError = (field) =>
+    errors[field] ? (
+      <p className='field-error' id={`request-${field}-error`}>
+        {errors[field]}
+      </p>
+    ) : null;
 
   const clearFieldError = (field) => {
     setApiFieldErrors((current) => ({ ...current, [field]: undefined }));
@@ -117,7 +123,9 @@ function BookingRequestForm({ catalog, conversationId, onSent, onShowOpen }) {
 
     setIsSending(true);
     try {
-      const path = conversationId ? `/api/conversations/${encodeURIComponent(conversationId)}/messages` : '/api/conversations';
+      const path = conversationId
+        ? `/api/conversations/${encodeURIComponent(conversationId)}/messages`
+        : '/api/conversations';
       const conversation = await apiRequest(path, {
         method: 'POST',
         token,
@@ -133,7 +141,9 @@ function BookingRequestForm({ catalog, conversationId, onSent, onShowOpen }) {
       onSent(conversation);
       setValues(EMPTY_VALUES);
       setHasTriedSubmit(false);
-      setSentMessage('Đã gửi yêu cầu đặt lịch. Yêu cầu hiện trong cuộc trò chuyện; studio sẽ kiểm tra lịch và đề xuất giờ.');
+      setSentMessage(
+        'Đã gửi yêu cầu đặt lịch. Yêu cầu hiện trong cuộc trò chuyện; studio sẽ kiểm tra lịch và đề xuất giờ.',
+      );
     } catch (error) {
       if (error.status === 400) {
         const { text, kind, ...fields } = error.fields;
@@ -156,9 +166,15 @@ function BookingRequestForm({ catalog, conversationId, onSent, onShowOpen }) {
 
   return (
     <form aria-labelledby='request-title' className='request-form' noValidate onSubmit={handleSubmit}>
-      <div className='form-alert' role='alert'>{formError}</div>
+      <div className='form-alert' role='alert'>
+        {formError}
+      </div>
       {hasOpenConversation && (
-        <div><button className='button button-secondary' onClick={onShowOpen} type='button'>Mở cuộc trò chuyện đó</button></div>
+        <div>
+          <button className='button button-secondary' onClick={onShowOpen} type='button'>
+            Mở cuộc trò chuyện đó
+          </button>
+        </div>
       )}
 
       <div className='form-field'>
@@ -167,13 +183,17 @@ function BookingRequestForm({ catalog, conversationId, onSent, onShowOpen }) {
           id='request-shootType'
           name='shootType'
           onChange={handleChange}
-          ref={(element) => { fieldRefs.current.shootType = element; }}
+          ref={(element) => {
+            fieldRefs.current.shootType = element;
+          }}
           value={values.shootType}
           {...fieldProps('shootType')}
         >
           <option value=''>Chọn loại buổi chụp</option>
           {shootTypes.map((shootType) => (
-            <option key={shootType} value={shootType}>{shootType}</option>
+            <option key={shootType} value={shootType}>
+              {shootType}
+            </option>
           ))}
         </select>
         {fieldError('shootType')}
@@ -186,7 +206,9 @@ function BookingRequestForm({ catalog, conversationId, onSent, onShowOpen }) {
             id='request-date'
             name='date'
             onChange={handleChange}
-            ref={(element) => { fieldRefs.current.date = element; }}
+            ref={(element) => {
+              fieldRefs.current.date = element;
+            }}
             type='date'
             value={values.date}
             {...fieldProps('date')}
@@ -200,16 +222,22 @@ function BookingRequestForm({ catalog, conversationId, onSent, onShowOpen }) {
             id='request-time'
             name='time'
             onChange={handleChange}
-            ref={(element) => { fieldRefs.current.time = element; }}
+            ref={(element) => {
+              fieldRefs.current.time = element;
+            }}
             value={values.time}
             {...fieldProps('time', 'request-time-hint')}
           >
             <option value=''>Chọn giờ</option>
             {TIME_OPTIONS.map((time) => (
-              <option key={time} value={time}>{time}</option>
+              <option key={time} value={time}>
+                {time}
+              </option>
             ))}
           </select>
-          <p className='form-note' id='request-time-hint'>Chọn giờ chẵn hoặc rưỡi. Studio kiểm tra giờ mở cửa hiện tại khi bạn gửi yêu cầu.</p>
+          <p className='form-note' id='request-time-hint'>
+            Chọn giờ chẵn hoặc rưỡi. Studio kiểm tra giờ mở cửa hiện tại khi bạn gửi yêu cầu.
+          </p>
           {fieldError('time')}
         </div>
       </div>
@@ -227,7 +255,13 @@ function BookingRequestForm({ catalog, conversationId, onSent, onShowOpen }) {
                   id={`request-extra-${extra.id}`}
                   name='extraIds'
                   onChange={handleExtraChange}
-                  ref={index === 0 ? (element) => { fieldRefs.current.extraIds = element; } : undefined}
+                  ref={
+                    index === 0
+                      ? (element) => {
+                          fieldRefs.current.extraIds = element;
+                        }
+                      : undefined
+                  }
                   type='checkbox'
                   value={extra.id}
                   {...fieldProps('extraIds', 'request-extras-hint')}
@@ -239,7 +273,9 @@ function BookingRequestForm({ catalog, conversationId, onSent, onShowOpen }) {
             ))}
           </ul>
         )}
-        <p className='form-note' id='request-extras-hint'>Chọn tối đa 3 dịch vụ thêm. Giá cuối cùng do studio báo khi tạo booking.</p>
+        <p className='form-note' id='request-extras-hint'>
+          Chọn tối đa 3 dịch vụ thêm. Giá cuối cùng do studio báo khi tạo booking.
+        </p>
         {fieldError('extraIds')}
       </fieldset>
 
@@ -249,19 +285,25 @@ function BookingRequestForm({ catalog, conversationId, onSent, onShowOpen }) {
           id='request-note'
           name='note'
           onChange={handleChange}
-          ref={(element) => { fieldRefs.current.note = element; }}
+          ref={(element) => {
+            fieldRefs.current.note = element;
+          }}
           rows='3'
           value={values.note}
           {...fieldProps('note', 'request-note-hint')}
         />
-        <p className='form-note' id='request-note-hint'>Tối đa 1000 ký tự.</p>
+        <p className='form-note' id='request-note-hint'>
+          Tối đa 1000 ký tự.
+        </p>
         {fieldError('note')}
       </div>
 
       <button className='button button-primary' disabled={isSending} type='submit'>
         {isSending ? 'Đang gửi…' : 'Gửi yêu cầu đặt lịch'}
       </button>
-      <p className='request-sent' role='status'>{sentMessage}</p>
+      <p className='request-sent' role='status'>
+        {sentMessage}
+      </p>
     </form>
   );
 }

@@ -37,20 +37,120 @@ export function jobNotFound(id) {
 // member, in the order of the answer.
 const SEEDED_JOBS = {
   'u-mai': [
-    { id: 'GS-1019-makeup', bookingId: 'GS-1019', kind: 'makeup', title: 'Tốt nghiệp cá nhân · Linh', date: '2026-10-23', from: '13:00', to: '14:00', place: 'Khu makeup', status: 'Đã xong' },
-    { id: 'j-12a3-makeup', bookingId: null, kind: 'makeup', title: 'Lớp 12A3 · Kỷ yếu lớp', date: '2026-10-24', from: '08:00', to: '09:00', place: 'Khu makeup', status: 'Chưa bắt đầu' },
-    { id: 'j-bao-makeup', bookingId: null, kind: 'makeup', title: 'Bảo 12A', date: '2026-10-24', from: '09:00', to: '10:00', place: 'Khu makeup', status: 'Chưa bắt đầu' },
-    { id: 'j-totnghiep-makeup', bookingId: null, kind: 'makeup', title: 'Tốt nghiệp', date: '2026-10-24', from: '10:00', to: '12:00', place: 'Khu makeup', status: 'Chưa bắt đầu' },
+    {
+      id: 'GS-1019-makeup',
+      bookingId: 'GS-1019',
+      kind: 'makeup',
+      title: 'Tốt nghiệp cá nhân · Linh',
+      date: '2026-10-23',
+      from: '13:00',
+      to: '14:00',
+      place: 'Khu makeup',
+      status: 'Đã xong',
+    },
+    {
+      id: 'j-12a3-makeup',
+      bookingId: null,
+      kind: 'makeup',
+      title: 'Lớp 12A3 · Kỷ yếu lớp',
+      date: '2026-10-24',
+      from: '08:00',
+      to: '09:00',
+      place: 'Khu makeup',
+      status: 'Chưa bắt đầu',
+    },
+    {
+      id: 'j-bao-makeup',
+      bookingId: null,
+      kind: 'makeup',
+      title: 'Bảo 12A',
+      date: '2026-10-24',
+      from: '09:00',
+      to: '10:00',
+      place: 'Khu makeup',
+      status: 'Chưa bắt đầu',
+    },
+    {
+      id: 'j-totnghiep-makeup',
+      bookingId: null,
+      kind: 'makeup',
+      title: 'Tốt nghiệp',
+      date: '2026-10-24',
+      from: '10:00',
+      to: '12:00',
+      place: 'Khu makeup',
+      status: 'Chưa bắt đầu',
+    },
   ],
   'u-tuan': [
-    { id: 'GS-1021-shoot', bookingId: 'GS-1021', kind: 'shoot', title: 'Chân dung đôi · Trần Gia Hân', date: '2026-10-10', from: '09:00', to: '10:30', place: 'Phòng B', status: 'Đã xong' },
-    { id: 'GS-1019-shoot', bookingId: 'GS-1019', kind: 'shoot', title: 'Tốt nghiệp cá nhân · Linh', date: '2026-10-23', from: '14:00', to: '16:00', place: 'Phòng B', status: 'Đã xong' },
-    { id: 'GS-1022-shoot', bookingId: 'GS-1022', kind: 'shoot', title: 'Chân dung/CV · Khánh', date: '2026-10-24', from: '16:30', to: '17:30', place: 'Phòng A', status: 'Chưa bắt đầu' },
+    {
+      id: 'GS-1021-shoot',
+      bookingId: 'GS-1021',
+      kind: 'shoot',
+      title: 'Chân dung đôi · Trần Gia Hân',
+      date: '2026-10-10',
+      from: '09:00',
+      to: '10:30',
+      place: 'Phòng B',
+      status: 'Đã xong',
+    },
+    {
+      id: 'GS-1019-shoot',
+      bookingId: 'GS-1019',
+      kind: 'shoot',
+      title: 'Tốt nghiệp cá nhân · Linh',
+      date: '2026-10-23',
+      from: '14:00',
+      to: '16:00',
+      place: 'Phòng B',
+      status: 'Đã xong',
+    },
+    {
+      id: 'GS-1022-shoot',
+      bookingId: 'GS-1022',
+      kind: 'shoot',
+      title: 'Chân dung/CV · Khánh',
+      date: '2026-10-24',
+      from: '16:30',
+      to: '17:30',
+      place: 'Phòng A',
+      status: 'Chưa bắt đầu',
+    },
   ],
   'u-ha': [
-    { id: 'GS-1020-shoot', bookingId: 'GS-1020', kind: 'shoot', title: 'Chân dung/CV · Khánh', date: '2026-10-17', from: '10:00', to: '11:00', place: 'Phòng A', status: 'Đã xong' },
-    { id: 'j-ngoc-shoot', bookingId: null, kind: 'shoot', title: 'Gia đình · Ngọc', date: '2026-10-24', from: '09:00', to: '11:30', place: 'Phòng A', status: 'Chưa bắt đầu' },
-    { id: 'j-minh-an-shoot', bookingId: null, kind: 'shoot', title: 'Cặp đôi · Minh và An', date: '2026-10-24', from: '14:00', to: '16:00', place: 'Phòng A', status: 'Chưa bắt đầu' },
+    {
+      id: 'GS-1020-shoot',
+      bookingId: 'GS-1020',
+      kind: 'shoot',
+      title: 'Chân dung/CV · Khánh',
+      date: '2026-10-17',
+      from: '10:00',
+      to: '11:00',
+      place: 'Phòng A',
+      status: 'Đã xong',
+    },
+    {
+      id: 'j-ngoc-shoot',
+      bookingId: null,
+      kind: 'shoot',
+      title: 'Gia đình · Ngọc',
+      date: '2026-10-24',
+      from: '09:00',
+      to: '11:30',
+      place: 'Phòng A',
+      status: 'Chưa bắt đầu',
+    },
+    {
+      id: 'j-minh-an-shoot',
+      bookingId: null,
+      kind: 'shoot',
+      title: 'Cặp đôi · Minh và An',
+      date: '2026-10-24',
+      from: '14:00',
+      to: '16:00',
+      place: 'Phòng A',
+      status: 'Chưa bắt đầu',
+    },
   ],
 };
 
@@ -64,25 +164,36 @@ export function jobsOf(staff, statuses = {}) {
 }
 
 export function jobWith(id, status) {
-  return { ...Object.values(SEEDED_JOBS).flat().find((job) => job.id === id), status };
+  return {
+    ...Object.values(SEEDED_JOBS)
+      .flat()
+      .find((job) => job.id === id),
+    status,
+  };
 }
 
 // Every row of the table, by id.
 export function storedJobs(statuses = {}) {
   return Object.keys(SEEDED_JOBS)
-    .flatMap((staffId) => jobsOf({ id: staffId }, statuses)
-      .map((job) => ({ ...job, staffId, roomId: ROOM_IDS[job.place] })))
+    .flatMap((staffId) =>
+      jobsOf({ id: staffId }, statuses).map((job) => ({ ...job, staffId, roomId: ROOM_IDS[job.place] })),
+    )
     .sort((a, b) => (a.id < b.id ? -1 : 1));
 }
 
 // --- Setup -------------------------------------------------------------------
 
-// The text of any other error could hold a value, so only its code is shown.
+// Report only a validated error code.
+function safeError(step, error) {
+  const code = /^[A-Z0-9_]{3,40}$/.test(error?.code) ? error.code : 'unknown';
+  return new Error(`${step} failed: code ${code}`);
+}
+
 async function guarded(step, work) {
   try {
     return await work();
   } catch (error) {
-    throw new Error(`${step} failed: code ${/^[A-Z0-9_]{3,40}$/.test(error?.code) ? error.code : 'unknown'}`);
+    throw safeError(step, error);
   }
 }
 
@@ -145,8 +256,12 @@ function clean(c7a, value) {
     return value.map((item) => clean(c7a, item));
   }
   if (typeof value === 'object' && value !== null) {
-    return Object.fromEntries(Object.entries(value)
-      .map(([name, item]) => [name, KNOWN_FIELDS.has(name) ? clean(c7a, item) : '<unexpected field>']));
+    return Object.fromEntries(
+      Object.entries(value).map(([name, item]) => [
+        name,
+        KNOWN_FIELDS.has(name) ? clean(c7a, item) : '<unexpected field>',
+      ]),
+    );
   }
   return value;
 }
@@ -191,7 +306,15 @@ export function readStoredJobs(c7a) {
 
 // What a caller may add to a request to pass for somebody else.
 export function claim(user) {
-  return { role: user.role, sub: user.id, id: user.id, userId: user.id, staffId: user.id, staffName: user.name, user: user.id };
+  return {
+    role: user.role,
+    sub: user.id,
+    id: user.id,
+    userId: user.id,
+    staffId: user.id,
+    staffName: user.name,
+    user: user.id,
+  };
 }
 
 export function searchOf(values) {

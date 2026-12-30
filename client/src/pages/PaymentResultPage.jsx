@@ -27,7 +27,9 @@ function PaymentResultPage() {
             Về booking {booking.id}
           </Link>
           {(payment.needsReview || booking.status === 'Đã hủy') && (
-            <Link className='button button-secondary' to='/customer/chat'>Chat với studio</Link>
+            <Link className='button button-secondary' to='/customer/chat'>
+              Chat với studio
+            </Link>
           )}
         </div>
       </section>
@@ -38,7 +40,11 @@ function PaymentResultPage() {
     <div className='page'>
       <h1>Kết quả thanh toán</h1>
       {content}
-      <div><Link className='nav-link' to='/customer/bookings'>Về Lịch chụp của tôi</Link></div>
+      <div>
+        <Link className='nav-link' to='/customer/bookings'>
+          Về Lịch chụp của tôi
+        </Link>
+      </div>
     </div>
   );
 }
