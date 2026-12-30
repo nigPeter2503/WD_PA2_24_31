@@ -90,13 +90,15 @@ A payment needs review when money may have been taken but the booking could not 
 
 ### Manual VNPay sandbox evidence
 
-A team member verified the success path on one booking, `GS-1024`, using the built client and the Express API. The screenshots supplied by the team show both installments and the final delivery state.
+On 28 December 2026 Minh verified the success path on one booking, `GS-1024`, using the built client and the Express API. The screenshots supplied by the team show both installments and the final delivery state.
 
 | Check | Observed result |
 |---|---|
 | G7 deposit | `pay-1024-1` succeeded for 540,000 VND. The booking showed `Đã đặt lịch` and `Đã cọc 30%` after the deposit. |
 | G9 remainder | After photo selection, `pay-1024-2` succeeded for 1,260,000 VND. The booking showed `Đã thanh toán đủ`. |
 | G9 delivery | The customer confirmed receipt. The booking showed `Hoàn thành`, confirmed receipt and displayed the final photo link. |
+
+The other sandbox checks of `docs/api/06-payments.md` were not run in the sandbox.
 
 ### Integration checks
 
@@ -170,6 +172,19 @@ Verified R9 on `resume/integration` at `b4b456b` with Node 22.24.0, disposable P
 | Cancellation before sending | Thảo cancelled GS-1022 through `PATCH /api/bookings/GS-1022` and received HTTP 200. The unsent reminder disappeared from the customer's list. The worker reported zero sent, and Mailpit remained empty. |
 | Finished before sending (29 December 2026, at `d9fe8e3`) | With the reminder of GS-1020 set back to unsent in the database, Thảo added the final link and Khánh pressed Nhận ảnh. The next run sent one message, for GS-1022 only, and a second run sent none. |
 
+The checks were repeated on 30 December 2026 on `main` at `9b75e9e`, with the same versions and the same clock. `8d89cfb` has the same `server/` folder.
+
+| Check on 30 December 2026 | Observed result |
+|---|---|
+| Due reminder | Mailpit went from 0 to 1. The message reached Khánh's demo address with GS-1022, 24/10/2026, 16:30–17:30 and Phòng A. |
+| Second run, and a run after a server restart | Both reported zero sent. Mailpit held the same single message with the same message ID. |
+| Cancellation before sending | Thảo cancelled GS-1022 through the API. Two runs sent nothing, and the reminder left the customer's list. |
+| Finished before sending | With the reminder of GS-1020 set back to unsent in the database and the booking then finished through the API, a run sent one message, for GS-1022 only. Without finishing GS-1020, the same setup sent two. |
+| Move before sending | Moved to 18:00: nothing at 17:00, one message with the clock at 18:00. Moved to 13:00: one message at once. Each message had the text of the customer's list. |
+| Move after sending | No second message. The list kept the text that was sent. |
+
+The due reminder, the second run and the run after a restart gave the same result at `20fe913` on `pa5/quality-gates`, where the server code is reformatted. Two runs at once, a mail server that refuses and an unknown outcome were not run with Mailpit. `c8b-reminders.test.js` tests them with a mail server of its own. A changed setting and a run that stops before contact were not run with Mailpit either.
+
 ### Browser, persistence and history checks
 
 These checks ran from `resume/integration` at `d844072`.
@@ -179,6 +194,17 @@ These checks ran from `resume/integration` at `d844072`.
 | Browser at 360, 768 and 1280 px | Served the existing `client/dist` through a loopback proxy to Express and PostgreSQL 17. At each width, Edge loaded the public catalogue, customer chat and booking gallery, admin conversation and booking controls, staff jobs, and Superadmin accounts and settings. Tested pages had no horizontal page overflow. The three-width run checked screens and navigation. The sandbox payments were verified in the separate manual walkthrough. |
 | Persistence after restart | Before restarting Express, saved a customer chat message, moved GS-1022 to 18:00, and uploaded a private PNG preview. After restart with the same PostgreSQL database and upload storage, the browser showed the message and moved time and retrieved the preview bytes. The startup log showed no new seed during restart. |
 | History secret scan | Checked reachable history in the integration and preserved C5a checkouts, covering the seven GitHub branch tips. One GitHub-only tip was checked using its changed blob and its already-scanned parent. No committed secret-bearing environment filename or credible match was found for the configured token, key and credential URL patterns. One historical PostgreSQL URL match in `server/.env.example` used placeholders. The content scan covered text blobs and did not inspect binary contents or perform live credential validation. |
+
+Persistence and history were repeated on 30 December 2026 on `main` at `9b75e9e`, through the API and without a browser.
+
+| Check on 30 December 2026 | Observed result |
+|---|---|
+| Server restart | A customer message, the move of GS-1022 to 18:00, two private previews (JPEG and PNG), a photo choice and a new conversation were the same after a restart without a new seed. The images came back with the same SHA-256. |
+| PostgreSQL restart | With the data kept and the server still running, every answer, the rows of all 28 tables and the uploaded files were the same. |
+| Sign-in after a restart | A token from before the restart still worked with the same `JWT_SECRET`. With another `JWT_SECRET` it got 401. |
+| History secret scan | 208 commits of the 11 GitHub branches and the pull requests, with 835 file versions: no key or password of a real service. The matches were demo accounts, test values and placeholders. The contents of 28 binary files and the text of pull request 3, which GitHub answers with 404, were not read. |
+
+Both restarts were clean stops. A crash or a power cut was not tried.
 
 ## 9. Product owner decisions
 
@@ -196,7 +222,8 @@ The changes of 29 December 2026 leave these points open:
 - Two people who change the same booking or the settings at once are not warned: the later save wins.
 - An Admin cannot withdraw a waiting proposal, and a customer can still agree to a time that was taken since. The deposit then refuses it.
 - After a change of the opening hours the settings screen reminds the Superadmin of existing bookings, but it does not list them. A customer whose waiting booking is now outside the hours is told that the time is no longer free.
-- The settlement and the check of the seen schedule have not run against the live VNPay sandbox, and the cancellation check with Mailpit was not repeated.
+- The settlement and the check of the seen schedule have not run against the live VNPay sandbox.
+- No test covers a booking that is cancelled while its previews are being uploaded. The contract asks for 404 and no stored file (`08-photos.md`).
 
 ## Manual business checks
 

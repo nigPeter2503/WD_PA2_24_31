@@ -170,7 +170,7 @@ A sent reminder is never deleted and never goes back to `Chờ gửi`. A reminde
 
 ## Sending the e-mails
 
-Reminders go out when someone runs this command in `server/`. It is planned and not built yet. There is no endpoint that sends, and no scheduler.
+Reminders go out when someone runs this command in `server/`. There is no endpoint that sends, and no scheduler.
 
 ```text
 npm run reminders
@@ -205,7 +205,7 @@ The customer sees only `Chờ gửi` and `Đã gửi`. The server keeps finer st
 
 ## Checks outside the examples
 
-The command is not an HTTP request, so the examples cannot show it. Each row below is a check of its own: seed again, start the server with `APP_NOW` `2026-10-23T17:00:00+07:00`, use a mail catcher (Mailpit) and never a real mail server, and count the new e-mails in it. None of these checks has been run.
+The command is not an HTTP request, so the examples cannot show it. Each row below is a check of its own: seed again, start the server with `APP_NOW` `2026-10-23T17:00:00+07:00`, use a mail catcher (Mailpit) and never a real mail server, and count the new e-mails in it. `BACKEND.md` says which of them have been run.
 
 | Check | Steps | Expected new e-mails | Expected in `GET /api/reminders` |
 |---|---|---|---|
@@ -225,3 +225,4 @@ The command is not an HTTP request, so the examples cannot show it. Each row bel
 - 2026-12-02: first version, written before any front-end code calls these endpoints.
 - 2026-12-22: the examples read Khánh's and Linh's reminders from the seed instead of the one a paid GS-1024 would have, so that the file can be checked alone. Wrote down how a reminder is made, moved, stopped and sent, because PA#4 sends real e-mails: one per booking, by the command `npm run reminders`, never twice, and set aside for the studio when nobody can tell whether it arrived. A cancelled booking stops only a reminder that was not sent; a sent one stays in the list. Setup: none; the file runs on a fresh seed, changes nothing, and needs no deposit and no run of the command.
 - 2026-12-29: said that a booking which became `Hoàn thành` before its reminder went out gets no reminder, because a run after a long pause told a customer who already had the photos to come to the shoot. No endpoint, field or example changed. Setup: as before; the case needs a due reminder of GS-1020 and is a check in the server's own tests.
+- 2026-12-30: removed the statements that the command is not built and that no check has been run, because both are out of date. No endpoint, field or example changed. Setup: unchanged.

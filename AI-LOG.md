@@ -881,3 +881,59 @@ Changed: The previous entry says that every commit named in the text exists. `55
 Rejected: A third round. The reviewer gave the wording of the corrections and agreed to the merge with them.
 
 By hand: Đạt had decided to merge after a review that passes. An assistant did the review and the corrections.
+
+### 2026-12-30 — Minh's answers on `9dafd39` and the `Tool` lines
+
+Tool: none for the answers. Claude Code (Opus 5.6) wrote this entry.
+
+Asked for: Settle two open questions: who did the work in `9dafd39`, and whether the ten `Tool` lines that `c305690` shortened are right.
+
+Kept: Minh's answers on pull request 4. Minh did the work on moves and cancellations in `9dafd39`, with Codex as an adviser, and answers for the mistake that `a379340` corrected. All ten lines with `Tool: Codex` are right. Which model Codex used at that time is not confirmed.
+
+Changed: Nothing in the older entries. This entry completes "C5a handoff and integration", which names `9dafd39`.
+
+Rejected: `9dafd39` as a mistake of an assistant in section 5 of HARNESS.md, because Minh did that work.
+
+By hand: Minh gave the answers. Đạt explained the part on `9dafd39`.
+
+### 2026-12-30 — D05, D06 and D07: reminders, persistence and secrets
+
+Tool: Claude Code (Opus 5.6), one session for the checks and another for the prompt, the repeat and the documents
+
+Asked for: Repeat the reminder check with Mailpit and the restart check on the current code, and scan the whole Git history for secrets (entry 16 of brief.md).
+
+Kept: The results. One due reminder gives one message, and none is sent twice or after a cancellation. All data and uploaded pictures were the same after a restart of the server and of PostgreSQL. The scan of 208 commits found no real secret. The second session repeated the due, second, restarted and cancelled runs, both restarts and a smaller scan, with the same results.
+
+Changed: `81f7456` adds the results to BACKEND.md. `c9dc9e2` removes lines from four contract files that still said that the reminder command, the return page or their checks did not exist. The report had named two of these files.
+
+Rejected: The first repeat of the restart check. It sent the message without its `kind` and got 400, so it showed nothing about messages. The second one sent it correctly. The statement that tests cover every extra check of the photo contract was also rejected: a cancellation during an upload has no test, and section 10 of BACKEND.md now says so.
+
+By hand: Đạt read and approved the prompt shortly after the session had started. The assistant checked the results, not a member.
+
+### 2026-12-30 — Independent review of pull request 5
+
+Tool: Claude Code (Opus 5.6), the separate agent that also reviewed pull request 4
+
+Asked for: Review the whole diff of pull request 5 against the report, the code and the tests before the merge.
+
+Kept: The new rows in BACKEND.md. The reviewer compared them with the report and found one sentence without a record: the runs on `20fe913`. They did take place. The session that repeated the checks also ran the due reminder, a second run and a run after a restart on that commit of `pa5/quality-gates`, but the entry on D05 to D07 does not say so.
+
+Changed: `5501b44` corrects 06-payments.md and the contract README, which still described the server and the return page as not built. `0eadcb0` corrects 08-photos.md, because the tests make the app again and do not restart the server. `7a3c541` lists in BACKEND.md the checks that were not run in the sandbox or with Mailpit. `94cd01a` says in brief.md who sent each prompt. `b201363` removes one more outdated line about previews, which the review had missed. The entry on `9dafd39` also left something out: Minh wrote that Codex did the original work in all ten entries, and one of them names `9dafd39`. That Minh did this work and Codex advised is Đạt's explanation.
+
+Rejected: Deleting the sentence on `20fe913`, because the run is real. The first version of the four contract changes had searched for a few phrases only and missed the lines that the review found.
+
+By hand: Đạt read the report on D05 to D07 and approved the results. An assistant did the review and the corrections.
+
+### 2026-12-30 — Correction: the origin of the code in `9dafd39`
+
+Tool: Claude Code (Opus 5.6) for the comparison and this entry
+
+Asked for: Check again who wrote the code in `9dafd39`, because the entry of today that names Minh did not fit the files.
+
+Kept: Minh's part. Minh integrated and committed the change. The 18 added lines in `app.js` and `reminders.js` came with that integration.
+
+Changed: The entry "Minh's answers on `9dafd39` and the `Tool` lines" is wrong about the authorship. Claude Code (Opus 5.6) wrote the code for moves and cancellations on Đạt's computer on 2026-12-23. The other 247 of the 265 added lines, in `booking-changes.js`, `booking-reminders.js`, `bookings.js` and `resources.js`, are the same as in the handover package of that day, which is not in this repository. `ff2701c` adds the date of the sandbox payments and Minh's name to BACKEND.md.
+
+Rejected: Listing the mistake that `a379340` corrected as a mistake of an assistant in section 5 of HARNESS.md. The work order of 23 December asked to keep the status of a finished shoot after a move, and Đạt had approved that decision. The code did what was asked.
+
+By hand: Đạt confirmed who wrote the code. An assistant compared the files.
