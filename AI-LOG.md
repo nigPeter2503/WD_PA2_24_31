@@ -1501,3 +1501,17 @@ Changed: `69ad47d` merges `main` and keeps the log entries of both sides. `7091a
 Rejected: The paragraphs of section 7 on the race test and the log format. The rubric asks for one paragraph on one gate.
 
 By hand: Đạt decided to leave the clause on AI attribution out and to keep the self-assessment for the end. Đạt gave the order for the merges of pull requests 7 and 9.
+
+### 2026-12-30 — Independent review of the dossier sections
+
+Tool: Claude Code (Opus 5.6), the separate agent that also reviewed pull requests 4 to 6 and 9
+
+Asked for: Compare pull request 8 with the rubric, the history and `main` before the new commits are pushed.
+
+Kept: The merge with `main`, the 19 rows of the timeline, the four rules of section 5 and the commits named for each member.
+
+Changed: `647d426` corrects section 6. It named a version of the rules from 28 December for steps that are older, and it now says that the five pushes from `bob35306` went against the first rules file. `6415e0a` corrects two records in the table and removes a guess about the force push. `4a57386` adds the work of 29 December and the receipt to section 1. `f415321` names the project owner in AGENTS.md, and `40ea498` adds that change to the timeline. The previous entry says that all commits named in sections 5 and 6 exist. One of them, `fff6158`, opens on GitHub only, because the force push took it off `main`.
+
+Rejected: Nothing from the review.
+
+By hand: Nghị approved pull requests 7 and 9 on GitHub. An assistant ran the merge commands of both with Đạt's account, each time on Đạt's order.
