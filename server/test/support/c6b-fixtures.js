@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { createHmac, randomBytes } from 'node:crypto';
-import { actors, assertBody, assertError, assertStart, depositBooking, scenario } from './c6a-fixtures.js';
+import { actors, assertBody, assertError, assertStart, depositBooking } from './c6a-fixtures.js';
 
 export {
   actors,

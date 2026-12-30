@@ -406,7 +406,9 @@ export const CONVERSATIONS = {
 };
 
 // What the lists show: a conversation without its messages.
-export function summaryOf({ messages, ...summary }) {
+export function summaryOf(conversation) {
+  const summary = { ...conversation };
+  delete summary.messages;
   return summary;
 }
 
@@ -485,7 +487,8 @@ export function refusedHeaders(c2a, user) {
   const { jwtSecret } = c2a.config;
   const claims = claimsOf(user);
   const valid = signToken(claims, jwtSecret);
-  const { sub, ...claimsWithoutUser } = claims;
+  const claimsWithoutUser = { ...claims };
+  delete claimsWithoutUser.sub;
   const expiredAt = claims.iat - 60;
   return {
     'no header': undefined,

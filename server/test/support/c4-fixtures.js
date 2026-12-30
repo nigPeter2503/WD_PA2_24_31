@@ -535,7 +535,11 @@ export function storedBooking(expected) {
     note,
     finalLink,
     extras: extras.map((extra) => ({ id: extra.id, price: extra.price })),
-    milestones: milestones.map(({ staffName, ...milestone }) => milestone),
+    milestones: milestones.map((stored) => {
+      const milestone = { ...stored };
+      delete milestone.staffName;
+      return milestone;
+    }),
     jobs: 0,
     payments: 0,
     reminders: 0,

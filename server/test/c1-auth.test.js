@@ -262,7 +262,8 @@ test('E25 answers 401 to a missing token and to every token the server must refu
     // Each token below differs from this valid one in the named way only.
     const claims = claimsFor(superadmin);
     const valid = signToken(claims, jwtSecret);
-    const { sub, ...claimsWithoutUser } = claims;
+    const claimsWithoutUser = { ...claims };
+    delete claimsWithoutUser.sub;
     const expiredAt = claims.iat - 60;
     const headers = {
       'no header': undefined,

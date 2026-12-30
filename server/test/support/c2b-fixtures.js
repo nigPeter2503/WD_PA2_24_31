@@ -318,7 +318,11 @@ export function storedChat(expected) {
       status,
       date,
       packageId,
-      milestones: milestones.map(({ staffName, ...milestone }) => milestone),
+      milestones: milestones.map((stored) => {
+        const milestone = { ...stored };
+        delete milestone.staffName;
+        return milestone;
+      }),
       messages: messages
         .filter(({ proposal }) => proposal?.id === id)
         .map(({ number, kind, senderId, text, sentAt, ...message }) => ({

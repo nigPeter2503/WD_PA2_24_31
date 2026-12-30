@@ -64,7 +64,9 @@ export function cancelled(booking) {
 }
 
 // The answer of a request that changes a booking has no payments.
-export function asChanged({ payments, ...booking }) {
+export function asChanged(stored) {
+  const booking = { ...stored };
+  delete booking.payments;
   return booking;
 }
 
@@ -72,15 +74,19 @@ export function asChanged({ payments, ...booking }) {
 
 // The jobs of a booking in Đã đặt lịch: one for each milestone.
 export function jobsOf({ id, date, milestones, shootType, customerName }, status) {
-  return milestones.map(({ staffName, ...milestone }) => ({
-    ...milestone,
-    id: `${id}-${milestone.kind}`,
-    title: `${shootType} · ${customerName}`,
-    date,
-    status,
-  }));
-}
+  return milestones.map((stored) => {
+    const milestone = { ...stored };
+    delete milestone.staffName;
 
+    return {
+      ...milestone,
+      id: `${id}-${milestone.kind}`,
+      title: `${shootType} · ${customerName}`,
+      date,
+      status,
+    };
+  });
+}
 export function reminderOf({ id }, sendAt, text, { state = 'waiting', stopped = false } = {}) {
   return {
     id: `${id}-R1`,
@@ -101,7 +107,11 @@ export function storedBooking({ status, paymentStatus, date, milestones }, { job
     status,
     paymentStatus,
     date,
-    milestones: milestones.map(({ staffName, ...milestone }) => milestone),
+    milestones: milestones.map((stored) => {
+      const milestone = { ...stored };
+      delete milestone.staffName;
+      return milestone;
+    }),
     jobs,
     reminder,
   };
@@ -110,7 +120,14 @@ export function storedBooking({ status, paymentStatus, date, milestones }, { job
 // The contract does not say which status a finished job has after a move, so
 // that one value is left out of the comparison.
 export function withoutJobStatus(stored) {
-  return { ...stored, jobs: stored.jobs.map(({ status, ...job }) => job) };
+  return {
+    ...stored,
+    jobs: stored.jobs.map((current) => {
+      const job = { ...current };
+      delete job.status;
+      return job;
+    }),
+  };
 }
 
 // --- Setup -------------------------------------------------------------------

@@ -207,7 +207,11 @@ export function storedProposal(conversationId, messageNumber, { date, packageId 
     status: 'Chờ trả lời',
     date,
     packageId,
-    milestones: milestones.map(({ staffName, ...milestone }) => milestone),
+    milestones: milestones.map((stored) => {
+      const milestone = { ...stored };
+      delete milestone.staffName;
+      return milestone;
+    }),
     messages: [
       {
         id: `${conversationId}-m${messageNumber}`,
