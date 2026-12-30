@@ -811,3 +811,17 @@ Changed: `f335d64` corrects BACKEND.md. The entry "Checks and records of the fix
 Rejected: `551d7dc` as evidence, because it is not in this repository. The first attempt at the second run was also discarded: every file failed because of a mistake in the checking script, not in the code.
 
 By hand: Đạt reviewed the prompt, asked for it in English, sent it to the separate session and brought back the report. Whether Minh or an assistant decided on `454b09d` is not confirmed yet.
+
+### 2026-12-30 — D03 and D04: the incidents for the self-review
+
+Tool: Claude Code (Opus 5.6), one session for the prompt and the check, a separate one for the investigation
+
+Asked for: Verify four mistakes of the assistants with their commits and checks, and write the records for section 5 of HARNESS.md (full prompt in brief.md, Prompt 15).
+
+Kept: The four incidents and the order of their evidence. A second run gave the same results: lint fails at `ff07823` and passes at `6434757`, and the contract checker gives 245 of 246 at `e144c19` and 246 of 246 at `1f8c477`. The first C5a test had given 15 of 16 nine times and 16 of 16 six times in task D02.
+
+Changed: `bcbf909` adds section 5. The report found two mistakes that the assistant had made on 2026-12-29. `1f8c477` had also changed a correct topic in the contract, put back in `aef00e1`. The entry "Checks and records of the fixes" and BACKEND.md relied on a script that searched for `NOTE` while the tool prints `note`, so "no value notes" was wrong. `4a93cc7` corrects it. `a91b6b3` changes the rule proposals in PA5-TASKS.md.
+
+Rejected: Two more candidates, `9dafd39` and `454b09d`, because nothing proves that an assistant did that work. Minh has to answer. The text does not say that a rule was added, because AGENTS.md has none of the four yet.
+
+By hand: Đạt approved the four incidents and the prompt, sent it to the separate session, brought back the report and approved the six commits.
