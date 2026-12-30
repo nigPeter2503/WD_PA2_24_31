@@ -110,6 +110,22 @@ cancellations, skips or todos. The local GREEN run took
 
 The manual replay procedure and the independent review are
 recorded in [AI-LOG.md](AI-LOG.md), entries M11.1 and M11.2.
+
+#### C5a race test and the date-only move
+
+The [D02 replay](BACKEND.md#the-c5a-expectation-that-changed) at `9b75e9e`
+used the first committed `server/test/c5a-booking-changes.test.js` from
+`30c334c`. It passed 15 of 16 tests when GS-1019 won the race and 16 of 16
+when GS-1022 won. GS-1019 moves to another day with the same times, people
+and room. The date lives in `bookings.shoot_date`, so the original assertion
+incorrectly required a change to `booking_milestones`.
+
+For that outcome, `454b09d` changed the exact expected list to `bookings`
+and `jobs`. R7 did not change. Editing the test therefore violated the
+team's test-change rule. D02 showed that the corrected assertion caught
+a one-second milestone error that the original accepted when GS-1019 won.
+The 267-test CI results above use the corrected assertion.
+
 ### 2.3. Evidence limits
 
 The GitHub Actions workflow was introduced in PA#5 at `9d5e549`.
