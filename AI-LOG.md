@@ -993,3 +993,17 @@ Changed: Nothing in the code. `12982cd` adds the results to BACKEND.md. The time
 Rejected: Nothing.
 
 By hand: Đạt filled in the gateway settings, did the steps in the browser and took four pictures. The pictures stay outside the repository, because two of them show a session address of the gateway. Đạt did not remember whether the failed payment had been cancelled or refused, so BACKEND.md leaves that open.
+
+### 2026-12-30 — Sandbox run of the new payment flows, the part by an assistant
+
+Tool: Claude Code (Opus 5.6)
+
+Asked for: Finish the sandbox run of GS-1019 and GS-1018, and record the results.
+
+Kept: The payment of the remainder of GS-1019, `pay-1019-3`. It succeeded on the sandbox after the failed one, with the test card that the gateway publishes.
+
+Changed: `12982cd` adds the result to BACKEND.md and `607d196` adds the payments to section 6 of HARNESS.md. The assistant also opened 17 pages at 768 and 1280 px, and `d5432c4` closes that gap in BACKEND.md. None of the pages had a horizontal overflow. A block of 3000 px, added for a moment as a control, was detected. `c575667` corrects section 6, because the ruleset for `main` has been active since 13:37.
+
+Rejected: Recording this payment as done by hand. An assistant made it. The settlement of GS-1018 was not run, so BACKEND.md lists it as open.
+
+By hand: Đạt agreed to the gateway's terms of use for this payment.
