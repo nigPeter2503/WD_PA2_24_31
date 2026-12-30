@@ -1007,3 +1007,17 @@ Changed: Minh extracted error helpers in `e929689`. [Server lint previously repo
 Rejected: Attaching raw exceptions as `cause` could expose request or child-process details. The comparison confirmed behavioral equivalence only. Both revisions displayed a synthetic marker in accepted codes in 10 fixtures and in allowed error messages in four.
 
 By hand: Minh edited the 11 fixtures, ran Prettier and ESLint locally, committed the changes, pushed the branch and checked the Actions results. Codex ran the synthetic comparisons and reviewed the CI logs.
+
+### 2026-12-30 — M11.1 Replay the PA2 client lint failure
+
+Tool: OpenAI Codex (GPT-6)
+
+Asked for: Guide Minh through replaying the PA2 client lint failure and review the terminal output against Git history.
+
+Kept: At `ff07823` and `1f1bde6`, ESLint reported one `react-hooks/immutability` error and no warnings. `ScreenPlaceholder` assigned `document.title` during render at `src/App.jsx:21:3`. Commit `6434757` moved title updates into `useEffect` and lint passed.
+
+Changed: Minh added the fix's direct parent `1f1bde6` to the replay because it switched the client to React 18. The error persisted there. Git showed no changes to `package.json`, `package-lock.json` or `eslint.config.js` between `1f1bde6` and `6434757`.
+
+Rejected: None. Codex reviewed the transcript and Git diff. The first summary omitted the lint exit code for `ff07823`, so Minh reran that revision and confirmed exit code `1`.
+
+By hand: Minh manually replayed all three PA2 revisions in a separate local checkout during PA5 using Node.js 22.24.0 and npm 10.9.9. He ran `npm ci --ignore-scripts` and `npm run lint` from each revision's repository root. All three installs exited with `0`. Lint exit codes were `1 → 1 → 0` for `ff07823 → 1f1bde6 → 6434757`, respectively.
