@@ -1529,3 +1529,17 @@ Changed: `50018df` replaces the title in AGENTS.md by that scope. `f415321` had 
 Rejected: Editing the earlier entries, prompts and commit messages that call Đạt the project owner. They stay as they were written, and this entry corrects them.
 
 By hand: Đạt read the list of commits before the push, found the wrong title and gave the scope of the approval.
+
+### 2026-12-30 — Self-assessment and the last records of section 6
+
+Tool: Claude Code (Opus 5.6). A separate agent of the same tool checked the facts in the draft.
+
+Asked for: Write the final self-assessment for PA#5 and record who ran the direct pushes.
+
+Kept: The six criteria and most of the evidence of Nghị's estimate in `851559a`.
+
+Changed: `02387f6` rewrites the assessment and adds the part "What we did not manage". The total is 89 instead of the 83 that Nghị had proposed: three more for the self-review and one more each for the rules, the log and the human gates. Only the last one has new evidence, the 22 confirmed pushes. The check of the draft added two limits to the row on the log and the part after the table: `c305690` changed ten `Tool` lines in place, and the PA#4 entries were committed late. `7b6e3ca` adds the seven pushes that went against our first rules file. `056988a` and `3a3407c` add a third secret scan and a date to BACKEND.md. `438370f`, `fd13865` and `df0a227` add the operators of the pushes and the merge of pull request 8 to section 6.
+
+Rejected: A higher total. Our CI runs cover one milestone only, and the rubric scores the log and the history since PA#2.
+
+By hand: Đạt decided on the total of 89. Đạt confirmed that Claude Code ran the 17 direct pushes from `dat532006`, with Đạt's permission and approval. Đạt approved and merged pull request 8 on GitHub, although 18 of its commits had been pushed from Đạt's account.
