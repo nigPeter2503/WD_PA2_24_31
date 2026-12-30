@@ -1021,3 +1021,17 @@ Changed: `731d349` says that only some of the payment flows ran, adds the change
 Rejected: Nothing from the review.
 
 By hand: None for this review.
+
+### 2026-12-30 — Second look at the sandbox record
+
+Tool: Claude Code (Opus 5.6), the same separate agent
+
+Asked for: Check the five corrections of the first look and look for new mistakes in them.
+
+Kept: The corrections about the payment flows, the ruleset and the approval.
+
+Changed: `b3b526f` adds the Admin's conversation list to the pages of the overflow check, because the list named 16 of the 17 pages. `53328cc` names the version of AGENTS.md whose section 12 guarded these steps, because the shorter rules file has no numbered sections. The previous entry left out the verdict and one remark: the reviewer first asked for corrections, and objected to the word "assistant" in the messages of `f6953f7` and `34efd95`.
+
+Rejected: New messages for these two commits. They describe who did a step and do not credit a tool with the commit.
+
+By hand: Đạt decided to keep both messages and approved the 11 commits before the push.
