@@ -105,6 +105,8 @@ Every change passes one round **before** the pull request opens. The author chec
 3. The author fixes the findings in new commits and never rewrites the old ones. The reviewer looks at the fixes.
 4. The author opens the pull request. The reviewer approves it on GitHub, so that the review leaves a record, and then it is merged.
 
+**Exception since 30 December 2026.** Đạt decided for pull requests of the backend review that an independent review of the whole diff, by a reviewer who did not write it, takes the place of the approval by a teammate. The pull request opens first and names the result. `AI-LOG.md` says who reviewed it. Teammates can still comment.
+
 **Review list**
 
 - [ ] The change serves a task and its rubric row, and nothing else is in it.
