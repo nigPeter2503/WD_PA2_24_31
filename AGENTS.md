@@ -11,6 +11,8 @@ Run `npm ci --ignore-scripts` in each folder. Follow [HARNESS section 3](HARNESS
 | `client/` | `npm run format:check`, `npm run lint`, `npm run build` |
 | `server/` | `npm run format:check`, `npm run lint`, `npm test` |
 
+Before every commit, run `npm run lint` in both folders. Fix lint errors without `eslint-disable`.
+
 Use a new, disposable database for tests and a separate empty database for the demo. Set `DATABASE_URL` and `JWT_SECRET` outside Git. Follow [BACKEND.md](BACKEND.md) for the demo and run `npm run seed` then `npm start` in `server/`. Never reset a shared database.
 
 ## Code and product
