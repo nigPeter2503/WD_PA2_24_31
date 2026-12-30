@@ -352,15 +352,16 @@ Four incidents from three milestones: PA#2, PA#4 and the final build. An automat
 
 ## 6. Human gates
 
-One command does not undo these steps, so a person must decide on each of them. The barrier is a rule: [AGENTS.md](AGENTS.md), section 12, asks for a separate permission for every Git write and for reaching a database or a network service. No GitHub setting enforced it when we checked on 2026-12-30: the ruleset for `main` was switched off.
+One command does not undo these steps, so a person must decide on each of them. The barrier is a rule: section 12 of `AGENTS.md`, in the version of `88fca96` that these steps were done under, asks for a separate permission for every Git write and for reaching a database or a network service. Since 2026-12-30, 13:37 a GitHub ruleset also guards `main`. It asks for a pull request with one approval and five green CI jobs, and it refuses a force push. Pull requests 1 to 3 were merged before the ruleset existed, and 4 to 6 while it was switched off.
 
 | Step | Who ran it | Record |
 |---|---|---|
 | Merge of pull request 1 into `main` | Minh, by hand, 2026-12-28 | `fb8d0ab` |
-| Merges of pull requests 2 to 5 | An assistant with Đạt's account, each time on Đạt's order, 2026-12-29 and 2026-12-30 | `2c16448`, `9b75e9e`, `8d89cfb`, `6d8a13b`; log entry "Independent review of pull request 6 and the record of the merges" |
+| Merges of pull requests 2 to 6 | An assistant with Đạt's account, each time on Đạt's order, 2026-12-29 and 2026-12-30 | `2c16448`, `9b75e9e`, `8d89cfb`, `6d8a13b`, `dcc03e4`; log entries "Independent review of pull request 6 and the record of the merges" and, for 6, "Second round of the review of pull request 6" |
 | 24 direct pushes to `main`, 2026-11-11 to 2026-12-23 | The accounts `dat532006` (17), `bob35306` (5) and `nigPeter2503` (2). Not confirmed whether by hand | GitHub activity of `main` |
 | Force push that replaced two commits on `main` | The account `bob35306`, 2026-11-11. Not confirmed whether by hand | GitHub activity of `main`: `fff6158` to `ea92e95`. The old commit opens on GitHub only |
 | Two payments on the VNPay sandbox | Minh, by hand, 2026-12-28 | `BACKEND.md`, section 8 (`9898e6c`) |
+| Three more payments on the VNPay sandbox, 2026-12-30 | Đạt, by hand: one left open and one that failed. An assistant at Đạt's request: one that succeeded | `BACKEND.md`, section 8; the two log entries "Sandbox run of the new payment flows" |
 | New seed, which empties the database | Assistants, on disposable databases. The members' own databases: not confirmed | Never list in `AGENTS.md`; `BACKEND.md`, "Mailpit acceptance" (fresh seeds, disposable database); log entry "Mailpit verification (28 December)" |
 | Reminder e-mails | Assistants, recorded only to Mailpit or the tests' own mail server. Members' own runs: not confirmed | Log entries "Mailpit verification (28 December)" and "D05, D06 and D07" |
 | Tag `final` and the submission | Planned: Đạt, by hand, after the last merge | Not done when this was written |
